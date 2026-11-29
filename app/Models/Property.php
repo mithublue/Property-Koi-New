@@ -234,10 +234,10 @@ class Property extends Model
         return null;
     }
 
-    public static function toBnNumber(int|float|string|null $num): string
+    public static function toBnNumber(int|float|string|null $num, bool $force = false): string
     {
         if ($num === null) return '';
-        if (app()->getLocale() === 'en') {
+        if (!$force && app()->getLocale() === 'en') {
             return (string) $num;
         }
         $en = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];

@@ -839,7 +839,7 @@
                         </div>
                         <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-100">
                             <span class="text-xs text-slate-400 block font-medium">ফ্লোর অবস্থান</span>
-                            <span class="font-bold text-slate-800">{{ $p->flat->floor_display }}@if(!empty($p->flat->total_floors) && (int)$p->flat->total_floors > 0) • মোট {{ \App\Models\Property::toBnNumber($p->flat->total_floors) }} তলা ভবন@endif</span>
+                            <span class="font-bold text-slate-800">{{ $p->flat->floor_display }}@if(!empty($p->flat->total_floors) && (int)$p->flat->total_floors > 0) • মোট {{ \App\Models\Property::toBnNumber($p->flat->total_floors, true) }} তলা ভবন@endif</span>
                         </div>
                         <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-100">
                             <span class="text-xs text-slate-400 block font-medium">নির্মাণ অবস্থা</span>
@@ -889,7 +889,7 @@
                         @endif
                         <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-100">
                             <span class="text-xs text-slate-400 block font-medium">ফ্লোর অবস্থান</span>
-                            <span class="font-bold text-slate-800">{{ $p->commercial->floor_display }}@if(!empty($p->commercial->total_floors) && (int)$p->commercial->total_floors > 0) • মোট {{ \App\Models\Property::toBnNumber($p->commercial->total_floors) }} তলা ভবন@endif</span>
+                            <span class="font-bold text-slate-800">{{ $p->commercial->floor_display }}@if(!empty($p->commercial->total_floors) && (int)$p->commercial->total_floors > 0) • মোট {{ \App\Models\Property::toBnNumber($p->commercial->total_floors, true) }} তলা ভবন@endif</span>
                         </div>
                         @if((float)$p->commercial->frontage_ft > 0 || (float)$p->commercial->ceiling_height_ft > 0)
                         <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-100">

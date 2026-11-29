@@ -259,7 +259,7 @@
                 </div>
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                     <span class="text-[10px] text-slate-400 block">ফ্লোর নম্বর</span>
-                    <span class="font-bold text-slate-800">{{ $flat->floor_number }} তলা (মোট {{ $flat->total_floors }})</span>
+                    <span class="font-bold text-slate-800">{{ $flat->floor_display }}@if(!empty($flat->total_floors)) • মোট {{ \App\Models\Property::toBnNumber($flat->total_floors) }} তলা ভবন@endif</span>
                 </div>
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                     <span class="text-[10px] text-slate-400 block">অবস্থা</span>

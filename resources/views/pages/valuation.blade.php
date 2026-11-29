@@ -259,7 +259,7 @@
                     <div class="pt-2 border-t border-slate-100">
                         <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
                             <span>ফ্লোর লেভেল</span>
-                            <span class="text-slate-900 font-bold" x-text="floorLevel + 'ম তলা'"></span>
+                            <span class="text-slate-900 font-bold" x-text="{1:'১ম তলা', 2:'২য় তলা', 3:'৩য় তলা', 4:'৪র্থ তলা', 5:'৫ম তলা', 6:'৬ষ্ঠ তলা', 7:'৭ম তলা', 8:'৮ম তলা', 9:'৯ম তলা', 10:'১০ম তলা'}[floorLevel] || (floorLevel + 'তম তলা')"></span>
                         </div>
                         <input type="range" min="1" max="15" step="1" x-model.number="floorLevel" class="w-full accent-emerald-600 cursor-pointer">
                     </div>

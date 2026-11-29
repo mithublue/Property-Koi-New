@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn" class="scroll-smooth notranslate" translate="no">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth notranslate" translate="no" dir="{{ $current_locale_details['dir'] ?? 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -267,7 +267,7 @@
                 <nav class="hidden md:flex items-center gap-1 lg:gap-2">
                     <a href="{{ route('home') }}"
                        class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('home') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}">
-                        হোম
+                        {{ __('হোম') }}
                     </a>
 
                     <!-- Property Submenu Dropdown -->
@@ -287,7 +287,7 @@
                                 class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5 cursor-pointer {{ request()->routeIs('properties.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}"
                                 :aria-expanded="open.toString()"
                                 aria-haspopup="true">
-                            <span>প্রপার্টি</span>
+                            <span>{{ __('প্রপার্টি') }}</span>
                             <svg class="w-4 h-4 transition-transform duration-200" :class="open ? 'rotate-180 text-emerald-600' : 'text-slate-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </button>
 
@@ -308,47 +308,47 @@
                                    class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition {{ request()->routeIs('properties.land') ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-emerald-600' }}">
                                     <span class="text-base">🏡</span>
                                     <div>
-                                        <span class="block leading-tight">জমি ও প্লট</span>
-                                        <span class="text-[10px] text-slate-400 font-normal">আবাসিক ও বাণিজ্যিক প্লট</span>
+                                        <span class="block leading-tight">{{ __('জমি ও প্লট') }}</span>
+                                        <span class="text-[10px] text-slate-400 font-normal">{{ __('আবাসিক ও বাণিজ্যিক প্লট') }}</span>
                                     </div>
                                 </a>
                                 <a href="{{ route('properties.flat') }}"
                                    class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition {{ request()->routeIs('properties.flat') ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-emerald-600' }}">
                                     <span class="text-base">🏢</span>
                                     <div>
-                                        <span class="block leading-tight">ফ্ল্যাট ও অ্যাপার্টমেন্ট</span>
-                                        <span class="text-[10px] text-slate-400 font-normal">রেডি ও নির্মাণাধীন ফ্ল্যাট</span>
+                                        <span class="block leading-tight">{{ __('ফ্ল্যাট ও অ্যাপার্টমেন্ট') }}</span>
+                                        <span class="text-[10px] text-slate-400 font-normal">{{ __('রেডি ও নির্মাণাধীন ফ্ল্যাট') }}</span>
                                     </div>
                                 </a>
                                 <a href="{{ route('properties.share') }}"
                                    class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition {{ request()->routeIs('properties.share') ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-emerald-600' }}">
                                     <span class="text-base">🤝</span>
                                     <div>
-                                        <span class="block leading-tight">ল্যান্ড শেয়ার প্রকল্প</span>
-                                        <span class="text-[10px] text-slate-400 font-normal">সাশ্রয়ী যৌথ ফ্ল্যাট নির্মাণ</span>
+                                        <span class="block leading-tight">{{ __('ল্যান্ড শেয়ার প্রকল্প') }}</span>
+                                        <span class="text-[10px] text-slate-400 font-normal">{{ __('সাশ্রয়ী যৌথ ফ্ল্যাট নির্মাণ') }}</span>
                                     </div>
                                 </a>
                                 <a href="{{ route('properties.commercial') }}"
                                    class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition {{ request()->routeIs('properties.commercial') ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-emerald-600' }}">
                                     <span class="text-base">🏪</span>
                                     <div>
-                                        <span class="block leading-tight">দোকান ও কমার্শিয়াল</span>
-                                        <span class="text-[10px] text-slate-400 font-normal">অফিস ও বাণিজ্যিক স্পেস</span>
+                                        <span class="block leading-tight">{{ __('দোকান ও কমার্শিয়াল') }}</span>
+                                        <span class="text-[10px] text-slate-400 font-normal">{{ __('অফিস ও বাণিজ্যিক স্পেস') }}</span>
                                     </div>
                                 </a>
                                 <a href="{{ route('properties.building') }}"
                                    class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition {{ request()->routeIs('properties.building') ? 'bg-amber-50 text-amber-700 font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-amber-600' }}">
                                     <span class="text-base">🏡</span>
                                     <div>
-                                        <span class="block leading-tight">বাড়ি ও সম্পূর্ণ ভবন</span>
-                                        <span class="text-[10px] text-slate-400 font-normal">আবাসিক ও ডুপ্লেক্স ভবন</span>
+                                        <span class="block leading-tight">{{ __('বাড়ি ও সম্পূর্ণ ভবন') }}</span>
+                                        <span class="text-[10px] text-slate-400 font-normal">{{ __('আবাসিক ও ডুপ্লেক্স ভবন') }}</span>
                                     </div>
                                 </a>
                             </div>
                             <div class="p-1 pt-1.5">
                                 <a href="{{ route('properties.index') }}"
                                    class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition">
-                                    <span>🔍 সকল প্রপার্টি ক্যাটালগ</span>
+                                    <span>🔍 {{ __('সকল প্রপার্টি ক্যাটালগ') }}</span>
                                     <span class="text-xs">&rarr;</span>
                                 </a>
                             </div>
@@ -358,19 +358,19 @@
 
                 <a href="{{ route('guides.index') }}"
                    class="px-3 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('guides.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}">
-                    গাইডস
+                    {{ __('গাইডস') }}
                 </a>
                     <a href="{{ route('calculators.index') }}"
                        class="px-3 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('calculators.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}">
-                        ক্যালকুলেটর
+                        {{ __('ক্যালকুলেটর') }}
                     </a>
                     <a href="{{ route('valuation.index') }}"
                        class="px-3 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('valuation.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}">
-                        ভ্যালুয়েশন
+                        {{ __('ভ্যালুয়েশন') }}
                     </a>
                     <a href="{{ route('map.view') }}"
                        class="px-3 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('map.view') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}">
-                        ম্যাপ ভিউ
+                        {{ __('ম্যাপ ভিউ') }}
                     </a>
                     <a href="{{ route('shortlist') }}"
                        x-data="{
@@ -391,35 +391,70 @@
                            }
                        }"
                        class="px-3 py-2 rounded-xl text-sm font-semibold transition-all inline-flex items-center gap-1.5 {{ request()->routeIs('shortlist') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}">
-                        <span>শর্টলিস্ট</span>
+                        <span>{{ __('শর্টলিস্ট') }}</span>
                         <span x-show="count > 0" x-text="count" class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black leading-none shadow-xs"></span>
                     </a>
                     <a href="{{ route('chahida.index') }}"
                        class="px-3 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('chahida.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}">
-                        চাহিদা দিন
+                        {{ __('চাহিদা দিন') }}
                     </a>
+
+                    <!-- Language Switcher Capsule Dropdown (Desktop) -->
+                    <div class="relative" x-data="{ openLang: false }" @click.outside="openLang = false">
+                        <button type="button" 
+                                @click="openLang = !openLang" 
+                                class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-emerald-600 transition flex items-center gap-1.5 text-xs font-bold shadow-2xs cursor-pointer"
+                                aria-label="Select Language">
+                            <span class="text-sm leading-none">{{ $current_locale_details['flag'] ?? '🌐' }}</span>
+                            <span>{{ $current_locale_details['native'] ?? strtoupper(app()->getLocale()) }}</span>
+                            <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" :class="openLang ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div x-show="openLang" 
+                             x-transition:enter="transition ease-out duration-100"
+                             x-transition:enter-start="opacity-0 scale-95"
+                             x-transition:enter-end="opacity-100 scale-100"
+                             x-transition:leave="transition ease-in duration-75"
+                             x-transition:leave-start="opacity-100 scale-100"
+                             x-transition:leave-end="opacity-0 scale-95"
+                             class="absolute right-0 mt-1.5 w-36 bg-white rounded-xl shadow-lg border border-slate-200 py-1 z-50 divide-y divide-slate-100"
+                             style="display: none;">
+                            @foreach($supported_locales as $code => $locale)
+                                <button type="button" 
+                                        onclick="switchLanguage('{{ $code }}')"
+                                        class="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold transition hover:bg-emerald-50 hover:text-emerald-700 text-left cursor-pointer {{ app()->getLocale() === $code ? 'text-emerald-600 bg-emerald-50/50 font-bold' : 'text-slate-700' }}">
+                                    <span class="flex items-center gap-2">
+                                        <span class="text-sm">{{ $locale['flag'] ?? '' }}</span>
+                                        <span>{{ $locale['native'] }}</span>
+                                    </span>
+                                    @if(app()->getLocale() === $code)
+                                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                    @endif
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
 
                     @auth
                         <!-- Direct Buyer Dashboard Quick Access Button -->
                         <a href="{{ route('buyer.dashboard') }}"
                            class="px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 {{ request()->routeIs('buyer.dashboard*') ? 'bg-emerald-600 text-white shadow-xs' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200' }}"
-                           title="আপনার চাহিদা, ফেভারিট ও অ্যাপয়েন্টমেন্ট দেখতে বায়ার ড্যাশবোর্ডে যান">
+                           title="{{ __('বায়ার ড্যাশবোর্ড') }}">
                             <span>🛒</span>
-                            <span>বায়ার ড্যাশবোর্ড</span>
+                            <span>{{ __('বায়ার ড্যাশবোর্ড') }}</span>
                         </a>
                     @else
                         <!-- Unified Auth Capsule Button (One sleek button for Login & Register) -->
                         <div class="inline-flex items-center p-1 bg-slate-100 hover:bg-slate-200/70 rounded-2xl border border-slate-200 text-xs font-bold transition shadow-2xs">
                             <a href="{{ route('login') }}"
                                class="px-3 py-1.5 rounded-xl transition flex items-center gap-1 {{ request()->routeIs('login') && request('tab') !== 'register' && !request()->routeIs('register') ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-700 hover:text-slate-900 hover:bg-white/70' }}"
-                               title="অ্যাকাউন্টে প্রবেশ করুন">
-                                <span>লগইন</span>
+                               title="{{ __('লগইন') }}">
+                                <span>{{ __('লগইন') }}</span>
                             </a>
                             <span class="w-px h-3.5 bg-slate-300 mx-0.5 select-none"></span>
                             <a href="{{ route('register') }}"
                                class="px-3 py-1.5 rounded-xl transition flex items-center gap-1 {{ request()->routeIs('register') || request('tab') === 'register' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-700 hover:text-slate-900 hover:bg-white/70' }}"
-                               title="নতুন অ্যাকাউন্ট তৈরি করুন">
-                                <span>রেজিস্ট্রেশন</span>
+                               title="{{ __('রেজিস্ট্রেশন') }}">
+                                <span>{{ __('রেজিস্ট্রেশন') }}</span>
                             </a>
                         </div>
                     @endauth
@@ -428,21 +463,27 @@
                     <a href="{{ route('property.create') }}"
                        class="ml-1 px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white shadow-md shadow-emerald-600/25 hover:bg-emerald-700 hover:shadow-lg transition-all flex items-center gap-1.5">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                        <span>বিজ্ঞাপন দিন</span>
+                        <span>{{ __('বিজ্ঞাপন দিন') }}</span>
                     </a>
                     @endauth
                 </nav>
 
-                <!-- Mobile Right Action (Post ad button on mobile topbar - Logged-in users only) -->
-                @auth
-                <div class="flex items-center md:hidden">
+                <!-- Mobile Right Action (Language Switcher & Post Ad Button) -->
+                <div class="flex items-center gap-1.5 md:hidden">
+                    <button type="button" 
+                            onclick="switchLanguage('{{ app()->getLocale() === 'bn' ? 'en' : 'bn' }}')"
+                            class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1 shadow-2xs hover:bg-slate-100 transition cursor-pointer"
+                            title="{{ app()->getLocale() === 'bn' ? 'Switch to English' : 'বাংলায় পরিবর্তন করুন' }}">
+                        <span>{{ app()->getLocale() === 'bn' ? '🇬🇧 EN' : '🇧🇩 বাং' }}</span>
+                    </button>
+                    @auth
                     <a href="{{ route('property.create') }}"
                        class="p-2 rounded-xl bg-emerald-600 text-white shadow-xs"
-                       title="বিজ্ঞাপন দিন">
+                       title="{{ __('বিজ্ঞাপন দিন') }}">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     </a>
+                    @endauth
                 </div>
-                @endauth
 
             </div>
         </div>
@@ -457,8 +498,27 @@
              x-transition:leave-end="opacity-0 -translate-y-2"
              @click.away="mobileMenuOpen = false"
              class="md:hidden bg-white border-t border-slate-100 px-4 pt-3 pb-6 shadow-xl space-y-2">
+
+            <!-- Mobile Drawer Language Selector -->
+            <div class="p-2 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center justify-between text-xs font-bold text-slate-700 mb-2">
+                <span class="flex items-center gap-1.5">
+                    <span>🌐</span>
+                    <span>Language / ভাষা</span>
+                </span>
+                <div class="inline-flex rounded-lg bg-white p-0.5 border border-slate-200">
+                    @foreach($supported_locales as $code => $locale)
+                        <button type="button"
+                                onclick="switchLanguage('{{ $code }}')"
+                                class="px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer {{ app()->getLocale() === $code ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+                            <span>{{ $locale['flag'] }}</span>
+                            <span>{{ $locale['native'] }}</span>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+
             <a href="{{ route('home') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('home') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
-                হোম
+                {{ __('হোম') }}
             </a>
             <!-- Mobile Properties Accordion Group -->
             <div x-data="{ propOpen: {{ request()->routeIs('properties.*') ? 'true' : 'false' }} }" class="space-y-1">
@@ -466,51 +526,51 @@
                         class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition cursor-pointer {{ request()->routeIs('properties.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
                     <span class="flex items-center gap-2">
                         <span>🏢</span>
-                        <span>প্রপার্টি</span>
+                        <span>{{ __('প্রপার্টি') }}</span>
                     </span>
                     <svg class="w-4 h-4 transition-transform duration-200" :class="propOpen ? 'rotate-180 text-emerald-600' : 'text-slate-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
                 <div x-show="propOpen" class="pl-3 pr-1 py-1.5 space-y-1 bg-slate-100/70 rounded-xl" style="display: none;">
                     <a href="{{ route('properties.land') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold transition {{ request()->routeIs('properties.land') ? 'text-emerald-700 font-bold bg-white shadow-2xs' : 'text-slate-700 hover:text-emerald-600' }}">
                         <span>🏡</span>
-                        <span>জমি ও প্লট</span>
+                        <span>{{ __('জমি ও প্লট') }}</span>
                     </a>
                     <a href="{{ route('properties.flat') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold transition {{ request()->routeIs('properties.flat') ? 'text-emerald-700 font-bold bg-white shadow-2xs' : 'text-slate-700 hover:text-emerald-600' }}">
                         <span>🏢</span>
-                        <span>ফ্ল্যাট ও অ্যাপার্টমেন্ট</span>
+                        <span>{{ __('ফ্ল্যাট ও অ্যাপার্টমেন্ট') }}</span>
                     </a>
                     <a href="{{ route('properties.share') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold transition {{ request()->routeIs('properties.share') ? 'text-emerald-700 font-bold bg-white shadow-2xs' : 'text-slate-700 hover:text-emerald-600' }}">
                         <span>🤝</span>
-                        <span>ল্যান্ড শেয়ার প্রকল্প</span>
+                        <span>{{ __('ল্যান্ড শেয়ার প্রকল্প') }}</span>
                     </a>
                     <a href="{{ route('properties.commercial') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold transition {{ request()->routeIs('properties.commercial') ? 'text-emerald-700 font-bold bg-white shadow-2xs' : 'text-slate-700 hover:text-emerald-600' }}">
                         <span>🏪</span>
-                        <span>দোকান ও কমার্শিয়াল</span>
+                        <span>{{ __('দোকান ও কমার্শিয়াল') }}</span>
                     </a>
                     <a href="{{ route('properties.building') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold transition {{ request()->routeIs('properties.building') ? 'text-amber-700 font-bold bg-white shadow-2xs' : 'text-slate-700 hover:text-amber-600' }}">
                         <span>🏡</span>
-                        <span>বাড়ি ও সম্পূর্ণ ভবন</span>
+                        <span>{{ __('বাড়ি ও সম্পূর্ণ ভবন') }}</span>
                     </a>
                     <a href="{{ route('properties.index') }}" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold text-emerald-700 hover:bg-emerald-50 border-t border-slate-200/60 mt-1 transition">
-                        <span>🔍 সকল প্রপার্টি ক্যাটালগ</span>
+                        <span>🔍 {{ __('সকল প্রপার্টি ক্যাটালগ') }}</span>
                         <span>&rarr;</span>
                     </a>
                 </div>
             </div>
             <a href="{{ route('guides.index') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('guides.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
-                📚 প্রপার্টি গাইড ও নলেজ হাব
+                📚 {{ __('প্রপার্টি গাইড ও নলেজ হাব') }}
             </a>
             <a href="{{ route('calculators.index') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('calculators.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
-                🧮 রেজিস্ট্রেশন ও সাশ্রয় ক্যালকুলেটর
+                🧮 {{ __('রেজিস্ট্রেশন ও সাশ্রয় ক্যালকুলেটর') }}
             </a>
             <a href="{{ route('valuation.index') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('valuation.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
-                💡 স্মার্ট প্রপার্টি ভ্যালুয়েশন
+                💡 {{ __('স্মার্ট প্রপার্টি ভ্যালুয়েশন') }}
             </a>
             <a href="{{ route('shortlist') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('shortlist') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
-                ❤️ শর্টলিস্ট করা প্রপার্টি
+                ❤️ {{ __('শর্টলিস্ট করা প্রপার্টি') }}
             </a>
             <a href="{{ route('chahida.index') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('chahida.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
-                আপনার চাহিদা জমা দিন
+                {{ __('আপনার চাহিদা জমা দিন') }}
             </a>
             @auth
                 <div class="p-3 bg-slate-100 rounded-2xl space-y-2">
@@ -840,6 +900,33 @@
         };
     </script>
     <script src="{{ asset('assets/js/adm-fcm-client.js') }}?v=1.0.5" defer></script>
+
+    <!-- Language Switcher & LocalStorage / Cookie Persistence -->
+    <script>
+        (function() {
+            try {
+                const savedLocale = localStorage.getItem('propertykoi_locale');
+                const currentLocale = '{{ app()->getLocale() }}';
+                if (savedLocale && savedLocale !== currentLocale) {
+                    document.cookie = 'propertykoi_locale=' + encodeURIComponent(savedLocale) + '; path=/; max-age=' + (365*24*60*60) + '; SameSite=Lax';
+                    if (!window.location.search.includes('lang=') && !window.location.pathname.startsWith('/locale/')) {
+                        window.location.replace("{{ route('locale.switch', ':loc') }}".replace(':loc', savedLocale) + '?return_to=' + encodeURIComponent(window.location.href));
+                    }
+                } else if (!savedLocale) {
+                    localStorage.setItem('propertykoi_locale', currentLocale);
+                }
+            } catch(e) {}
+        })();
+
+        window.switchLanguage = function(locale) {
+            if (!locale) return;
+            try {
+                localStorage.setItem('propertykoi_locale', locale);
+                document.cookie = 'propertykoi_locale=' + encodeURIComponent(locale) + '; path=/; max-age=' + (365*24*60*60) + '; SameSite=Lax';
+            } catch(e) {}
+            window.location.href = "{{ route('locale.switch', ':loc') }}".replace(':loc', locale) + '?return_to=' + encodeURIComponent(window.location.href);
+        };
+    </script>
 
     @stack('scripts')
 </body>

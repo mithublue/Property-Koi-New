@@ -24,6 +24,7 @@ use App\Http\Controllers\CompareController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InteractionController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\PropertyController;
@@ -47,8 +48,9 @@ Route::prefix('install')->name('install.')->group(function () {
 
 
 // ==========================================
-// 1. HOME & MARKETPLACE CATALOGS
+// 1. HOME & MARKETPLACE CATALOGS & LOCALIZATION
 // ==========================================
+Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/properties', [PropertyController::class, 'index'])->name('properties.index');
 Route::get('/land-search', [PropertyController::class, 'landSearch'])->name('properties.land');

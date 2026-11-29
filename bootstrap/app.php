@@ -16,6 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(prepend: [
             \App\Http\Middleware\CheckInstalled::class,
         ]);
+        $middleware->web(append: [
+            \App\Http\Middleware\SetLocaleMiddleware::class,
+        ]);
+        $middleware->encryptCookies(except: [
+            'propertykoi_locale',
+        ]);
         $middleware->alias([
             'admin.access'   => \App\Http\Middleware\EnforceAdminAccess::class,
             'api.guide.auth' => \App\Http\Middleware\VerifyGuideApiKey::class,

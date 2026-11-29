@@ -17,6 +17,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
 
+    // Localization API
+    Route::post('/locale', [\App\Http\Controllers\LocaleController::class, 'apiSetLocale'])->name('api.locale.set');
+
     // Public / Read-Only Knowledge Hub API Endpoints
     Route::get('/guides', [GuideApiController::class, 'index'])->name('api.v1.guides.index');
     Route::get('/guides/topics', [GuideApiController::class, 'topics'])->name('api.v1.guides.topics');

@@ -146,13 +146,14 @@ class Property extends Model
     // Accessors
     public function getTypeLabelAttribute(): string
     {
+        $isEn = app()->getLocale() === 'en';
         return match ($this->type) {
-            'land' => 'জমি',
-            'flat' => 'ফ্ল্যাট',
-            'land_share' => 'ল্যান্ড শেয়ার',
-            'commercial' => 'দোকান/কমার্শিয়াল',
-            'building' => 'বাড়ি / ভবন',
-            default => 'প্রপার্টি',
+            'land' => $isEn ? 'Land' : 'জমি',
+            'flat' => $isEn ? 'Flat' : 'ফ্ল্যাট',
+            'land_share' => $isEn ? 'Land Share' : 'ল্যান্ড শেয়ার',
+            'commercial' => $isEn ? 'Commercial' : 'দোকান/কমার্শিয়াল',
+            'building' => $isEn ? 'House / Building' : 'বাড়ি / ভবন',
+            default => $isEn ? 'Property' : 'প্রপার্টি',
         };
     }
 
@@ -188,16 +189,17 @@ class Property extends Model
     public function getFormattedPriceAttribute(): string
     {
         $amount = $this->raw_price;
+        $isEn = app()->getLocale() === 'en';
         if ($amount <= 0) {
-            return 'আলোচনা সাপেক্ষ';
+            return $isEn ? 'Negotiable' : 'আলোচনা সাপেক্ষ';
         }
 
         if ($amount >= 10000000) {
             $crore = $amount / 10000000;
-            return '৳' . number_format($crore, 2, '.', ',') . ' কোটি';
+            return '৳' . number_format($crore, 2, '.', ',') . ' ' . ($isEn ? 'Crore' : 'কোটি');
         } elseif ($amount >= 100000) {
             $lakh = $amount / 100000;
-            return '৳' . number_format($lakh, 2, '.', ',') . ' লাখ';
+            return '৳' . number_format($lakh, 2, '.', ',') . ' ' . ($isEn ? 'Lac' : 'লাখ');
         } else {
             return '৳' . number_format($amount, 0, '.', ',');
         }
@@ -235,6 +237,9 @@ class Property extends Model
     public static function toBnNumber(int|float|string|null $num): string
     {
         if ($num === null) return '';
+        if (app()->getLocale() === 'en') {
+            return (string) $num;
+        }
         $en = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
         $bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
         return str_replace($en, $bn, (string) $num);

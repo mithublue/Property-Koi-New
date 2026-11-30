@@ -162,7 +162,7 @@
                 </a>
                 <a href="#promise"
                    class="px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/25 transition inline-flex items-center gap-2">
-                    <span>{{ $en ? 'Seller Protection Policy' : 'বিক্রেতা সুরক্ষা নীতি দেখুন' }}</span>
+                    <span>{{ $en ? 'Privacy Policy' : 'প্রাইভেসি পলিসি দেখুন' }}</span>
                 </a>
             </div>
         </div>
@@ -232,7 +232,7 @@
                                 {{ $en ? 'Fast & Confidential Intake' : 'দ্রুত ও গোপনীয় আবেদন' }}
                             </span>
                             <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2.5">
-                                {{ $en ? 'Share Your Property Basics' : 'প্রপার্টি বিক্রয়ের প্রাথমিক তথ্য দিন' }}
+                                {{ $en ? 'Tell Us About Your Property' : 'আপনার প্রপার্টির ব্যাপারে বলুন' }}
                             </h2>
                         </div>
 
@@ -501,7 +501,7 @@
                         <!-- Submit Button -->
                         <button type="submit" :disabled="submitting"
                                 class="w-full py-4 px-6 rounded-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-black text-base shadow-xl shadow-emerald-900/15 transition flex items-center justify-center gap-2 cursor-pointer">
-                            <span x-show="!submitting">🚀 {{ $en ? 'Submit Property Information' : 'প্রপার্টি তথ্য জমা দিন' }}</span>
+                            <span x-show="!submitting">{{ $en ? 'Submit Property Information' : 'প্রপার্টি তথ্য জমা দিন' }}</span>
                             <span x-show="submitting" x-cloak>⏳ {{ $en ? 'Uploading securely...' : 'সুরক্ষিতভাবে পাঠানো হচ্ছে...' }}</span>
                         </button>
                     </form>
@@ -516,9 +516,9 @@
                             </span>
                             <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5 leading-snug">
                                 @if($en)
-                                    Just these details <span class="text-amber-700">are enough.</span>
+                                    Just these details <span class="text-amber-700">will do.</span>
                                 @else
-                                    এগুলো বললেই <span class="text-amber-700">যথেষ্ট।</span>
+                                    এগুলো বললেই <span class="text-amber-700">চলবে।</span>
                                 @endif
                             </h3>
                         </div>
@@ -649,13 +649,13 @@
     <section id="promise" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div class="max-w-3xl mb-10">
             <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-                {{ $en ? 'Seller Protection & Ethics' : 'প্রপার্টি কই বিক্রেতা সুরক্ষা নীতি' }}
+                {{ $en ? 'PropertyKoi Privacy Policy' : 'প্রপার্টি কই প্রাইভেসি পলিসি' }}
             </span>
             <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white mt-2 leading-tight">
                 @if($en)
-                    What We Do, and What We <span class="text-amber-400">Never Do.</span>
+                    What We Do, and What We <span class="text-amber-400">Won't.</span>
                 @else
-                    কী করবো, আর কী <span class="text-amber-400">কখনো করবো না।</span>
+                    আমরা যা করবো, আর যা <span class="text-amber-400">করবো না।</span>
                 @endif
             </h2>
         </div>

@@ -345,6 +345,16 @@
 
                             <!-- VOICE TAB -->
                             <div x-show="inputMode === 'voice'">
+                                <!-- Helpful Multi-Voice Reassurance Pill -->
+                                <div class="mb-3 px-3.5 py-2.5 rounded-2xl bg-emerald-50/90 border border-emerald-200/90 flex items-start sm:items-center gap-2.5 text-xs text-emerald-950 font-semibold leading-relaxed shadow-xs">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-black shrink-0 mt-0.5 sm:mt-0">💡</span>
+                                    <span>
+                                        {{ $en
+                                            ? 'No need to cover everything in one recording—feel free to send multiple short voice clips in parts.'
+                                            : 'এক ভয়েসে সব কথা বলতে না পারলে কোনো সমস্যা নেই—ভেঙে ভেঙে আলাদা আলাদা ছোট ভয়েসেও পাঠাতে পারবেন।' }}
+                                    </span>
+                                </div>
+
                                 <!-- In-App Browser Notice if FB/IG/Messenger WebView detected -->
                                 <div x-show="isInAppBrowser" x-cloak class="mb-3 p-3 rounded-xl bg-amber-100 border border-amber-300 text-xs text-amber-950 font-semibold leading-relaxed">
                                     {{ $en

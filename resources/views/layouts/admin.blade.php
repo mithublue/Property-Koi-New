@@ -125,11 +125,13 @@
                             'routes' => [
                                 'admin.leads.*',
                                 'admin.demands.*',
+                                'admin.voice-submissions.*',
                                 'admin.visits.*',
                                 'admin.revenue.*',
                             ],
                             'items' => [
                                 ['route' => 'admin.leads.index', 'label' => 'লিড ও সিআরএম পাইপলাইন', 'icon' => '🎯'],
+                                ['route' => 'admin.voice-submissions.index', 'label' => 'ভয়েস সেলার ইনবক্স', 'icon' => '🎙️'],
                                 ['route' => 'admin.demands.index', 'label' => 'প্রপার্টি চাহিদা (Demands)', 'icon' => '📋'],
                                 ['route' => 'admin.visits.index', 'label' => 'সাইট ভিজিট ও শিডিউলার', 'icon' => '📅'],
                                 ['route' => 'admin.revenue.index', 'label' => 'রেভিনিউ ও ০.৫% কমিশন', 'icon' => '💰'],

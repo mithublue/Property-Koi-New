@@ -624,6 +624,79 @@ class SeoService
                 'url' => route('property.create'),
                 'type' => 'website',
             ],
+            'sell-by-voice' => [
+                'title' => app()->getLocale() === 'en'
+                    ? "Sell Property in 2 Minutes by Voice | Zero-Form Intake — {$siteName}"
+                    : "প্রপার্টি বিক্রি করবেন? ভয়েসে বলেন, বাকিটা আমরা গুছাই — {$siteName}",
+                'description' => app()->getLocale() === 'en'
+                    ? 'Selling land, flat, house, or commercial space in Bangladesh? Share your property details via a 2-minute WhatsApp/browser voice note. Zero spam, privacy protected.'
+                    : 'জমি, ফ্ল্যাট, বাড়ি বা কমার্শিয়াল স্পেস বিক্রি করতে চান? ঝামেলাহীন ২-৩ মিনিটের ভয়েসে প্রপার্টির তথ্য দিন। ভেরিফায়েড বায়ার চাহিদার সাথে অটো-ম্যাচিং ও নাম্বারের গোপনীয়তা নিশ্চিত।',
+                'keywords' => 'sell property by voice bangladesh, sell flat dhaka fast, sell land aftabnagar bashundhara, direct owner property intake, ভয়েসে প্রপার্টি বিক্রি, জমি বিক্রি ঢাকা, ফ্ল্যাট বিক্রি, PropertyKoi',
+                'image' => self::getCustomOrAssetImage('adm_seo_sell_og_image', 'og-sell.jpg'),
+                'url' => route('voice-sell.index'),
+                'type' => 'website',
+                'schema' => [
+                    '@context' => 'https://schema.org',
+                    '@graph' => [
+                        [
+                            '@type' => 'Service',
+                            'name' => 'Sell Property by Voice — PropertyKoi',
+                            'provider' => [
+                                '@type' => 'RealEstateAgent',
+                                'name' => $siteName,
+                                'url' => url('/'),
+                            ],
+                            'areaServed' => ['Dhaka', 'Aftabnagar', 'Bashundhara R/A', 'Gulshan', 'Banani', 'Uttara', 'Mirpur', 'Bangladesh'],
+                            'description' => 'Frictionless Bengali and English voice-first property seller intake service connecting verified owners with active registered buyers.',
+                        ],
+                        [
+                            '@type' => 'FAQPage',
+                            'mainEntity' => [
+                                [
+                                    '@type' => 'Question',
+                                    'name' => 'ভয়েস বা তথ্য জমা দিতে কোনো অগ্রিম টাকা বা চার্জ লাগে কি?',
+                                    'acceptedAnswer' => [
+                                        '@type' => 'Answer',
+                                        'text' => 'না, ভয়েস বা প্রপার্টির তথ্য জমা দেওয়া, রিভিউ এবং প্রোফাইল তৈরি সম্পূর্ণ ফ্রি। প্রপার্টি সফলভাবে বিক্রি বা ডিল সম্পন্ন হলেই কেবল স্বচ্ছ মার্কেটপ্লেস সার্ভিস শর্ত প্রযোজ্য হয়।',
+                                    ],
+                                ],
+                                [
+                                    '@type' => 'Question',
+                                    'name' => 'আমার হোয়াটসঅ্যাপ নাম্বার ও দলিলের ছবি কি পাবলিকলি শেয়ার করা হবে?',
+                                    'acceptedAnswer' => [
+                                        '@type' => 'Answer',
+                                        'text' => 'কখনোই না। আপনার ফোন নাম্বার, দলিলের ছবি ও ব্যক্তিগত ভয়েস রেকর্ড কেবল প্রপার্টি কই ডেস্কে সুরক্ষিত থাকে। অনুমতি ছাড়া কোনো দালাল বা অপরিচিত কারও সাথে নাম্বার শেয়ার করা হয় না।',
+                                    ],
+                                ],
+                                [
+                                    '@type' => 'Question',
+                                    'name' => 'ভয়েসে প্রপার্টি বিক্রির সুবিধা কোন কোন এলাকার জন্য প্রযোজ্য?',
+                                    'acceptedAnswer' => [
+                                        '@type' => 'Answer',
+                                        'text' => 'প্রধানত ঢাকা ও আশেপাশের প্রাইম এলাকা (বসুন্ধরা, আফতাবনগর, পূর্বাচল, গুলশান, বনানী, উত্তরা, মিরপুর, ধানমন্ডি, কেরানীগঞ্জ) সহ বাংলাদেশের যেকোনো প্রপার্টির জন্য তথ্য জমা দেওয়া যায়।',
+                                    ],
+                                ],
+                                [
+                                    '@type' => 'Question',
+                                    'name' => 'কাগজপত্র সম্পূর্ণ রেডি না থাকলে বা প্রবাসী (NRB) হলে কি আবেদন করা যাবে?',
+                                    'acceptedAnswer' => [
+                                        '@type' => 'Answer',
+                                        'text' => 'হ্যাঁ, কাগজপত্রে কোনো ঘাটতি থাকলে তা ভয়েসে খুলে বলুন—আমাদের টিম সমাধানের পথ দেখিয়ে দেবে। প্রবাসীরাও যেকোনো দেশ থেকে ভয়েস বা ইংরেজি ফর্মে প্রপার্টির তথ্য জমা দিতে পারবেন।',
+                                    ],
+                                ],
+                                [
+                                    '@type' => 'Question',
+                                    'name' => 'ফোনের মাইক্রোফোন কাজ না করলে কী করবো?',
+                                    'acceptedAnswer' => [
+                                        '@type' => 'Answer',
+                                        'text' => 'ব্রাউজার মাইক কাজ না করলে আগে রেকর্ড করা অডিও ফাইল আপলোড করতে পারবেন, নিচে টেক্সট বক্সে সংক্ষেপে লিখে দিতে পারবেন অথবা সরাসরি ১-ক্লিকে হোয়াটসঅ্যাপে ভয়েস মেসেজ পাঠাতে পারবেন।',
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
             'chahida' => [
                 'title' => "Submit Property Requirements & Buyer Demand | প্রপার্টি চাহিদা জানান — {$siteName}",
                 'description' => 'ঢাকা ও আফতাবনগরে পছন্দের জমি বা ফ্ল্যাট খুঁজছেন? আপনার বাজেট ও পছন্দের চাহিদা সাবমিট করুন। আমাদের এআই ইঞ্জিন স্বয়ংক্রিয়ভাবে সরাসরি মালিকের প্রপার্টি ম্যাচ করে তাৎক্ষণিক টেলিগ্রাম ও ইমেইল অ্যালার্ট পাঠাবে।',
@@ -709,8 +782,10 @@ class SeoService
         $meta['images'] = [$meta['image']];
         $meta['image_alt'] = $meta['title'];
         $meta['robots'] = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
-        $meta['faqs'] = $faqs;
-        $meta['schema'] = self::getWebsiteSchema($meta['title'], $meta['description'], $meta['url'], $faqs);
+        $meta['faqs'] = $meta['faqs'] ?? $faqs;
+        if (empty($meta['schema'])) {
+            $meta['schema'] = self::getWebsiteSchema($meta['title'], $meta['description'], $meta['url'], $meta['faqs']);
+        }
 
         return $meta;
     }
@@ -2000,7 +2075,7 @@ class SeoService
                 route('properties.commercial'),
                 route('properties.share'),
                 route('map.view'),
-                route('property.create'),
+                route('voice-sell.index'),
                 route('chahida.index'),
             ];
 

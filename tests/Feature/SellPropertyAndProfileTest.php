@@ -21,18 +21,23 @@ class SellPropertyAndProfileTest extends TestCase
     {
         $this->get('/sell-property?role=owner')->assertRedirect(route('login'));
 
-        $user = User::factory()->create();
-        $response = $this->actingAs($user)->get('/sell-property?role=owner');
+        // Regular user cannot access admin-only property form
+        $regularUser = User::factory()->create(['role' => 'buyer']);
+        $this->actingAs($regularUser)->get('/sell-property?role=owner')->assertRedirect();
+
+        // Admin user can access property form
+        $admin = User::factory()->create(['role' => 'admin']);
+        $response = $this->actingAs($admin)->get('/sell-property?role=owner');
         $response->assertStatus(200);
         $response->assertSee('প্রপার্টি মালিক মোড');
         $response->assertSee('Smart Auto-Fill');
         $response->assertSee('JSON Engine');
-        $response->assertSee('প্রপার্টি সাবমিট করুন');
+        $response->assertSee('প্রপার্টি পাবলিশ করুন');
     }
 
     public function test_land_property_submission_via_json_endpoint()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'admin']);
 
         $payload = [
             'property_type'      => 'land',
@@ -87,7 +92,7 @@ class SellPropertyAndProfileTest extends TestCase
 
     public function test_flat_property_submission()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'admin']);
 
         $payload = [
             'property_type'     => 'flat',
@@ -192,7 +197,7 @@ class SellPropertyAndProfileTest extends TestCase
             'post_to_facebook'   => '0',
         ];
 
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'admin']);
         $response = $this->actingAs($user)->postJson(route('property.store'), $payload);
         $response->assertStatus(200);
         $response->assertJson([
@@ -279,7 +284,7 @@ class SellPropertyAndProfileTest extends TestCase
 
     public function test_sell_property_form_and_admin_forms_have_address_visibility_show_by_default()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'admin']);
 
         // 1. Frontend form page displays '👁️ শো' as default state for visibility toggles
         $sellFormRes = $this->actingAs($user)->get(route('property.create'));
@@ -311,7 +316,7 @@ class SellPropertyAndProfileTest extends TestCase
 
     public function test_property_creation_fails_without_owner_phone()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'admin']);
 
         $payload = [
             'property_type' => 'land',
@@ -330,19 +335,26 @@ class SellPropertyAndProfileTest extends TestCase
 
     public function test_logged_out_users_do_not_see_post_ad_buttons()
     {
-        // Guest visiting homepage
+        // Guest visiting homepage sees Voice Sell, not admin property.create
         $guestHome = $this->get(route('home'));
         $guestHome->assertStatus(200);
         $guestHome->assertDontSeeText('বিজ্ঞাপন দিন');
         $guestHome->assertDontSeeText('ফ্রি প্রপার্টি বিজ্ঞাপন দিন');
         $guestHome->assertDontSeeText('প্রপার্টি পোস্ট করুন (Post Ad)');
         $guestHome->assertDontSee(route('property.create'));
+        $guestHome->assertSee(route('voice-sell.index'));
 
-        // Logged-in user visiting homepage
-        $user = User::factory()->create();
+        // Regular logged-in user visiting homepage also does not see admin property.create
+        $user = User::factory()->create(['role' => 'buyer']);
         $authHome = $this->actingAs($user)->get(route('home'));
         $authHome->assertStatus(200);
-        $authHome->assertSeeText('বিজ্ঞাপন দিন');
-        $authHome->assertSee(route('property.create'));
+        $authHome->assertDontSee(route('property.create'));
+        $authHome->assertSee(route('voice-sell.index'));
+
+        // Admin visiting homepage sees property.create in Admin Bar
+        $admin = User::factory()->create(['role' => 'admin']);
+        $adminHome = $this->actingAs($admin)->get(route('home'));
+        $adminHome->assertStatus(200);
+        $adminHome->assertSee(route('property.create'));
     }
 }

@@ -29,7 +29,7 @@ class BuildingPropertyTest extends TestCase
 
     public function test_user_can_submit_building_property()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'admin']);
 
         $payload = [
             'property_type'           => 'building',

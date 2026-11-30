@@ -215,6 +215,12 @@
                     <a href="{{ route('admin.properties.index') }}" class="hidden sm:inline-flex hover:text-emerald-300 transition items-center gap-1">
                         <span>🏢</span> প্রপার্টিজ
                     </a>
+                    <a href="{{ route('property.create') }}" class="hidden sm:inline-flex hover:text-emerald-300 transition items-center gap-1 font-bold text-emerald-400">
+                        <span>➕</span> প্রপার্টি যোগ
+                    </a>
+                    <a href="{{ route('admin.voice-submissions.index') }}" class="hidden md:inline-flex hover:text-amber-300 transition items-center gap-1">
+                        <span>🎙️</span> ভয়েস ইনবক্স
+                    </a>
                     <a href="{{ route('admin.settings.index') }}" class="hidden md:inline-flex hover:text-emerald-300 transition items-center gap-1">
                         <span>⚙️</span> সেটিংস
                     </a>
@@ -360,14 +366,85 @@
                    class="px-3 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('guides.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}">
                     {{ __('গাইডস') }}
                 </a>
-                    <a href="{{ route('calculators.index') }}"
-                       class="px-3 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('calculators.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}">
-                        {{ __('ক্যালকুলেটর') }}
-                    </a>
-                    <a href="{{ route('valuation.index') }}"
-                       class="px-3 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('valuation.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}">
-                        {{ __('ভ্যালুয়েশন') }}
-                    </a>
+
+                    <!-- Calculators Submenu Dropdown (4 Tools) -->
+                    <div class="relative"
+                         x-data="{
+                             openCalc: false,
+                             timeout: null,
+                             show() { clearTimeout(this.timeout); this.openCalc = true; },
+                             hide() { this.timeout = setTimeout(() => { this.openCalc = false; }, 200); }
+                         }"
+                         @click.outside="openCalc = false"
+                         @mouseenter="show()"
+                         @mouseleave="hide()">
+                        <button type="button"
+                                @click="openCalc = !openCalc"
+                                @mouseenter="show()"
+                                class="px-3 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5 cursor-pointer {{ request()->routeIs('calculators.*') || request()->routeIs('valuation.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}"
+                                :aria-expanded="openCalc.toString()"
+                                aria-haspopup="true">
+                            <span>{{ __('ক্যালকুলেটর') }}</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" :class="openCalc ? 'rotate-180 text-emerald-600' : 'text-slate-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+
+                        <div x-show="openCalc"
+                             x-transition:enter="transition ease-out duration-150"
+                             x-transition:enter-start="opacity-0 translate-y-1 scale-95"
+                             x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                             x-transition:leave="transition ease-in duration-100"
+                             x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                             x-transition:leave-end="opacity-0 translate-y-1 scale-95"
+                             @mouseenter="show()"
+                             @mouseleave="hide()"
+                             class="absolute left-0 top-full pt-1.5 w-64 z-50"
+                             style="display: none;">
+                            <div class="bg-white rounded-2xl shadow-xl border border-slate-200/90 py-1.5 divide-y divide-slate-100 relative before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3">
+                                <div class="p-1 space-y-0.5">
+                                    <a href="{{ route('calculators.registration') }}"
+                                       class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition {{ request()->routeIs('calculators.registration') ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-emerald-600' }}">
+                                        <span class="text-base">📜</span>
+                                        <div>
+                                            <span class="block leading-tight">{{ __('রেজিস্ট্রেশন ফি ক্যালকুলেটর') }}</span>
+                                            <span class="text-[10px] text-slate-400 font-normal">{{ __('স্ট্যাম্প, নিবন্ধন ও ট্যাক্স') }}</span>
+                                        </div>
+                                    </a>
+                                    <a href="{{ route('calculators.rajuk-far') }}"
+                                       class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition {{ request()->routeIs('calculators.rajuk-far') ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-indigo-600' }}">
+                                        <span class="text-base">📐</span>
+                                        <div>
+                                            <span class="block leading-tight">{{ __('রাজউক ড্যাপ ও FAR ক্যালকুলেটর') }}</span>
+                                            <span class="text-[10px] text-slate-400 font-normal">{{ __('অনুমোদনযোগ্য তলা ও এরিয়া') }}</span>
+                                        </div>
+                                    </a>
+                                    <a href="{{ route('calculators.land-share') }}"
+                                       class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition {{ request()->routeIs('calculators.land-share') ? 'bg-sky-50 text-sky-700 font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-sky-600' }}">
+                                        <span class="text-base">📊</span>
+                                        <div>
+                                            <span class="block leading-tight">{{ __('ল্যান্ড শেয়ার ROI ক্যালকুলেটর') }}</span>
+                                            <span class="text-[10px] text-slate-400 font-normal">{{ __('যৌথ নির্মাণ সাশ্রয় হিসাব') }}</span>
+                                        </div>
+                                    </a>
+                                    <a href="{{ route('valuation.index') }}"
+                                       class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition {{ request()->routeIs('valuation.*') ? 'bg-amber-50 text-amber-700 font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-amber-600' }}">
+                                        <span class="text-base">💡</span>
+                                        <div>
+                                            <span class="block leading-tight">{{ __('ভ্যালুয়েশন') }}</span>
+                                            <span class="text-[10px] text-slate-400 font-normal">{{ __('স্মার্ট ভ্যালুয়েশন এস্টিমেটর') }}</span>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="p-1 pt-1.5">
+                                    <a href="{{ route('calculators.index') }}"
+                                       class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition">
+                                        <span>🧮 {{ __('সকল ক্যালকুলেটর হাব') }}</span>
+                                        <span class="text-xs">&rarr;</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <a href="{{ route('map.view') }}"
                        class="px-3 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('map.view') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}">
                         {{ __('ম্যাপ ভিউ') }}
@@ -397,6 +474,11 @@
                     <a href="{{ route('chahida.index') }}"
                        class="px-3 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('chahida.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}">
                         {{ __('চাহিদা দিন') }}
+                    </a>
+                    <a href="{{ route('voice-sell.index') }}"
+                       class="px-3 py-2 rounded-xl text-xs lg:text-sm font-bold transition-all inline-flex items-center gap-1 {{ request()->routeIs('voice-sell.*') ? 'bg-slate-900 text-emerald-300 shadow-xs' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200' }}">
+                        <span>🎙️</span>
+                        <span>{{ __('ভয়েসে বিক্রি') }}</span>
                     </a>
 
                     <!-- Language Switcher Capsule Dropdown (Desktop) -->
@@ -437,38 +519,23 @@
                     @auth
                         <!-- Direct Buyer Dashboard Quick Access Button -->
                         <a href="{{ route('buyer.dashboard') }}"
-                           class="px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 {{ request()->routeIs('buyer.dashboard*') ? 'bg-emerald-600 text-white shadow-xs' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200' }}"
+                           class="px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 {{ request()->routeIs('buyer.dashboard*') ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-900 text-white hover:bg-slate-800 shadow-xs' }}"
                            title="{{ __('বায়ার ড্যাশবোর্ড') }}">
                             <span>🛒</span>
                             <span>{{ __('বায়ার ড্যাশবোর্ড') }}</span>
                         </a>
                     @else
-                        <!-- Unified Auth Capsule Button (One sleek button for Login & Register) -->
-                        <div class="inline-flex items-center p-1 bg-slate-100 hover:bg-slate-200/70 rounded-2xl border border-slate-200 text-xs font-bold transition shadow-2xs">
-                            <a href="{{ route('login') }}"
-                               class="px-3 py-1.5 rounded-xl transition flex items-center gap-1 {{ request()->routeIs('login') && request('tab') !== 'register' && !request()->routeIs('register') ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-700 hover:text-slate-900 hover:bg-white/70' }}"
-                               title="{{ __('লগইন') }}">
-                                <span>{{ __('লগইন') }}</span>
-                            </a>
-                            <span class="w-px h-3.5 bg-slate-300 mx-0.5 select-none"></span>
-                            <a href="{{ route('register') }}"
-                               class="px-3 py-1.5 rounded-xl transition flex items-center gap-1 {{ request()->routeIs('register') || request('tab') === 'register' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-700 hover:text-slate-900 hover:bg-white/70' }}"
-                               title="{{ __('রেজিস্ট্রেশন') }}">
-                                <span>{{ __('রেজিস্ট্রেশন') }}</span>
-                            </a>
-                        </div>
-                    @endauth
-
-                    @auth
-                    <a href="{{ route('property.create') }}"
-                       class="ml-1 px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white shadow-md shadow-emerald-600/25 hover:bg-emerald-700 hover:shadow-lg transition-all flex items-center gap-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                        <span>{{ __('বিজ্ঞাপন দিন') }}</span>
-                    </a>
+                        <!-- Single Unified Auth Button (Login & Registration on one page) -->
+                        <a href="{{ route('login') }}"
+                           class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs {{ request()->routeIs('login', 'register', 'login-register') ? 'bg-emerald-600 text-white' : 'bg-slate-900 hover:bg-emerald-700 text-white' }}"
+                           title="{{ __('লগইন ও রেজিস্ট্রেশন') }}">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                            <span>{{ __('লগইন') }}</span>
+                        </a>
                     @endauth
                 </nav>
 
-                <!-- Mobile Right Action (Language Switcher & Post Ad Button) -->
+                <!-- Mobile Right Action (Language Switcher & Voice Sell Shortcut) -->
                 <div class="flex items-center gap-1.5 md:hidden">
                     <button type="button" 
                             onclick="switchLanguage('{{ app()->getLocale() === 'bn' ? 'en' : 'bn' }}')"
@@ -476,13 +543,11 @@
                             title="{{ app()->getLocale() === 'bn' ? 'Switch to English' : 'বাংলায় পরিবর্তন করুন' }}">
                         <span>{{ app()->getLocale() === 'bn' ? '🇬🇧 EN' : '🇧🇩 বাং' }}</span>
                     </button>
-                    @auth
-                    <a href="{{ route('property.create') }}"
-                       class="p-2 rounded-xl bg-emerald-600 text-white shadow-xs"
-                       title="{{ __('বিজ্ঞাপন দিন') }}">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <a href="{{ route('voice-sell.index') }}"
+                       class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-xs flex items-center gap-1"
+                       title="{{ __('ভয়েসে বিক্রি') }}">
+                        <span>🎙️</span>
                     </a>
-                    @endauth
                 </div>
 
             </div>
@@ -560,17 +625,50 @@
             <a href="{{ route('guides.index') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('guides.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
                 📚 {{ __('প্রপার্টি গাইড ও নলেজ হাব') }}
             </a>
-            <a href="{{ route('calculators.index') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('calculators.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
-                🧮 {{ __('রেজিস্ট্রেশন ও সাশ্রয় ক্যালকুলেটর') }}
-            </a>
-            <a href="{{ route('valuation.index') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('valuation.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
-                💡 {{ __('স্মার্ট প্রপার্টি ভ্যালুয়েশন') }}
+            <!-- Mobile Calculators Accordion Group (4 Tools) -->
+            <div x-data="{ calcOpen: {{ request()->routeIs('calculators.*', 'valuation.*') ? 'true' : 'false' }} }" class="space-y-1">
+                <button type="button" @click="calcOpen = !calcOpen"
+                        class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition cursor-pointer {{ request()->routeIs('calculators.*', 'valuation.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
+                    <span class="flex items-center gap-2">
+                        <span>🧮</span>
+                        <span>{{ __('ক্যালকুলেটর') }}</span>
+                    </span>
+                    <svg class="w-4 h-4 transition-transform duration-200" :class="calcOpen ? 'rotate-180 text-emerald-600' : 'text-slate-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div x-show="calcOpen" class="pl-3 pr-1 py-1.5 space-y-1 bg-slate-100/70 rounded-xl" style="display: none;">
+                    <a href="{{ route('calculators.registration') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold transition {{ request()->routeIs('calculators.registration') ? 'text-emerald-700 font-bold bg-white shadow-2xs' : 'text-slate-700 hover:text-emerald-600' }}">
+                        <span>📜</span>
+                        <span>{{ __('রেজিস্ট্রেশন ফি ক্যালকুলেটর') }}</span>
+                    </a>
+                    <a href="{{ route('calculators.rajuk-far') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold transition {{ request()->routeIs('calculators.rajuk-far') ? 'text-indigo-700 font-bold bg-white shadow-2xs' : 'text-slate-700 hover:text-indigo-600' }}">
+                        <span>📐</span>
+                        <span>{{ __('রাজউক ড্যাপ ও FAR ক্যালকুলেটর') }}</span>
+                    </a>
+                    <a href="{{ route('calculators.land-share') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold transition {{ request()->routeIs('calculators.land-share') ? 'text-sky-700 font-bold bg-white shadow-2xs' : 'text-slate-700 hover:text-sky-600' }}">
+                        <span>📊</span>
+                        <span>{{ __('ল্যান্ড শেয়ার ROI ক্যালকুলেটর') }}</span>
+                    </a>
+                    <a href="{{ route('valuation.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold transition {{ request()->routeIs('valuation.*') ? 'text-amber-700 font-bold bg-white shadow-2xs' : 'text-slate-700 hover:text-amber-600' }}">
+                        <span>💡</span>
+                        <span>{{ __('স্মার্ট প্রপার্টি ভ্যালুয়েশন') }}</span>
+                    </a>
+                    <a href="{{ route('calculators.index') }}" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold text-emerald-700 hover:bg-emerald-50 border-t border-slate-200/60 mt-1 transition">
+                        <span>🧮 {{ __('সকল ক্যালকুলেটর হাব') }}</span>
+                        <span>&rarr;</span>
+                    </a>
+                </div>
+            </div>
+            <a href="{{ route('map.view') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('map.view') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
+                🗺️ {{ __('ম্যাপ ভিউ') }}
             </a>
             <a href="{{ route('shortlist') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('shortlist') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
                 ❤️ {{ __('শর্টলিস্ট করা প্রপার্টি') }}
             </a>
             <a href="{{ route('chahida.index') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('chahida.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
                 {{ __('আপনার চাহিদা জমা দিন') }}
+            </a>
+            <a href="{{ route('voice-sell.index') }}" class="block px-4 py-3.5 rounded-xl text-base font-bold {{ request()->routeIs('voice-sell.*') ? 'bg-slate-900 text-emerald-300' : 'bg-emerald-600 text-white' }} text-center shadow-sm">
+                🎙️ {{ __('ভয়েসে প্রপার্টি বিক্রি করুন') }}
             </a>
             @auth
                 <div class="p-3 bg-slate-100 rounded-2xl space-y-2">
@@ -582,12 +680,15 @@
                     </div>
 
                     <a href="{{ route('buyer.dashboard') }}" class="block px-4 py-3 rounded-xl text-sm font-bold bg-emerald-600 text-white text-center shadow-xs">
-                        🛒 বায়ার ড্যাশবোর্ড (Buyer Dashboard)
+                        🛒 {{ __('বায়ার ড্যাশবোর্ড') }}
                     </a>
 
                     @if(auth()->user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white text-center shadow-xs">
                             👑 অ্যাডমিন মাস্টার প্যানেল
+                        </a>
+                        <a href="{{ route('property.create') }}" class="block px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-800 text-white text-center shadow-xs">
+                            ➕ অ্যাডমিন প্রপার্টি যোগ ফর্ম
                         </a>
                     @endif
 
@@ -599,19 +700,9 @@
                     </form>
                 </div>
             @else
-                <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl border border-slate-200 text-xs font-bold">
-                    <a href="{{ route('login') }}" class="py-2.5 text-center rounded-xl transition {{ request()->routeIs('login') && request('tab') !== 'register' && !request()->routeIs('register') ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-700 hover:bg-white' }}">
-                        লগইন (Sign In)
-                    </a>
-                    <a href="{{ route('register') }}" class="py-2.5 text-center rounded-xl transition {{ request()->routeIs('register') || request('tab') === 'register' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-700 hover:bg-white' }}">
-                        রেজিস্ট্রেশন (Register)
-                    </a>
-                </div>
-            @endauth
-            @auth
-            <a href="{{ route('property.create') }}" class="block px-4 py-3.5 rounded-xl text-base font-bold bg-emerald-600 text-white text-center shadow-md">
-                ফ্রি প্রপার্টি বিজ্ঞাপন দিন
-            </a>
+                <a href="{{ route('login') }}" class="block w-full py-3 px-4 text-center rounded-2xl font-bold text-sm transition {{ request()->routeIs('login', 'register', 'login-register') ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-900 text-white hover:bg-emerald-700' }}">
+                    {{ __('লগইন / অ্যাকাউন্ট') }}
+                </a>
             @endauth
         </div>
     </header>
@@ -725,23 +816,13 @@
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                 <span>চাহিদা</span>
             </a>
-            @auth
-            <a href="{{ route('property.create') }}"
-               class="flex flex-col items-center justify-center py-1 rounded-xl text-xs font-semibold text-emerald-600 font-bold">
-                <div class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center mb-0.5 shadow-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <a href="{{ route('voice-sell.index') }}"
+               class="flex flex-col items-center justify-center py-1 rounded-xl text-xs font-semibold {{ request()->routeIs('voice-sell.*') ? 'text-emerald-600 font-bold' : 'text-emerald-700 font-bold' }}">
+                <div class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center mb-0.5 shadow-sm text-xs">
+                    🎙️
                 </div>
-                <span>পোস্ট</span>
+                <span>{{ __('ভয়েসে বিক্রি') }}</span>
             </a>
-            @else
-            <a href="{{ route('login') }}"
-               class="flex flex-col items-center justify-center py-1 rounded-xl text-xs font-semibold {{ request()->routeIs('login', 'register') ? 'text-emerald-600 font-bold' : 'text-slate-500 hover:text-slate-900' }}">
-                <div class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center mb-0.5 shadow-2xs">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-                </div>
-                <span>লগইন</span>
-            </a>
-            @endauth
         </div>
     </nav>
 
@@ -783,9 +864,7 @@
                         <li><a href="{{ route('chahida.index') }}" class="text-slate-400 hover:text-emerald-400 transition-colors flex items-center gap-2 group"><span class="text-emerald-500 text-xs transition-transform group-hover:translate-x-1">&rsaquo;</span><span>ক্রেতা চাহিদা জমা দিন (Chahida)</span></a></li>
                         <li><a href="{{ route('buyer.dashboard') }}" class="text-slate-400 hover:text-emerald-400 transition-colors flex items-center gap-2 group"><span class="text-emerald-500 text-xs transition-transform group-hover:translate-x-1">&rsaquo;</span><span>ক্রেতা ড্যাশবোর্ড (Buyer Dashboard)</span></a></li>
                         <li><a href="{{ route('shortlist') }}" class="text-slate-400 hover:text-emerald-400 transition-colors flex items-center gap-2 group"><span class="text-emerald-500 text-xs transition-transform group-hover:translate-x-1">&rsaquo;</span><span>শর্টলিস্ট প্রপার্টি (Shortlist)</span></a></li>
-                        @auth
-                        <li><a href="{{ route('property.create') }}" class="text-slate-400 hover:text-emerald-400 transition-colors flex items-center gap-2 group"><span class="text-emerald-500 text-xs transition-transform group-hover:translate-x-1">&rsaquo;</span><span>প্রপার্টি পোস্ট করুন (Post Ad)</span></a></li>
-                        @endauth
+                        <li><a href="{{ route('voice-sell.index') }}" class="text-emerald-300 hover:text-emerald-200 font-semibold transition-colors flex items-center gap-2 group"><span class="text-emerald-400 text-xs transition-transform group-hover:translate-x-1">🎙️</span><span>ভয়েসে প্রপার্টি বিক্রি (Sell by Voice)</span></a></li>
                     </ul>
                 </div>
 

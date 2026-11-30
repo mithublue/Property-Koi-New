@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\SheetImporterController;
 use App\Http\Controllers\Admin\VerificationController as AdminVerificationController;
 use App\Http\Controllers\Admin\VisitController as AdminVisitController;
+use App\Http\Controllers\Admin\VoiceSubmissionController as AdminVoiceSubmissionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BuyerDashboardController;
 use App\Http\Controllers\CalculatorController;
@@ -32,6 +33,7 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TelegramController;
 use App\Http\Controllers\UploadController;
 use App\Http\Controllers\ValuationController;
+use App\Http\Controllers\VoiceSellController;
 use App\Services\BuyerDemandMatchService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -72,9 +74,15 @@ Route::post('/api/live-chat/track', [InteractionController::class, 'trackLiveCha
 Route::post('/property/{slug}/review', [InteractionController::class, 'submitReview'])->name('property.review');
 
 // ==========================================
-// 3. SELL PROPERTY (CLIPBOARD / WEBP) - REQUIRES AUTH
+// 3. SELL BY VOICE (PUBLIC FRICTIONLESS FUNNEL) & ADMIN PROPERTY FORM
 // ==========================================
-Route::middleware('auth')->group(function () {
+Route::get('/sell-by-voice', [VoiceSellController::class, 'index'])->name('voice-sell.index');
+Route::post('/sell-by-voice', [VoiceSellController::class, 'storeInitial'])->name('voice-sell.store');
+Route::post('/sell-by-voice/media', [VoiceSellController::class, 'uploadMedia'])->name('voice-sell.media');
+Route::post('/sell-by-voice/finish', [VoiceSellController::class, 'finalize'])->name('voice-sell.finish');
+
+// Property Creation / Editing Form - Strictly Restricted to Admin
+Route::middleware(['auth', 'admin.access'])->group(function () {
     Route::get('/sell-property', [PropertyController::class, 'create'])->name('property.create');
     Route::post('/sell-property', [PropertyController::class, 'store'])->name('property.store');
     Route::get('/sell-property/{property}/edit', [PropertyController::class, 'edit'])->name('property.edit');
@@ -309,6 +317,13 @@ Route::prefix('backend')->name('admin.')->middleware('admin.access')->group(func
     Route::post('/demands/{demand}/status', [AdminDemandController::class, 'updateStatus'])->name('demands.status');
     Route::delete('/demands/{demand}', [AdminDemandController::class, 'destroy'])->name('demands.destroy');
     Route::post('/demands/{demand}/telegram-alert', [AdminDemandController::class, 'sendTelegramAlert'])->name('demands.telegram-alert');
+
+    // 5.2 Seller Voice Submissions Inbox
+    Route::get('/voice-submissions', [AdminVoiceSubmissionController::class, 'index'])->name('voice-submissions.index');
+    Route::get('/voice-submissions/{submission}/stream', [AdminVoiceSubmissionController::class, 'streamFile'])->name('voice-submissions.stream');
+    Route::post('/voice-submissions/{submission}/status', [AdminVoiceSubmissionController::class, 'updateStatus'])->name('voice-submissions.status');
+    Route::get('/voice-submissions/{submission}/convert', [AdminVoiceSubmissionController::class, 'convertToProperty'])->name('voice-submissions.convert');
+    Route::delete('/voice-submissions/{submission}', [AdminVoiceSubmissionController::class, 'destroy'])->name('voice-submissions.destroy');
 
     // 6. Site Visits & Slot Scheduler
     Route::get('/visits', [AdminVisitController::class, 'index'])->name('visits.index');

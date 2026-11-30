@@ -52,10 +52,9 @@ class AdminAgentAutoSuggestAndCreateTest extends TestCase
 
     public function test_regular_user_cannot_see_agent_assignment_fields()
     {
+        // Regular non-admin users are completely blocked from /sell-property
         $response = $this->actingAs($this->regularUser)->get(route('property.create'));
-        $response->assertStatus(200);
-        $response->assertDontSeeText('দায়িত্বপ্রাপ্ত এজেন্ট');
-        $response->assertDontSeeText('এজেন্টের হোয়াটসঅ্যাপ নম্বর');
+        $response->assertRedirect();
     }
 
     public function test_guest_cannot_access_sell_property_page_and_is_redirected_to_login()
@@ -252,11 +251,8 @@ class AdminAgentAutoSuggestAndCreateTest extends TestCase
         $response = $this->actingAs($this->regularUser)
             ->postJson(route('property.store'), $payload);
 
-        $response->assertStatus(200);
-
-        $property = Property::latest('id')->first();
-        // Must belong to regular user, not the agent!
-        $this->assertEquals($this->regularUser->id, $property->created_by_user_id);
+        // Non-admin users are blocked from direct property submission endpoint
+        $response->assertStatus(403);
     }
 
     public function test_admin_can_update_agent_details_via_endpoint()

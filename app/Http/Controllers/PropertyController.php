@@ -11,6 +11,7 @@ use App\Models\PropertyLandDetail;
 use App\Models\PropertyMedia;
 use App\Models\PropertyShareDetail;
 use App\Models\PropertyVerification;
+use App\Models\SellerVoiceSubmission;
 use App\Models\Setting;
 use App\Models\User;
 use App\Models\AgentProfile;
@@ -443,6 +444,9 @@ class PropertyController extends Controller
         $dev_mode = Setting::get('adm_developer_mode', '1') === '1';
         $isAdmin = auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'admin');
         $isVaultMode = $request->query('destination') === 'vault' || $request->query('vault') == 1;
+        $voiceSubmission = $request->filled('from_voice')
+            ? SellerVoiceSubmission::find($request->query('from_voice'))
+            : null;
 
         return view('pages.sell-property', [
             'seo'                   => $seo,
@@ -452,6 +456,7 @@ class PropertyController extends Controller
             'dev_mode'              => $dev_mode,
             'is_admin'              => $isAdmin,
             'is_vault_mode'         => $isVaultMode,
+            'voice_submission'      => $voiceSubmission,
             'assigned_agent'        => null,
             'available_areas'       => Property::getDistinctAreas(),
             'available_custom_keys' => Property::getDistinctCustomKeys(),
@@ -839,6 +844,17 @@ class PropertyController extends Controller
             $property
         );
         \App\Services\TelegramService::sendAdminAlert("🏡 <b>নতুন প্রপার্টি লিস্টিং সাবমিট!</b>\nশিরোনাম: {$property->title}\nকোড: #{$property->property_code}\nএলাকা: {$property->area}, ব্লক: {$property->block}");
+
+        // Link back to Voice Submission if Admin converted from Voice Inbox
+        if ($request->filled('from_voice_id')) {
+            $voiceSub = SellerVoiceSubmission::find($request->input('from_voice_id'));
+            if ($voiceSub) {
+                $voiceSub->update([
+                    'status'                => 'converted',
+                    'converted_property_id' => $property->id,
+                ]);
+            }
+        }
 
         // Auto ping IndexNow for instant search engine indexing if live
         if ($property->status === 'live') {

@@ -9,6 +9,52 @@
     <script src="{{ asset('assets/js/property-text-parser.js') }}"></script>
 
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        @if(isset($voice_submission) && $voice_submission)
+            <!-- Admin Voice Submission Playback Helper Card -->
+            <div class="bg-gradient-to-br from-amber-50 via-white to-emerald-50 border-2 border-amber-300 rounded-3xl p-5 sm:p-6 shadow-md space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-full bg-amber-500 text-white text-xs font-black">🎙️ ভয়েস সেলার থেকে কনভার্ট</span>
+                        <span class="text-xs font-mono font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">{{ $voice_submission->reference_code }}</span>
+                    </div>
+                    <a href="{{ $voice_submission->whatsapp_url }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+                        💬 WhatsApp: {{ $voice_submission->whatsapp_number }}
+                    </a>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700">
+                    <div><strong>বিক্রেতা:</strong> {{ $voice_submission->seller_name }}</div>
+                    <div><strong>টাইপ:</strong> {{ $voice_submission->property_type_label }}</div>
+                </div>
+                @if($voice_submission->voice_audio_path)
+                    <div class="bg-slate-900 rounded-2xl p-3 text-white space-y-1.5">
+                        <div class="text-[11px] font-bold text-amber-300">🎧 সেলারের ভয়েস নোট ({{ $voice_submission->formatted_duration }}):</div>
+                        <audio controls class="w-full h-9">
+                            <source src="{{ route('admin.voice-submissions.stream', ['submission' => $voice_submission->id, 'type' => 'audio']) }}">
+                        </audio>
+                    </div>
+                @endif
+                @if($voice_submission->text_note)
+                    <div class="bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
+                        <strong class="block text-slate-900 mb-1">📝 সেলারের লেখা নোট:</strong>
+                        {!! nl2br(e($voice_submission->text_note)) !!}
+                    </div>
+                @endif
+                @if(is_array($voice_submission->media_files) && count($voice_submission->media_files) > 0)
+                    <div class="space-y-1.5">
+                        <strong class="text-xs text-slate-800 block">📎 সংযুক্ত ছবি / দলিল / ভিডিও ({{ count($voice_submission->media_files) }}টি):</strong>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach($voice_submission->media_files as $idx => $mf)
+                                <a href="{{ route('admin.voice-submissions.stream', ['submission' => $voice_submission->id, 'type' => 'media', 'index' => $idx, 'download' => 1]) }}"
+                                   class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold border border-slate-200 transition">
+                                    {{ ($mf['kind'] ?? 'photo') === 'video' ? '🎬' : '🖼️' }} {{ $mf['name'] ?? ('File ' . ($idx + 1)) }} ⬇
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            </div>
+        @endif
+
         <!-- Top Role Mode Banner Card -->
         <div class="@if((isset($is_agent_user) && $is_agent_user) || (isset($is_owner_user) && $is_owner_user)) bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-900 border border-emerald-500/30 @else bg-slate-900 @endif text-white rounded-3xl p-6 sm:p-8 text-center space-y-3 shadow-xl"
              style="background-color: #0f172a;">
@@ -1628,12 +1674,17 @@
                             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
                     ) !!},
 
+                    @php
+                        $voicePreType = isset($voice_submission) && in_array($voice_submission->property_type, ['land', 'flat', 'land_share', 'commercial', 'building'])
+                            ? $voice_submission->property_type
+                            : 'land';
+                    @endphp
                     formData: {
-                        owner_name: @json(isset($property) ? ($property->directSources->first()?->owner_name ?: ($property->creator?->name ?: '')) : ($user_display_name ?: '')),
-                        owner_phone: @json(isset($property) ? ($property->directSources->first()?->owner_phone ?: ($property->creator?->phone ?: '')) : ($user_phone ?: '')),
+                        owner_name: @json(isset($property) ? ($property->directSources->first()?->owner_name ?: ($property->creator?->name ?: '')) : (isset($voice_submission) ? $voice_submission->seller_name : ($user_display_name ?: ''))),
+                        owner_phone: @json(isset($property) ? ($property->directSources->first()?->owner_phone ?: ($property->creator?->phone ?: '')) : (isset($voice_submission) ? $voice_submission->whatsapp_number : ($user_phone ?: ''))),
                         source_type: @json(isset($property) ? ($property->directSources->first()?->source_type ?: 'direct_owner') : (isset($is_agent_user) && $is_agent_user ? 'direct_agent' : 'direct_owner')),
                         relationship_declaration: @json(isset($property) ? ($property->directSources->first()?->relationship_declaration ?: 'সরাসরি প্রপার্টির মালিক (Direct Owner)') : (isset($is_agent_user) && $is_agent_user ? 'অনুমোদিত ডিরেক্ট এজেন্ট (Direct Agent)' : 'সরাসরি প্রপার্টির মালিক (Direct Owner)')),
-                        property_type: @json(isset($property) ? $property->type : 'land'),
+                        property_type: @json(isset($property) ? $property->type : $voicePreType),
                         area: @json(isset($property) ? ($property->area ?: 'Aftabnagar') : 'Aftabnagar'),
                         custom_area: '',
                         sub_area: @json(isset($property) ? ($property->sub_area ?: '') : ''),
@@ -1663,7 +1714,7 @@
                         down_payment: @json(isset($property) ? ($property->flatDetail?->down_payment ?: '') : ''),
                         asking_price: @json(isset($property) ? ($property->directSources->first()?->asking_price ?: ($property->raw_price ?: '')) : ''),
                         is_negotiable: @json(isset($property) ? ($property->is_negotiable ? 1 : 0) : 1),
-                        description: @json(isset($property) ? ($property->description ?: '') : ''),
+                        description: @json(isset($property) ? ($property->description ?: '') : (isset($voice_submission) ? ($voice_submission->text_note ?: '') : '')),
                         fb_caption: @json(isset($property) ? ($property->fb_caption ?: '') : ''),
                         post_to_facebook: false,
                         youtube_video_url: @json(isset($property) ? ($property->youtube_video_url ?: '') : ''),
@@ -2364,6 +2415,9 @@
                             data.append('agent_name', self.agentSearch || '');
                             data.append('agent_whatsapp', self.agentWhatsapp || '');
                             data.append('hidden_note', self.formData.hidden_note || '');
+                            @if(isset($voice_submission) && $voice_submission)
+                            data.append('from_voice_id', '{{ $voice_submission->id }}');
+                            @endif
                         }
 
                         var cleanCustomFields = [];

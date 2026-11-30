@@ -501,6 +501,27 @@
                                             <p class="text-slate-700 italic m-0" x-text="demand.notes"></p>
                                         </div>
                                     </template>
+
+                                    <!-- Buyer Voice Recordings (If submitted via Voice Chahida) -->
+                                    <template x-if="demand.voice_audio_path || (demand.criteria_details && demand.criteria_details.voice_clips && demand.criteria_details.voice_clips.length > 0)">
+                                        <div class="mt-2.5 p-3.5 rounded-2xl bg-slate-950 text-white space-y-2.5 text-xs">
+                                            <div class="font-bold text-emerald-300 flex items-center gap-1.5">
+                                                <span>🎙️</span>
+                                                <span>ক্রেতার ভয়েস চাহিদা রেকর্ডিং</span>
+                                            </div>
+                                            <template x-if="demand.voice_audio_path">
+                                                <audio controls preload="none" class="w-full h-9" :src="'{{ url('/admin/demands') }}/' + demand.id + '/voice?clip=0'"></audio>
+                                            </template>
+                                            <template x-if="demand.criteria_details && demand.criteria_details.voice_clips">
+                                                <template x-for="(vc, vcIdx) in demand.criteria_details.voice_clips" :key="vcIdx">
+                                                    <div class="pt-1 space-y-1">
+                                                        <div class="text-[11px] text-slate-300 font-semibold" x-text="'ভয়েস #' + (vcIdx + 2)"></div>
+                                                        <audio controls preload="none" class="w-full h-9" :src="'{{ url('/admin/demands') }}/' + demand.id + '/voice?clip=' + (vcIdx + 1)"></audio>
+                                                    </div>
+                                                </template>
+                                            </template>
+                                        </div>
+                                    </template>
                                 </div>
 
                                 <!-- SECTION 2: MATCHED PROPERTIES (কয়টা ও কি কি ম্যাচ পেল) -->

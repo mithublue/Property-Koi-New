@@ -10,7 +10,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DemandController extends Controller
 {
@@ -194,6 +196,28 @@ class DemandController extends Controller
 
         $msg = "চাহিদা #{$demand->requirement_code} এর অ্যালার্ট বায়ারের টেলিগ্রামে পাঠানো হয়েছে।";
         return request()->wantsJson() ? response()->json(['success' => true, 'message' => $msg]) : back()->with('success', $msg);
+    }
+
+    public function streamVoice(Request $request, BuyerDemand $demand): StreamedResponse
+    {
+        $index = $request->query('clip');
+        $path = null;
+
+        if ($index === null || $index === '' || (int) $index === 0) {
+            $path = $demand->voice_audio_path;
+        } else {
+            $clips = $demand->criteria_details['voice_clips'] ?? [];
+            $clipIdx = (int) $index - 1;
+            if (isset($clips[$clipIdx]['path'])) {
+                $path = $clips[$clipIdx]['path'];
+            }
+        }
+
+        if (!$path || !Storage::disk('local')->exists($path)) {
+            abort(404, 'Voice recording not found.');
+        }
+
+        return Storage::disk('local')->response($path);
     }
 
     private static function formatWaNumber(?string $phone): ?string

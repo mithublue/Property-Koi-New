@@ -4,9 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\BuyerDemand;
 use App\Services\BuyerDemandMatchService;
+use App\Services\DemandParserService;
 use App\Services\TelegramService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ChahidaController extends Controller
@@ -161,11 +165,185 @@ class ChahidaController extends Controller
             'status'            => 'active',
         ]);
 
-        // Run instant match
+        $matchNotice = $this->finalizeNewDemand($demand, $channels);
+
+        return redirect()->route('chahida.show', $demand->requirement_code)
+            ->with('success', "আপনার চাহিদা সফলভাবে সংরক্ষিত হয়েছে (কোড: {$demand->requirement_code})।{$matchNotice}")
+            ->with('just_submitted', true);
+    }
+
+    /**
+     * Voice-First Chahida Intake: Converts buyer voice recording(s) + transcript/notes
+     * into structured fillable BuyerDemand attributes and triggers auto-matching.
+     */
+    public function storeVoice(Request $request): JsonResponse
+    {
+        $isEn = app()->getLocale() === 'en';
+
+        $buyerName  = trim((string) $request->input('buyer_name', ''));
+        $rawPhone   = trim((string) $request->input('buyer_phone', ''));
+        $buyerPhone = str_replace(['০','১','২','৩','৪','৫','৬','৭','৮','৯'], ['0','1','2','3','4','5','6','7','8','9'], $rawPhone);
+        $buyerEmail = trim((string) $request->input('buyer_email', ''));
+
+        if (mb_strlen($buyerName) < 2 || mb_strlen($buyerName) > 191) {
+            return response()->json([
+                'ok'      => false,
+                'field'   => 'buyer_name',
+                'message' => $isEn ? 'Please enter your name.' : 'অনুগ্রহ করে আপনার নাম লিখুন।',
+            ], 422);
+        }
+
+        if (mb_strlen(preg_replace('/\D+/', '', $buyerPhone)) < 8) {
+            return response()->json([
+                'ok'      => false,
+                'field'   => 'buyer_phone',
+                'message' => $isEn ? 'Please enter a valid WhatsApp number.' : 'সঠিক হোয়াটসঅ্যাপ (WhatsApp) নম্বর দিন।',
+            ], 422);
+        }
+
+        if ($buyerEmail !== '' && !filter_var($buyerEmail, FILTER_VALIDATE_EMAIL)) {
+            return response()->json([
+                'ok'      => false,
+                'field'   => 'buyer_email',
+                'message' => $isEn ? 'Please enter a valid email address.' : 'সঠিক ইমেইল ঠিকানা লিখুন।',
+            ], 422);
+        }
+
+        $voiceNote  = trim((string) $request->input('voice_note', ''));
+        $hasPrimary = $request->hasFile('audio') && $request->file('audio')->isValid();
+        $extraFiles = $request->file('extra_audios', []);
+        if (!is_array($extraFiles)) {
+            $extraFiles = [];
+        }
+
+        if (!$hasPrimary && empty($extraFiles) && mb_strlen($voiceNote) < 6) {
+            return response()->json([
+                'ok'      => false,
+                'field'   => 'voice',
+                'message' => $isEn
+                    ? 'Please record a voice message or briefly describe what property you are looking for.'
+                    : 'অনুগ্রহ করে মুখে ভয়েস রেকর্ড দিন অথবা সংক্ষেপে লিখে জানান আপনি কেমন প্রপার্টি খুঁজছেন।',
+            ], 422);
+        }
+
+        // Enforce maximum active demand limit (same as standard form)
+        $user = auth()->user();
+        $isStaff = $user && ($user->isAdmin() || $user->role === 'agent');
+        if (!$isStaff) {
+            $maxDemands = (int) \App\Models\Setting::get('adm_max_demands_per_user', 3);
+            $existingCount = BuyerDemand::countDemandsForSubmitter(
+                $user?->id,
+                $buyerPhone,
+                $buyerEmail !== '' ? $buyerEmail : null,
+                onlyActive: true
+            );
+
+            if ($existingCount >= $maxDemands) {
+                return response()->json([
+                    'ok'      => false,
+                    'field'   => 'buyer_phone',
+                    'message' => $isEn
+                        ? "You have already reached the maximum limit of {$maxDemands} active demands."
+                        : "আপনি ইতিমধ্যে সর্বোচ্চ {$maxDemands}টি সক্রিয় চাহিদা জমা দিয়েছেন। নতুন চাহিদা দিতে আগের যেকোনো একটি বন্ধ বা ডিলিট করতে হবে।",
+                ], 422);
+            }
+        }
+
+        // Parse natural language + quick overrides into fillable BuyerDemand fields
+        $overrides = [
+            'property_type'   => $request->input('property_type'),
+            'preferred_areas' => is_array($request->input('preferred_areas')) ? $request->input('preferred_areas') : [],
+        ];
+        $parsed = DemandParserService::parse($voiceNote, $overrides);
+
+        $reqCode = 'REQ-' . strtoupper(Str::random(6));
+        while (BuyerDemand::where('requirement_code', $reqCode)->exists()) {
+            $reqCode = 'REQ-' . strtoupper(Str::random(6));
+        }
+
+        $primaryPath = null;
+        $primarySecs = max(0, min(600, (int) $request->input('secs', 0)));
+        if ($hasPrimary) {
+            $file = $request->file('audio');
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'webm');
+            if (!in_array($ext, ['webm', 'm4a', 'mp4', 'ogg', 'mp3', 'wav', 'aac', '3gp'], true)) {
+                $ext = 'webm';
+            }
+            $primaryPath = Storage::disk('local')->putFileAs("voice-demands/{$reqCode}", $file, "voice_1.{$ext}");
+        }
+
+        $extraClipsMeta = [];
+        $extraSecsArr = is_array($request->input('extra_secs')) ? $request->input('extra_secs') : [];
+        foreach ($extraFiles as $idx => $ef) {
+            if ($idx >= 9 || !$ef || !$ef->isValid() || $ef->getSize() > 40 * 1024 * 1024) {
+                continue;
+            }
+            $ext = strtolower($ef->getClientOriginalExtension() ?: 'webm');
+            if (!in_array($ext, ['webm', 'm4a', 'mp4', 'ogg', 'mp3', 'wav', 'aac', '3gp'], true)) {
+                $ext = 'webm';
+            }
+            $stored = Storage::disk('local')->putFileAs("voice-demands/{$reqCode}", $ef, 'voice_' . ($idx + 2) . ".{$ext}");
+            $extraClipsMeta[] = [
+                'path'     => $stored,
+                'duration' => max(0, min(600, (int) ($extraSecsArr[$idx] ?? 0))),
+            ];
+        }
+
+        $criteriaDetails = array_merge($parsed['criteria_details'], [
+            'submission_mode' => 'voice',
+            'raw_voice_text'  => $voiceNote !== '' ? $voiceNote : null,
+            'voice_clips'     => $extraClipsMeta,
+        ]);
+
+        $channels = ['push'];
+        if ($buyerEmail !== '') {
+            $channels[] = 'email';
+        }
+
+        $demand = BuyerDemand::create([
+            'requirement_code'   => $reqCode,
+            'user_id'            => auth()->id(),
+            'buyer_name'         => $buyerName,
+            'buyer_phone'        => $buyerPhone,
+            'buyer_email'        => $buyerEmail !== '' ? $buyerEmail : null,
+            'property_type'      => $parsed['property_type'],
+            'preferred_areas'    => $parsed['preferred_areas'],
+            'preferred_blocks'   => $parsed['preferred_blocks'],
+            'preferred_facings'  => $parsed['preferred_facings'],
+            'min_road_width_ft'  => $parsed['min_road_width_ft'],
+            'min_size'           => $parsed['min_size'],
+            'max_size'           => $parsed['max_size'],
+            'min_budget'         => $parsed['min_budget'],
+            'max_budget'         => $parsed['max_budget'],
+            'purpose'            => $parsed['purpose'],
+            'purchase_timeline'  => $parsed['purchase_timeline'],
+            'notify_channels'    => $channels,
+            'notes'              => $voiceNote !== '' ? $voiceNote : ($isEn ? 'Submitted via Voice Demand' : 'ভয়েস মেসেজের মাধ্যমে চাহিদা জমা দেওয়া হয়েছে।'),
+            'voice_audio_path'   => $primaryPath,
+            'voice_duration_sec' => $primarySecs,
+            'criteria_details'   => $criteriaDetails,
+            'status'             => 'active',
+        ]);
+
+        $matchNotice = $this->finalizeNewDemand($demand, $channels);
+        session()->flash('success', "আপনার চাহিদা সফলভাবে সংরক্ষিত হয়েছে (কোড: {$demand->requirement_code})।{$matchNotice}");
+        session()->flash('just_submitted', true);
+
+        return response()->json([
+            'ok'       => true,
+            'code'     => $demand->requirement_code,
+            'redirect' => route('chahida.show', $demand->requirement_code),
+        ]);
+    }
+
+    /**
+     * Shared post-creation matching, receipt confirmation, push notifications, and admin alert.
+     */
+    private function finalizeNewDemand(BuyerDemand $demand, array $channels): string
+    {
         $matches = BuyerDemandMatchService::findMatchingPropertiesForRequirement($demand);
         $matchNotice = '';
 
-        // Always send official demand receipt confirmation (Email & Telegram if connected)
         BuyerDemandMatchService::sendDemandReceivedConfirmation($demand, $matches);
 
         if (!empty($matches)) {
@@ -174,7 +352,6 @@ class ChahidaController extends Controller
             $matchNotice = " আমরা ইতিমধ্যে আপনার চাহিদার সাথে মেলে এমন {$matchCount}টি প্রপার্টি খুঁজে পেয়েছি এবং আপনাকে নোটিফিকেশন পাঠিয়েছি!";
         }
 
-        // Instant confirmation push notification to buyer
         if (in_array('push', $channels, true)) {
             $buyerTitle = '📋 আপনার চাহিদা রিকোয়েস্ট সফলভাবে জমা হয়েছে!';
             $buyerBody  = "রিকোয়ারমেন্ট কোড: #{$demand->requirement_code}। আপনার পছন্দের প্রপার্টি পাওয়া মাত্রই আপনাকে অ্যালার্ট পাঠানো হবে।";
@@ -189,18 +366,15 @@ class ChahidaController extends Controller
             }
         }
 
-        // Push notification & Telegram alert for new buyer requirement to Admin
         \App\Services\FcmService::notifyEvent(
             'adm_fcm_notify_lead_submit',
             '📋 নতুন কাস্টমার চাহিদা/রিকোয়ারমেন্ট জমা!',
-            "{$validated['buyer_name']} ({$validated['buyer_phone']}) নতুন রিকোয়ারমেন্ট জমা দিয়েছেন (কোড: #{$demand->requirement_code})।",
+            "{$demand->buyer_name} ({$demand->buyer_phone}) নতুন রিকোয়ারমেন্ট জমা দিয়েছেন (কোড: #{$demand->requirement_code})।",
             route('admin.leads.index')
         );
-        \App\Services\TelegramService::sendAdminAlert("📋 <b>নতুন কাস্টমার রিকোয়ারমেন্ট!</b>\nনাম: {$validated['buyer_name']} ({$validated['buyer_phone']})\nটাইপ: {$validated['property_type']}\nকোড: #{$demand->requirement_code}");
+        TelegramService::sendAdminAlert("📋 <b>নতুন কাস্টমার রিকোয়ারমেন্ট!</b>\nনাম: {$demand->buyer_name} ({$demand->buyer_phone})\nটাইপ: {$demand->property_type}\nকোড: #{$demand->requirement_code}");
 
-        return redirect()->route('chahida.show', $demand->requirement_code)
-            ->with('success', "আপনার চাহিদা সফলভাবে সংরক্ষিত হয়েছে (কোড: {$demand->requirement_code})।{$matchNotice}")
-            ->with('just_submitted', true);
+        return $matchNotice;
     }
 
     public function show(string $code): View

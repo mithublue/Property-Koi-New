@@ -3,13 +3,16 @@
 @section('content')
 @php
     $user = auth()->user();
+    $en = app()->getLocale() === 'en';
     $defaultName = $user ? $user->name : old('buyer_name', '');
     $defaultPhone = $user ? ($user->whatsapp_number ?: $user->phone) : old('buyer_phone', '');
     $defaultEmail = $user ? $user->email : old('buyer_email', '');
+    $defaultMode = $errors->any() ? 'form' : 'voice';
 @endphp
 
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 space-y-8"
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 space-y-8"
      x-data="{
+        intakeMode: '{{ $defaultMode }}',
         propertyType: '{{ old('property_type', 'land') }}',
         preferredAreas: {{ json_encode(old('preferred_areas', ['Aftabnagar'])) }},
         preferredBlocks: {{ json_encode(old('preferred_blocks', [])) }},
@@ -264,8 +267,306 @@
         </div>
     @endif
 
-    <!-- Form Card -->
-    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xl space-y-7">
+    <!-- Mode Chooser: Voice (Conversational Easy) vs Detailed Form -->
+    <div class="bg-white rounded-3xl p-2 sm:p-2.5 border border-slate-200/90 shadow-lg grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button type="button"
+                @click="intakeMode = 'voice'"
+                class="rounded-2xl px-5 py-4 text-left transition flex items-center gap-4 cursor-pointer"
+                :class="intakeMode === 'voice' ? 'bg-slate-950 text-white shadow-md' : 'bg-slate-50 hover:bg-slate-100 text-slate-800'">
+            <span class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0"
+                  :class="intakeMode === 'voice' ? 'bg-emerald-500 text-slate-950' : 'bg-emerald-100 text-emerald-700'">🎙️</span>
+            <div class="min-w-0">
+                <div class="text-base sm:text-lg font-black leading-snug">
+                    {{ $en ? 'Tell Us by Voice' : 'মুখে বলে চাহিদা দিন' }}
+                </div>
+                <div class="text-xs sm:text-sm font-semibold mt-0.5 leading-relaxed"
+                     :class="intakeMode === 'voice' ? 'text-emerald-300' : 'text-slate-500'">
+                    {{ $en ? 'Fastest & effortless — we fill the form for you' : 'সবচেয়ে সহজ — আপনি বলুন, সিস্টেম নিজেই ফর্ম সাজিয়ে নেবে' }}
+                </div>
+            </div>
+        </button>
+
+        <button type="button"
+                @click="intakeMode = 'form'"
+                class="rounded-2xl px-5 py-4 text-left transition flex items-center gap-4 cursor-pointer"
+                :class="intakeMode === 'form' ? 'bg-slate-950 text-white shadow-md' : 'bg-slate-50 hover:bg-slate-100 text-slate-800'">
+            <span class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0"
+                  :class="intakeMode === 'form' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-200 text-slate-700'">📝</span>
+            <div class="min-w-0">
+                <div class="text-base sm:text-lg font-black leading-snug">
+                    {{ $en ? 'Fill Detailed Form' : 'বিস্তারিত ফর্ম পূরণ করুন' }}
+                </div>
+                <div class="text-xs sm:text-sm font-semibold mt-0.5 leading-relaxed"
+                     :class="intakeMode === 'form' ? 'text-emerald-300' : 'text-slate-500'">
+                    {{ $en ? 'Choose every option step by step manually' : 'সবগুলো শর্ত নিজে বাছাই করে দিতে চাইলে' }}
+                </div>
+            </div>
+        </button>
+    </div>
+
+    <!-- VOICE DEMAND CARD (Conversational, Large Bold Typography, Multi-Voice + Auto-Convert) -->
+    <div x-show="intakeMode === 'voice'"
+         x-data="chahidaVoiceStudio({
+            voiceUrl: '{{ route('chahida.voice-store') }}',
+            csrfToken: '{{ csrf_token() }}',
+            defaultName: @js($defaultName),
+            defaultPhone: @js($defaultPhone),
+            defaultEmail: @js($defaultEmail),
+            isEn: {{ $en ? 'true' : 'false' }}
+         })"
+         class="bg-[#faf7f0] rounded-3xl p-6 sm:p-10 border border-stone-200/90 shadow-xl">
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+
+            <!-- LEFT: CONVERSATIONAL VOICE STUDIO (7 cols) -->
+            <form @submit.prevent="submitVoiceDemand()" class="lg:col-span-7 space-y-7" novalidate>
+                <div class="space-y-2.5">
+                    <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3.5 py-1 rounded-full border border-emerald-200">
+                        {{ $en ? 'Conversational Voice Demand' : 'সহজ ভয়েস চাহিদা' }}
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 leading-snug">
+                        {{ $en ? 'Assalamu Alaikum! Tell us what you are looking for.' : 'আসসালামু আলাইকুম! কেমন প্রপার্টি খুঁজছেন, মুখে বলুন।' }}
+                    </h2>
+                    <p class="text-base sm:text-lg font-bold text-slate-600 leading-loose m-0">
+                        {{ $en
+                            ? 'Just speak naturally like talking to a friend—our system automatically turns your voice into a matching demand profile.'
+                            : 'ফর্মের জটিলতা ছাড়াই সহজভাবে মনের মতো করে বলুন। আপনার কথা শুনেই সিস্টেম নিজেই চাহিদা গুছিয়ে সঠিক প্রপার্টি খুঁজে দিবে।' }}
+                    </p>
+                </div>
+
+                <!-- Contact Info (Simple & Bold) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div :class="errors.name ? 'ring-2 ring-rose-500 rounded-2xl' : ''">
+                        <label for="cv_name" class="block text-base font-extrabold text-slate-900 mb-2">
+                            {{ $en ? 'Your Name *' : 'আপনার নাম *' }}
+                        </label>
+                        <input id="cv_name" type="text" x-model="buyerName"
+                               placeholder="{{ $en ? 'e.g. Tanvir Ahmed' : 'যেমন: তানভীর আহমেদ' }}"
+                               class="w-full px-4 py-3.5 rounded-2xl bg-white border border-slate-300 text-slate-900 text-base font-bold focus:outline-none focus:border-emerald-600">
+                        <p x-show="errors.name" x-text="errors.name" class="mt-1.5 text-xs font-bold text-rose-700"></p>
+                    </div>
+
+                    <div :class="errors.phone ? 'ring-2 ring-rose-500 rounded-2xl' : ''">
+                        <label for="cv_phone" class="block text-base font-extrabold text-slate-900 mb-2">
+                            {{ $en ? 'WhatsApp Number *' : 'হোয়াটসঅ্যাপ নম্বর *' }}
+                        </label>
+                        <input id="cv_phone" type="tel" x-model="buyerPhone"
+                               placeholder="01711XXXXXX"
+                               class="w-full px-4 py-3.5 rounded-2xl bg-white border border-slate-300 text-slate-900 text-base font-bold focus:outline-none focus:border-emerald-600">
+                        <p x-show="errors.phone" x-text="errors.phone" class="mt-1.5 text-xs font-bold text-rose-700"></p>
+                    </div>
+                </div>
+
+                <!-- Optional Email -->
+                <div>
+                    <label for="cv_email" class="block text-sm sm:text-base font-extrabold text-slate-800 mb-2">
+                        {{ $en ? 'Email Address (Optional, for instant alerts)' : 'ইমেইল ঠিকানা (ঐচ্ছিক — ইমেইলে অ্যালার্ট পেতে)' }}
+                    </label>
+                    <input id="cv_email" type="email" x-model="buyerEmail"
+                           placeholder="name@example.com"
+                           class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-300 text-slate-900 text-base font-bold focus:outline-none focus:border-emerald-600">
+                    <p x-show="errors.email" x-text="errors.email" class="mt-1.5 text-xs font-bold text-rose-700"></p>
+                </div>
+
+                <!-- Quick Optional Category Chips (Helps auto-fill accuracy) -->
+                <div class="space-y-2.5">
+                    <label class="block text-base font-extrabold text-slate-900">
+                        {{ $en ? 'What are you looking for? (Optional)' : 'কী ধরনের প্রপার্টি খুঁজছেন? (ঐচ্ছিক)' }}
+                    </label>
+                    <div class="flex flex-wrap gap-2">
+                        @php
+                            $vTypes = [
+                                ['val' => 'land',       'bn' => '🌳 জমি / প্লট',       'en' => '🌳 Land / Plot'],
+                                ['val' => 'flat',       'bn' => '🏢 ফ্ল্যাট',          'en' => '🏢 Flat'],
+                                ['val' => 'land_share', 'bn' => '🤝 ল্যান্ড শেয়ার',     'en' => '🤝 Land Share'],
+                                ['val' => 'commercial', 'bn' => '🏪 দোকান / অফিস',     'en' => '🏪 Commercial'],
+                                ['val' => 'any',        'bn' => '✨ যেকোনো ভালো ডিল',   'en' => '✨ Any Good Deal'],
+                            ];
+                        @endphp
+                        @foreach($vTypes as $vt)
+                            <button type="button"
+                                    @click="voicePropertyType = (voicePropertyType === '{{ $vt['val'] }}' ? '' : '{{ $vt['val'] }}')"
+                                    class="px-4 py-2.5 rounded-full text-sm font-extrabold border transition cursor-pointer"
+                                    :class="voicePropertyType === '{{ $vt['val'] }}' ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:border-emerald-600'">
+                                {{ $en ? $vt['en'] : $vt['bn'] }}
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- Helpful Multi-Voice Reassurance Pill -->
+                <div class="px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start sm:items-center gap-3 text-sm text-emerald-950 font-bold leading-relaxed">
+                    <span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm shrink-0 mt-0.5 sm:mt-0">💡</span>
+                    <span>
+                        {{ $en
+                            ? 'No need to say everything in one go—you can break it into multiple short voice clips!'
+                            : 'এক ভয়েসে সব কথা বলতে না পারলে সমস্যা নেই—ভেঙে ভেঙে আলাদা আলাদা ছোট ভয়েসেও বলতে পারবেন।' }}
+                    </span>
+                </div>
+
+                <!-- Voice Recorder Studio -->
+                <div class="bg-slate-950 text-white rounded-3xl p-5 sm:p-7 border border-slate-800 shadow-xl space-y-5"
+                     :class="errors.voice ? 'ring-2 ring-rose-500' : ''">
+                    <div class="flex items-center gap-4 sm:gap-5">
+                        <button type="button"
+                                @click="toggleRecording()"
+                                :disabled="submitting || (!recording && voiceClips.length >= 10)"
+                                class="w-16 h-16 sm:w-[76px] sm:h-[76px] rounded-full shrink-0 flex items-center justify-center transition cursor-pointer shadow-lg disabled:opacity-50"
+                                :class="recording ? 'bg-rose-600 hover:bg-rose-500 animate-pulse' : 'bg-rose-600 hover:bg-rose-500'">
+                            <span x-show="!recording" class="w-6 h-6 rounded-full bg-white"></span>
+                            <span x-show="recording" x-cloak class="w-5 h-5 rounded-sm bg-white"></span>
+                        </button>
+
+                        <div class="flex-1 min-w-0 space-y-2">
+                            <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold">
+                                <span :class="recording ? 'text-rose-400' : (voiceClips.length > 0 ? 'text-emerald-400' : 'text-slate-100')">
+                                    <span x-show="recording" x-cloak>{{ $en ? 'Listening... Speak freely' : 'রেকর্ডিং চলছে... সহজভাবে বলুন' }}</span>
+                                    <span x-show="!recording && voiceClips.length > 0" x-cloak>{{ $en ? 'Tap red button to add another clip' : 'আরও বলতে চাইলে লাল বাটনে চাপ দিন' }}</span>
+                                    <span x-show="!recording && voiceClips.length === 0">{{ $en ? 'Tap Red Button & Speak' : 'লাল বাটনে চাপ দিয়ে কথা বলুন' }}</span>
+                                </span>
+                                <span class="font-mono text-base tabular-nums text-white" x-text="formattedTimer"></span>
+                            </div>
+
+                            <!-- Live Waveform -->
+                            <div class="flex items-center justify-between gap-1 h-11">
+                                <template x-for="(barH, idx) in waveBars" :key="idx">
+                                    <i class="block flex-1 rounded-full transition-all duration-75"
+                                       :class="recording ? 'bg-emerald-400' : 'bg-white/25'"
+                                       :style="'height:' + barH + 'px'"></i>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-sm font-semibold leading-relaxed m-0" :class="micError ? 'text-rose-300' : 'text-slate-200'" x-text="recorderHelpText"></p>
+
+                    <!-- Multiple Voice Clips List -->
+                    <div x-show="voiceClips.length > 0" x-cloak class="pt-4 border-t border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-emerald-300">
+                            <span x-text="isEn ? (voiceClips.length + ' Voice Clip(s) Ready') : (toBn(voiceClips.length) + 'টি ভয়েস যুক্ত হয়েছে')"></span>
+                            <span class="font-mono text-slate-300" x-text="isEn ? ('Total ' + formattedTotalDuration) : ('মোট ' + formattedTotalDuration)"></span>
+                        </div>
+                        <div class="space-y-2.5">
+                            <template x-for="(clip, idx) in voiceClips" :key="clip.id">
+                                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                                    <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-extrabold shrink-0"
+                                                  x-text="isEn ? ('Clip #' + (idx + 1)) : ('ভয়েস #' + toBn(idx + 1))"></span>
+                                            <span class="text-slate-200 font-mono font-bold shrink-0" x-text="formatSeconds(clip.durationSec)"></span>
+                                        </div>
+                                        <button type="button" @click="removeVoiceClip(idx)" :disabled="submitting"
+                                                class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-bold transition cursor-pointer">
+                                            🗑️ {{ $en ? 'Remove' : 'মুছুন' }}
+                                        </button>
+                                    </div>
+                                    <audio :src="clip.previewUrl" controls class="w-full h-9"></audio>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Audio File Upload Fallback -->
+                    <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                        <label class="inline-flex items-center gap-1.5 text-emerald-300 hover:text-emerald-200 font-bold cursor-pointer underline">
+                            <span>📁 {{ $en ? 'Or upload recorded audio file(s)' : 'আগের রেকর্ড করা অডিও আপলোড করুন' }}</span>
+                            <input type="file" accept="audio/*" multiple @change="handleAudioFiles($event)" class="sr-only">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Live Speech-to-Text / Editable Summary Box -->
+                <div class="space-y-2">
+                    <label for="cv_note" class="block text-base font-extrabold text-slate-900">
+                        {{ $en ? 'What you said / Extra details (Auto-fills as you speak, or type here)' : 'আপনি যা বললেন / সংক্ষিপ্ত নোট (কথা বললে অটো উঠবে, চাইলে লিখতেও পারেন)' }}
+                    </label>
+                    <textarea id="cv_note" x-model="voiceNote" rows="3"
+                              placeholder="{{ $en ? 'e.g. Looking for a 3 Katha South-facing plot in Aftabnagar Block E within 1.5 to 2 Crore...' : 'যেমন: আফতাবনগরে ৩ কাঠার দক্ষিণমুখী প্লট খুঁজছি, বাজেট দেড় থেকে দুই কোটি, অন্তত ২৫ ফিট রাস্তা...' }}"
+                              class="w-full px-4 py-3.5 rounded-2xl bg-white border border-slate-300 text-slate-900 text-base font-bold leading-relaxed focus:outline-none focus:border-emerald-600"></textarea>
+                    <p x-show="errors.voice" x-text="errors.voice" class="text-xs font-bold text-rose-700"></p>
+                </div>
+
+                <!-- Status Message -->
+                <div x-show="statusMessage" x-cloak
+                     class="p-4 rounded-2xl text-sm font-bold"
+                     :class="statusIsError ? 'bg-rose-100 text-rose-900 border border-rose-300' : 'bg-emerald-100 text-emerald-900 border border-emerald-300'"
+                     x-text="statusMessage"></div>
+
+                <!-- Submit Button -->
+                <button type="submit" :disabled="submitting"
+                        class="w-full py-4 px-6 rounded-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-black text-base sm:text-lg shadow-xl transition cursor-pointer">
+                    <span x-show="!submitting">{{ $en ? 'Submit My Property Demand' : 'আমার চাহিদা জমা দিন' }}</span>
+                    <span x-show="submitting" x-cloak>⏳ {{ $en ? 'Converting & Saving Demand...' : 'আপনার চাহিদা সাজিয়ে সংরক্ষণ করা হচ্ছে...' }}</span>
+                </button>
+            </form>
+
+            <!-- RIGHT: CONVERSATIONAL GUIDE (5 cols, large bold readable typography) -->
+            <aside class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/90 shadow-xs space-y-6">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+                        {{ $en ? 'Simple Conversational Guide' : 'সহজ কথায় যা যা বলবেন' }}
+                    </span>
+                    <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5 leading-snug">
+                        @if($en)
+                            Just tell us <span class="text-emerald-700">these 4 things.</span>
+                        @else
+                            এই ৪টি কথা বললেই <span class="text-emerald-700">চলবে।</span>
+                        @endif
+                    </h3>
+                </div>
+
+                <ol class="divide-y divide-stone-200/80 list-none p-0 m-0">
+                    <li class="py-4 first:pt-0 last:pb-0 flex items-start gap-4">
+                        <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-black text-sm flex items-center justify-center shrink-0 mt-0.5">১</span>
+                        <div>
+                            <div class="text-lg font-extrabold text-slate-900 mb-1">
+                                {{ $en ? 'Where are you looking?' : 'কোন এলাকায় নিতে চান?' }}
+                            </div>
+                            <p class="text-sm sm:text-base font-semibold text-slate-600 leading-loose m-0">
+                                {{ $en ? 'Neighborhood or block—like Aftabnagar, Bashundhara, Uttara, or Purbachal.' : 'পছন্দের এলাকা বা ব্লক বলুন—যেমন আফতাবনগর, বসুন্ধরা, উত্তরা বা পূর্বাচল।' }}
+                            </p>
+                        </div>
+                    </li>
+                    <li class="py-4 first:pt-0 last:pb-0 flex items-start gap-4">
+                        <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-black text-sm flex items-center justify-center shrink-0 mt-0.5">২</span>
+                        <div>
+                            <div class="text-lg font-extrabold text-slate-900 mb-1">
+                                {{ $en ? 'Plot or Flat, and Size?' : 'জমি নাকি ফ্ল্যাট, সাইজ কেমন?' }}
+                            </div>
+                            <p class="text-sm sm:text-base font-semibold text-slate-600 leading-loose m-0">
+                                {{ $en ? 'Like a 3 Katha plot, or a 1,400 sq.ft 3-bedroom apartment.' : 'যেমন ৩ কাঠার প্লট, কিংবা ১৪০০ স্কয়ার ফিটের ৩ বেডের ফ্ল্যাট।' }}
+                            </p>
+                        </div>
+                    </li>
+                    <li class="py-4 first:pt-0 last:pb-0 flex items-start gap-4">
+                        <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-black text-sm flex items-center justify-center shrink-0 mt-0.5">৩</span>
+                        <div>
+                            <div class="text-lg font-extrabold text-slate-900 mb-1">
+                                {{ $en ? 'What is your budget?' : 'বাজেট কেমন ধরেছেন?' }}
+                            </div>
+                            <p class="text-sm sm:text-base font-semibold text-slate-600 leading-loose m-0">
+                                {{ $en ? 'Roughly how much—for example 80 Lakh or 1.5 to 2 Crore.' : 'মোটামুটি কত বাজেট রেখেছেন—যেমন ৮০ লাখ বা ১ থেকে দেড় কোটি।' }}
+                            </p>
+                        </div>
+                    </li>
+                    <li class="py-4 first:pt-0 last:pb-0 flex items-start gap-4">
+                        <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-black text-sm flex items-center justify-center shrink-0 mt-0.5">৪</span>
+                        <div>
+                            <div class="text-lg font-extrabold text-slate-900 mb-1">
+                                {{ $en ? 'Any special preference?' : 'বিশেষ কোনো পছন্দ আছে কি?' }}
+                            </div>
+                            <p class="text-sm sm:text-base font-semibold text-slate-600 leading-loose m-0">
+                                {{ $en ? 'South facing, corner plot, 25+ ft road, ready flat, or urgent purchase.' : 'দক্ষিণমুখী, কর্নার প্লট, ২৫ ফিট রাস্তা, রেডি ফ্ল্যাট বা কবে নাগাদ কিনবেন।' }}
+                            </p>
+                        </div>
+                    </li>
+                </ol>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Form Card (Manual Form Mode) -->
+    <div x-show="intakeMode === 'form'" x-cloak class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xl space-y-7">
         <form action="{{ route('chahida.store') }}" method="POST" class="space-y-7 text-xs"
               onsubmit="if(window.trackClarityEvent) window.trackClarityEvent('chahida_submitted', { path: window.location.pathname });">
             @csrf
@@ -971,3 +1272,349 @@
 
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    function chahidaVoiceStudio(cfg) {
+        return {
+            voiceUrl: cfg.voiceUrl,
+            csrfToken: cfg.csrfToken,
+            buyerName: cfg.defaultName || '',
+            buyerPhone: cfg.defaultPhone || '',
+            buyerEmail: cfg.defaultEmail || '',
+            isEn: cfg.isEn,
+
+            voicePropertyType: '',
+            voiceNote: '',
+
+            recording: false,
+            voiceClips: [],
+            durationSec: 0,
+            maxSec: 480,
+
+            mediaRecorder: null,
+            audioChunks: [],
+            audioStream: null,
+            audioCtx: null,
+            analyser: null,
+            timerInterval: null,
+            waveRaf: null,
+            waveBars: Array(40).fill(6),
+            speechRec: null,
+
+            micError: '',
+            errors: {},
+            submitting: false,
+            statusMessage: '',
+            statusIsError: false,
+
+            toBn(val) {
+                return String(val).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+            },
+
+            formatSeconds(sec) {
+                const sTotal = Math.max(0, Math.floor(sec || 0));
+                const m = String(Math.floor(sTotal / 60)).padStart(2, '0');
+                const s = String(sTotal % 60).padStart(2, '0');
+                const raw = m + ':' + s;
+                return this.isEn ? raw : this.toBn(raw);
+            },
+
+            get formattedTimer() {
+                return this.formatSeconds(this.durationSec);
+            },
+
+            get formattedTotalDuration() {
+                const total = this.voiceClips.reduce((sum, c) => sum + (c.durationSec || 0), 0);
+                return this.formatSeconds(total);
+            },
+
+            get recorderHelpText() {
+                if (this.micError) return this.micError;
+                if (this.recording) {
+                    return this.isEn
+                        ? 'Listening... Speak naturally and tap Stop when finished.'
+                        : 'রেকর্ডিং চলছে... স্বাভাবিক কথায় আপনার চাহিদা বলুন। শেষ হলে থামান বাটনে চাপ দিন।';
+                }
+                if (this.voiceClips.length > 0) {
+                    return this.isEn
+                        ? 'Voice clip added! Tap red button again for another clip, or submit below.'
+                        : 'ভয়েস যুক্ত হয়েছে! আরও কিছু বলতে চাইলে আবার লাল বাটনে চাপ দিন, অথবা নিচে জমা দিন।';
+                }
+                return this.isEn
+                    ? 'Tap the red button to start recording (you can record multiple short clips).'
+                    : 'লাল বাটনে চাপ দিয়ে বলা শুরু করুন। চাইলে একাধিক ছোট ভয়েসেও বলতে পারবেন।';
+            },
+
+            async toggleRecording() {
+                if (this.recording) {
+                    this.stopRecording();
+                    return;
+                }
+                this.micError = '';
+                this.errors.voice = '';
+
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+                    this.micError = this.isEn
+                        ? 'Microphone recording is unavailable in this browser. Please upload an audio file or type below.'
+                        : 'এই ব্রাউজারে সরাসরি রেকর্ড সাপোর্ট করছে না। অডিও ফাইল আপলোড করুন অথবা নিচের ঘরে লিখে দিন।';
+                    return;
+                }
+
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        audio: { echoCancellation: true, noiseSuppression: true }
+                    });
+                    this.audioStream = stream;
+                    this.audioChunks = [];
+                    this.durationSec = 0;
+
+                    const mimePriority = [
+                        { mime: 'audio/webm;codecs=opus', ext: 'webm' },
+                        { mime: 'audio/mp4', ext: 'm4a' },
+                        { mime: 'audio/webm', ext: 'webm' },
+                        { mime: 'audio/ogg;codecs=opus', ext: 'ogg' },
+                    ];
+                    let chosen = null;
+                    for (const c of mimePriority) {
+                        if (MediaRecorder.isTypeSupported(c.mime)) {
+                            chosen = c;
+                            break;
+                        }
+                    }
+
+                    const opts = chosen ? { mimeType: chosen.mime, audioBitsPerSecond: 64000 } : { audioBitsPerSecond: 64000 };
+                    const clipExt = chosen ? chosen.ext : 'webm';
+                    this.mediaRecorder = new MediaRecorder(stream, opts);
+
+                    this.mediaRecorder.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) this.audioChunks.push(e.data);
+                    };
+
+                    this.mediaRecorder.onstop = () => {
+                        const type = chosen ? chosen.mime : 'audio/webm';
+                        const blob = new Blob(this.audioChunks, { type });
+                        const recordedSec = Math.max(1, this.durationSec);
+                        if (this.voiceClips.length < 10) {
+                            this.voiceClips.push({
+                                id: Math.random().toString(36).slice(2),
+                                blob,
+                                ext: clipExt,
+                                previewUrl: URL.createObjectURL(blob),
+                                durationSec: recordedSec,
+                            });
+                        }
+                        this.durationSec = 0;
+                        this.cleanupAudioHardware();
+                    };
+
+                    this.setupVisualizer(stream);
+                    this.startSpeechRecognition();
+                    this.mediaRecorder.start(1000);
+                    this.recording = true;
+
+                    const startedAt = Date.now();
+                    this.timerInterval = setInterval(() => {
+                        this.durationSec = Math.floor((Date.now() - startedAt) / 1000);
+                        if (this.durationSec >= this.maxSec) {
+                            this.stopRecording();
+                        }
+                    }, 250);
+                } catch (err) {
+                    this.micError = this.isEn
+                        ? 'Microphone permission denied. Please allow mic access or write your demand below.'
+                        : 'মাইক্রোফোনের অনুমতি পাওয়া যায়নি। Mic Allow করুন অথবা নিচের ঘরে লিখে দিন।';
+                    this.cleanupAudioHardware();
+                }
+            },
+
+            stopRecording() {
+                this.recording = false;
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+                if (this.speechRec) {
+                    try { this.speechRec.stop(); } catch (e) {}
+                    this.speechRec = null;
+                }
+                if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+                    this.mediaRecorder.stop();
+                }
+            },
+
+            startSpeechRecognition() {
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SR) return;
+                try {
+                    const rec = new SR();
+                    rec.lang = this.isEn ? 'en-US' : 'bn-BD';
+                    rec.continuous = true;
+                    rec.interimResults = false;
+                    rec.onresult = (event) => {
+                        let added = '';
+                        for (let i = event.resultIndex; i < event.results.length; i++) {
+                            if (event.results[i].isFinal) {
+                                added += ' ' + event.results[i][0].transcript;
+                            }
+                        }
+                        if (added.trim()) {
+                            this.voiceNote = (this.voiceNote ? (this.voiceNote.trim() + ' ') : '') + added.trim();
+                        }
+                    };
+                    rec.onerror = () => {};
+                    rec.start();
+                    this.speechRec = rec;
+                } catch (e) {}
+            },
+
+            setupVisualizer(stream) {
+                try {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    this.audioCtx = new Ctx();
+                    const src = this.audioCtx.createMediaStreamSource(stream);
+                    this.analyser = this.audioCtx.createAnalyser();
+                    this.analyser.fftSize = 512;
+                    src.connect(this.analyser);
+
+                    const data = new Uint8Array(this.analyser.fftSize);
+                    const draw = () => {
+                        if (!this.recording || !this.analyser) return;
+                        this.analyser.getByteTimeDomainData(data);
+                        let peak = 0;
+                        for (let i = 0; i < data.length; i++) {
+                            const diff = Math.abs(data[i] - 128);
+                            if (diff > peak) peak = diff;
+                        }
+                        const nextHeight = Math.max(4, Math.min(44, Math.round(peak * 1.1)));
+                        const nextBars = this.waveBars.slice(1);
+                        nextBars.push(nextHeight);
+                        this.waveBars = nextBars;
+                        this.waveRaf = setTimeout(() => requestAnimationFrame(draw), 70);
+                    };
+                    draw();
+                } catch (e) {}
+            },
+
+            cleanupAudioHardware() {
+                if (this.waveRaf) { clearTimeout(this.waveRaf); this.waveRaf = null; }
+                if (this.audioStream) { this.audioStream.getTracks().forEach(t => t.stop()); this.audioStream = null; }
+                if (this.audioCtx && this.audioCtx.state !== 'closed') { this.audioCtx.close().catch(() => {}); this.audioCtx = null; }
+                this.analyser = null;
+                this.waveBars = Array(40).fill(6);
+            },
+
+            removeVoiceClip(idx) {
+                const clip = this.voiceClips[idx];
+                if (clip && clip.previewUrl) URL.revokeObjectURL(clip.previewUrl);
+                this.voiceClips.splice(idx, 1);
+            },
+
+            handleAudioFiles(e) {
+                const files = e.target.files ? Array.from(e.target.files) : [];
+                this.micError = '';
+                this.errors.voice = '';
+
+                for (const file of files) {
+                    if (this.voiceClips.length >= 10) break;
+                    if (file.size > 40 * 1024 * 1024) continue;
+                    const ext = (file.name.split('.').pop() || 'mp3').toLowerCase();
+                    const previewUrl = URL.createObjectURL(file);
+                    const clip = {
+                        id: Math.random().toString(36).slice(2),
+                        blob: file,
+                        ext,
+                        previewUrl,
+                        durationSec: 0,
+                    };
+                    this.voiceClips.push(clip);
+                    const probe = new Audio(previewUrl);
+                    probe.addEventListener('loadedmetadata', () => {
+                        if (isFinite(probe.duration) && probe.duration > 0) {
+                            clip.durationSec = Math.round(probe.duration);
+                        }
+                    });
+                }
+                e.target.value = '';
+            },
+
+            validate() {
+                this.errors = {};
+                if (this.buyerName.trim().length < 2) {
+                    this.errors.name = this.isEn ? 'Please enter your name.' : 'অনুগ্রহ করে আপনার নাম লিখুন।';
+                }
+                const normDigits = this.buyerPhone.replace(/[০-৯]/g, c => String('০১২৩৪৫৬৭৮৯'.indexOf(c))).replace(/\D/g, '');
+                if (normDigits.length < 8) {
+                    this.errors.phone = this.isEn ? 'Please enter a valid WhatsApp number.' : 'সঠিক হোয়াটসঅ্যাপ নম্বর দিন।';
+                }
+                if (this.voiceClips.length === 0 && this.voiceNote.trim().length < 6) {
+                    this.errors.voice = this.isEn
+                        ? 'Please record a voice message or briefly type what property you are looking for.'
+                        : 'অনুগ্রহ করে মুখে ভয়েস দিন অথবা উপরের ঘরে সংক্ষেপে লিখে দিন কী ধরনের প্রপার্টি খুঁজছেন।';
+                }
+                return Object.keys(this.errors).length === 0;
+            },
+
+            async submitVoiceDemand() {
+                if (this.recording) this.stopRecording();
+                if (!this.validate()) return;
+
+                this.submitting = true;
+                this.statusIsError = false;
+                this.statusMessage = this.isEn
+                    ? 'Saving your demand and matching properties...'
+                    : 'আপনার চাহিদা সংরক্ষণ ও প্রপার্টি ম্যাচ করা হচ্ছে...';
+
+                try {
+                    const fd = new FormData();
+                    fd.append('_token', this.csrfToken);
+                    fd.append('buyer_name', this.buyerName.trim());
+                    fd.append('buyer_phone', this.buyerPhone.trim());
+                    fd.append('buyer_email', this.buyerEmail.trim());
+                    if (this.voicePropertyType) {
+                        fd.append('property_type', this.voicePropertyType);
+                    }
+                    fd.append('voice_note', this.voiceNote.trim());
+
+                    if (this.voiceClips.length > 0) {
+                        const first = this.voiceClips[0];
+                        fd.append('audio', first.blob, 'voice_1.' + first.ext);
+                        fd.append('secs', String(first.durationSec || 0));
+
+                        for (let i = 1; i < this.voiceClips.length; i++) {
+                            const extra = this.voiceClips[i];
+                            fd.append('extra_audios[]', extra.blob, 'voice_' + (i + 1) + '.' + extra.ext);
+                            fd.append('extra_secs[]', String(extra.durationSec || 0));
+                        }
+                    }
+
+                    const res = await fetch(this.voiceUrl, {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': this.csrfToken },
+                        body: fd,
+                    });
+                    const data = await res.json();
+
+                    if (!res.ok || !data.ok) {
+                        this.statusIsError = true;
+                        this.statusMessage = data.message || (this.isEn ? 'Failed to submit. Please try again.' : 'জমা দেওয়া যায়নি। আবার চেষ্টা করুন।');
+                        this.submitting = false;
+                        return;
+                    }
+
+                    if (data.redirect) {
+                        window.location.href = data.redirect;
+                    }
+                } catch (err) {
+                    this.statusIsError = true;
+                    this.statusMessage = this.isEn
+                        ? 'Network error. Please check your connection and try again.'
+                        : 'নেটওয়ার্ক সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।';
+                    this.submitting = false;
+                }
+            }
+        };
+    }
+</script>
+@endpush

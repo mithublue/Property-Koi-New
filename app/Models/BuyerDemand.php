@@ -34,6 +34,8 @@ class BuyerDemand extends Model
         'last_notified_at',
         'match_count',
         'notes',
+        'voice_audio_path',
+        'voice_duration_sec',
         'criteria_details',
     ];
 
@@ -49,6 +51,7 @@ class BuyerDemand extends Model
         'max_budget' => 'decimal:2',
         'last_notified_at' => 'datetime',
         'match_count' => 'integer',
+        'voice_duration_sec' => 'integer',
     ];
 
     protected static function booted(): void

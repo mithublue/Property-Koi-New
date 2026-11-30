@@ -96,6 +96,7 @@ Route::middleware(['auth', 'admin.access'])->group(function () {
 // ==========================================
 Route::get('/chahida', [ChahidaController::class, 'index'])->name('chahida.index');
 Route::post('/chahida', [ChahidaController::class, 'store'])->name('chahida.store');
+Route::post('/chahida/voice', [ChahidaController::class, 'storeVoice'])->middleware('throttle:15,1')->name('chahida.voice-store');
 Route::get('/chahida/{code}', [ChahidaController::class, 'show'])->name('chahida.show');
 Route::get('/chahida/unsubscribe/{token}', [ChahidaController::class, 'unsubscribe'])->name('demand.unsubscribe');
 Route::match(['get', 'post'], '/chahida/unsubscribe/{token}/delete', [ChahidaController::class, 'deleteByToken'])->name('demand.delete-by-token');
@@ -314,6 +315,7 @@ Route::prefix('backend')->name('admin.')->middleware('admin.access')->group(func
 
     // 5.1 Buyer Demands (Chahida) & Submitter Management
     Route::get('/demands', [AdminDemandController::class, 'index'])->name('demands.index');
+    Route::get('/demands/{demand}/voice', [AdminDemandController::class, 'streamVoice'])->name('demands.voice');
     Route::post('/demands/{demand}/status', [AdminDemandController::class, 'updateStatus'])->name('demands.status');
     Route::delete('/demands/{demand}', [AdminDemandController::class, 'destroy'])->name('demands.destroy');
     Route::post('/demands/{demand}/telegram-alert', [AdminDemandController::class, 'sendTelegramAlert'])->name('demands.telegram-alert');

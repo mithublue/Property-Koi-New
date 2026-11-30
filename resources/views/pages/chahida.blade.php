@@ -7,7 +7,7 @@
     $defaultName = $user ? $user->name : old('buyer_name', '');
     $defaultPhone = $user ? ($user->whatsapp_number ?: $user->phone) : old('buyer_phone', '');
     $defaultEmail = $user ? $user->email : old('buyer_email', '');
-    $defaultMode = $errors->any() ? 'form' : 'voice';
+    $defaultMode = $errors->any() ? 'form' : 'prompt';
 @endphp
 
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 space-y-8"
@@ -267,45 +267,608 @@
         </div>
     @endif
 
-    <!-- Mode Chooser: Voice (Conversational Easy) vs Detailed Form -->
-    <div class="bg-white rounded-3xl p-2 sm:p-2.5 border border-slate-200/90 shadow-lg grid grid-cols-1 sm:grid-cols-2 gap-2">
+    <!-- Mode Chooser: Interactive Prompt Wizard (Default) vs Voice Intake vs Detailed Form -->
+    <div class="bg-white rounded-3xl p-2 sm:p-2.5 border border-slate-200/90 shadow-lg grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button"
+                @click="intakeMode = 'prompt'"
+                class="rounded-2xl px-4 py-3.5 text-left transition flex items-center gap-3 cursor-pointer"
+                :class="intakeMode === 'prompt' ? 'bg-slate-950 text-white shadow-md' : 'bg-slate-50 hover:bg-slate-100 text-slate-800'">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0"
+                  :class="intakeMode === 'prompt' ? 'bg-emerald-500 text-slate-950' : 'bg-emerald-100 text-emerald-800'">🎯</span>
+            <div class="min-w-0">
+                <div class="text-sm sm:text-base font-black leading-snug">
+                    {{ $en ? 'Interactive Guide' : '১-মিনিট সহজ কুইজ' }}
+                </div>
+                <div class="text-[11px] sm:text-xs font-semibold mt-0.5 leading-snug truncate"
+                     :class="intakeMode === 'prompt' ? 'text-emerald-300' : 'text-slate-500'">
+                    {{ $en ? 'One question at a time' : 'একটি একটি করে প্রশ্ন ও অপশন' }}
+                </div>
+            </div>
+        </button>
+
         <button type="button"
                 @click="intakeMode = 'voice'"
-                class="rounded-2xl px-5 py-4 text-left transition flex items-center gap-4 cursor-pointer"
+                class="rounded-2xl px-4 py-3.5 text-left transition flex items-center gap-3 cursor-pointer"
                 :class="intakeMode === 'voice' ? 'bg-slate-950 text-white shadow-md' : 'bg-slate-50 hover:bg-slate-100 text-slate-800'">
-            <span class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0"
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0"
                   :class="intakeMode === 'voice' ? 'bg-emerald-500 text-slate-950' : 'bg-emerald-100 text-emerald-700'">🎙️</span>
             <div class="min-w-0">
-                <div class="text-base sm:text-lg font-black leading-snug">
+                <div class="text-sm sm:text-base font-black leading-snug">
                     {{ $en ? 'Tell Us by Voice' : 'মুখে বলে চাহিদা দিন' }}
                 </div>
-                <div class="text-xs sm:text-sm font-semibold mt-0.5 leading-relaxed"
+                <div class="text-[11px] sm:text-xs font-semibold mt-0.5 leading-snug truncate"
                      :class="intakeMode === 'voice' ? 'text-emerald-300' : 'text-slate-500'">
-                    {{ $en ? 'Fastest & effortless — we fill the form for you' : 'সবচেয়ে সহজ — আপনি বলুন, সিস্টেম নিজেই ফর্ম সাজিয়ে নেবে' }}
+                    {{ $en ? 'Fast voice note intake' : 'অডিও রেকর্ড করে চাহিদা দিন' }}
                 </div>
             </div>
         </button>
 
         <button type="button"
                 @click="intakeMode = 'form'"
-                class="rounded-2xl px-5 py-4 text-left transition flex items-center gap-4 cursor-pointer"
+                class="rounded-2xl px-4 py-3.5 text-left transition flex items-center gap-3 cursor-pointer"
                 :class="intakeMode === 'form' ? 'bg-slate-950 text-white shadow-md' : 'bg-slate-50 hover:bg-slate-100 text-slate-800'">
-            <span class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0"
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0"
                   :class="intakeMode === 'form' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-200 text-slate-700'">📝</span>
             <div class="min-w-0">
-                <div class="text-base sm:text-lg font-black leading-snug">
+                <div class="text-sm sm:text-base font-black leading-snug">
                     {{ $en ? 'Fill Detailed Form' : 'বিস্তারিত ফর্ম পূরণ করুন' }}
                 </div>
-                <div class="text-xs sm:text-sm font-semibold mt-0.5 leading-relaxed"
+                <div class="text-[11px] sm:text-xs font-semibold mt-0.5 leading-snug truncate"
                      :class="intakeMode === 'form' ? 'text-emerald-300' : 'text-slate-500'">
-                    {{ $en ? 'Choose every option step by step manually' : 'সবগুলো শর্ত নিজে বাছাই করে দিতে চাইলে' }}
+                    {{ $en ? 'All fields in one screen' : 'সবগুলো ফিল্ড একসাথে দেখুন' }}
                 </div>
             </div>
         </button>
     </div>
 
-    <!-- VOICE DEMAND CARD (Conversational, Large Bold Typography, Multi-Voice + Auto-Convert) -->
+    <!-- 1. FULL-SCREEN INTERACTIVE STEP-BY-STEP PROMPT WIZARD -->
+    <div x-show="intakeMode === 'prompt'"
+         x-data="stepPromptWizard({
+            defaultName: @js($defaultName),
+            defaultPhone: @js($defaultPhone),
+            defaultEmail: @js($defaultEmail),
+            isEn: {{ $en ? 'true' : 'false' }}
+         })"
+         class="w-full">
+
+        <form action="{{ route('chahida.store') }}" method="POST" id="prompt-wizard-form"
+              @submit="return validateAndSubmit($event)"
+              class="bg-[#faf7f0] rounded-3xl p-6 sm:p-10 lg:p-12 border border-stone-300/80 shadow-2xl min-h-[620px] sm:min-h-[700px] flex flex-col justify-between relative overflow-hidden transition-all duration-300">
+            @csrf
+
+            <!-- Hidden Inputs Synced to Wizard State for Full-Fidelity Backend Submission -->
+            <input type="hidden" name="property_type" :value="propertyType">
+            <template x-for="area in preferredAreas" :key="area">
+                <input type="hidden" name="preferred_areas[]" :value="area">
+            </template>
+            <input type="hidden" name="min_road_width_ft" :value="minRoadWidthFt">
+            <input type="hidden" name="preferred_facings[]" :value="preferredFacing">
+            <input type="hidden" name="min_size" :value="computedMinSize">
+            <input type="hidden" name="max_size" :value="computedMaxSize">
+            <input type="hidden" name="min_budget" :value="computedMinBudget">
+            <input type="hidden" name="max_budget" :value="computedMaxBudget">
+            <input type="hidden" name="purpose" :value="purpose">
+            <input type="hidden" name="purchase_timeline" :value="purchaseTimeline">
+            <input type="hidden" name="notes" :value="notes">
+
+            <!-- Criteria Details -->
+            <input type="hidden" name="criteria_details[katha_size_choice]" :value="kathaChoice">
+            <input type="hidden" name="criteria_details[corner_plot]" :value="specialFeatures.includes('corner') ? 'corner' : ''">
+            <input type="hidden" name="criteria_details[flat_size_preset]" :value="flatSizePreset">
+            <input type="hidden" name="criteria_details[bed_count]" :value="bedCount">
+            <input type="hidden" name="criteria_details[parking_needed]" :value="specialFeatures.includes('parking') ? 'yes' : ''">
+            <input type="hidden" name="criteria_details[handover_status]" :value="specialFeatures.includes('ready') ? 'ready' : ''">
+            <input type="hidden" name="criteria_details[submission_mode]" value="interactive_prompt">
+
+            <!-- TOP BAR: Navigation, Progress Pill & Animated Percentage Track -->
+            <div>
+                <div class="flex items-center justify-between gap-4">
+                    <!-- Back Button -->
+                    <div>
+                        <button type="button" @click="prevStep()" x-show="step > 1"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-stone-100 text-slate-800 font-extrabold text-xs sm:text-sm border border-stone-300 shadow-xs transition cursor-pointer">
+                            <span>&larr;</span>
+                            <span>{{ $en ? 'Previous Question' : 'পূর্বের প্রশ্ন' }}</span>
+                        </button>
+                    </div>
+
+                    <!-- Step Badge & Percentage -->
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-300/80"
+                              x-text="isEn ? ('Question ' + step + ' of ' + totalSteps) : ('প্রশ্ন ' + toBn(step) + ' / ' + toBn(totalSteps))"></span>
+                        <span class="hidden sm:inline text-xs font-bold text-slate-500 font-mono"
+                              x-text="progressPercent + '% ' + (isEn ? 'Completed' : 'সম্পন্ন')"></span>
+                    </div>
+
+                    <!-- Voice Shortcut -->
+                    <div>
+                        <button type="button" @click="intakeMode = 'voice'"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition cursor-pointer shadow-xs">
+                            <span>🎙️</span>
+                            <span class="hidden sm:inline">{{ $en ? 'Voice Mode' : 'ভয়েসে বলতে চান?' }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Animated Progress Bar Track -->
+                <div class="w-full h-2 bg-stone-200/90 rounded-full overflow-hidden mt-4">
+                    <div class="h-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500 transition-all duration-300 rounded-full"
+                         :style="'width: ' + progressPercent + '%'"></div>
+                </div>
+            </div>
+
+            <!-- CENTER STAGE: THE FOCUSED SINGLE QUESTION (Full Screen / Immersion) -->
+            <div class="my-auto py-8 sm:py-10">
+
+                <!-- STEP 1: PROPERTY CATEGORY -->
+                <div x-show="step === 1" x-transition:enter="transition ease-out duration-200 transform" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 sm:space-y-8">
+                    <div class="space-y-2">
+                        <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
+                            {{ $en ? 'Step 1 • Property Category' : 'ধাপ ১ • প্রপার্টির ক্যাটাগরি' }}
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                            {{ $en ? 'Assalamu Alaikum! What kind of property are you looking for?' : 'আসসালামু আলাইকুম! আপনি কেমন প্রপার্টি খুঁজছেন?' }}
+                        </h2>
+                        <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
+                            {{ $en ? 'Choose a category to start (Clicking any card moves to the next question)' : 'আপনার পছন্দের ধরনটি বেছে নিন (যেকোনো কার্ডে চাপ দিলেই পরের প্রশ্ন আসবে)' }}
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+                        <template x-for="cat in propertyCategories" :key="cat.val">
+                            <button type="button"
+                                    @click="selectPropertyType(cat.val)"
+                                    class="p-5 sm:p-6 rounded-3xl border-2 text-left transition-all duration-150 flex items-start gap-4 cursor-pointer group"
+                                    :class="propertyType === cat.val ? 'bg-white border-emerald-600 ring-4 ring-emerald-500/15 shadow-lg' : 'bg-white/80 hover:bg-white border-stone-200 hover:border-emerald-500 hover:shadow-md'">
+                                <span class="text-3xl sm:text-4xl shrink-0 group-hover:scale-110 transition-transform" x-text="cat.icon"></span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <div class="text-lg sm:text-xl font-black text-slate-900" x-text="isEn ? cat.title_en : cat.title_bn"></div>
+                                        <span x-show="propertyType === cat.val" class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-black">✓</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-1 leading-relaxed m-0" x-text="isEn ? cat.desc_en : cat.desc_bn"></p>
+                                </div>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- STEP 2: PREFERRED LOCATIONS -->
+                <div x-show="step === 2" x-cloak x-transition:enter="transition ease-out duration-200 transform" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 sm:space-y-8">
+                    <div class="space-y-2">
+                        <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
+                            {{ $en ? 'Step 2 • Locations' : 'ধাপ ২ • পছন্দের এলাকা' }}
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                            {{ $en ? 'Which areas or neighborhoods do you prefer?' : 'কোন কোন এলাকায় প্রপার্টি খুঁজছেন?' }}
+                        </h2>
+                        <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
+                            {{ $en ? 'Select one or more areas (or type your specific neighborhood below)' : 'এক বা একাধিক এলাকা বেছে নিতে পারেন (অথবা নিচে পছন্দের এলাকা লিখে দিন)' }}
+                        </p>
+                    </div>
+
+                    <!-- Area Chips Grid -->
+                    <div class="flex flex-wrap gap-2.5 pt-2">
+                        <template x-for="ar in areaList" :key="ar.val">
+                            <button type="button"
+                                    @click="toggleArea(ar.val)"
+                                    class="px-5 py-3 rounded-2xl text-sm sm:text-base font-extrabold border-2 transition-all flex items-center gap-2 cursor-pointer"
+                                    :class="preferredAreas.includes(ar.val) ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-slate-800 border-stone-200 hover:border-emerald-600'">
+                                <span x-show="preferredAreas.includes(ar.val)">✓</span>
+                                <span x-text="isEn ? ar.en : ar.bn"></span>
+                            </button>
+                        </template>
+                    </div>
+
+                    <!-- Custom Area Input -->
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-300/80 space-y-2 max-w-xl">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                            {{ $en ? 'Other Area / Road (If not in the list)' : 'অন্য কোনো এলাকা বা রোড (লিস্টে না থাকলে লিখুন)' }}
+                        </label>
+                        <div class="flex gap-2">
+                            <input type="text" x-model="customArea"
+                                   placeholder="{{ $en ? 'e.g. Block E, Road 4 or Banasree...' : 'যেমন: ব্লক ই, ৪ নং রোড অথবা মেরুল বাড্ডা...' }}"
+                                   @keydown.enter.prevent="addCustomArea()"
+                                   class="flex-1 px-4 py-2.5 rounded-xl border border-stone-300 text-slate-900 text-sm font-bold focus:outline-none focus:border-emerald-600">
+                            <button type="button" @click="addCustomArea()"
+                                    class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-extrabold transition cursor-pointer shrink-0">
+                                {{ $en ? 'Add' : 'যোগ করুন' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 3: SIZE & SPECIFICATIONS (DYNAMIC) -->
+                <div x-show="step === 3" x-cloak x-transition:enter="transition ease-out duration-200 transform" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 sm:space-y-8">
+                    <div class="space-y-2">
+                        <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
+                            {{ $en ? 'Step 3 • Size & Configuration' : 'ধাপ ৩ • সাইজ ও স্পেসিফিকেশন' }}
+                        </span>
+                        <!-- Heading for Land -->
+                        <template x-if="propertyType === 'land'">
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                                {{ $en ? 'What size plot (in Katha) are you looking for?' : 'কত কাঠার প্লট আপনার পছন্দ?' }}
+                            </h2>
+                        </template>
+                        <!-- Heading for Flat -->
+                        <template x-if="propertyType === 'flat'">
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                                {{ $en ? 'What size and how many bedrooms do you need?' : 'ফ্ল্যাটের সাইজ ও কয়টি বেডরুম প্রয়োজন?' }}
+                            </h2>
+                        </template>
+                        <!-- Heading for Others -->
+                        <template x-if="propertyType !== 'land' && propertyType !== 'flat'">
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                                {{ $en ? 'What size or space configuration do you prefer?' : 'প্রপার্টির পরিমাপ বা আয়তন কেমন চাচ্ছেন?' }}
+                            </h2>
+                        </template>
+                        <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
+                            {{ $en ? 'Choose from below or enter your exact requirement' : 'নিচের অপশন থেকে বেছে নিন অথবা কাস্টম মাপ লিখুন' }}
+                        </p>
+                    </div>
+
+                    <!-- Land Size Cards -->
+                    <template x-if="propertyType === 'land'">
+                        <div class="space-y-5">
+                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                                <template x-for="k in ['2', '2.5', '3', '4', '5', '10']" :key="k">
+                                    <button type="button"
+                                            @click="selectKatha(k)"
+                                            class="p-4 sm:p-5 rounded-2xl border-2 text-center transition-all cursor-pointer"
+                                            :class="kathaChoice === k ? 'bg-emerald-700 text-white border-emerald-700 shadow-md scale-105' : 'bg-white text-slate-900 border-stone-200 hover:border-emerald-600'">
+                                        <div class="text-xl sm:text-2xl font-black" x-text="isEn ? (k + ' Katha') : (toBn(k) + ' কাঠা')"></div>
+                                        <span class="text-[11px] font-bold mt-1 block"
+                                              :class="kathaChoice === k ? 'text-emerald-200' : 'text-slate-500'">
+                                            {{ $en ? 'Plot' : 'প্লট' }}
+                                        </span>
+                                    </button>
+                                </template>
+                            </div>
+
+                            <div class="max-w-md bg-white p-4 rounded-2xl border border-stone-300">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                                    {{ $en ? 'Custom Katha Size (e.g. 3.75)' : 'অন্য কোনো কাঠার মাপ হলে লিখুন (যেমন: ৩.৭৫)' }}
+                                </label>
+                                <input type="number" step="0.1" x-model="customKatha"
+                                       placeholder="{{ $en ? 'e.g. 3.5' : 'যেমন: ৩.৫ কাঠা' }}"
+                                       class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-slate-900 text-sm font-bold focus:outline-none focus:border-emerald-600">
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Flat Size & Bedroom Cards -->
+                    <template x-if="propertyType === 'flat'">
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm sm:text-base font-extrabold text-slate-900 mb-2.5">
+                                    {{ $en ? 'Floor Space (Sq.ft)' : 'আয়তন (বর্গফুট)' }}
+                                </label>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                                    <template x-for="fs in flatSizePresets" :key="fs.val">
+                                        <button type="button"
+                                                @click="selectFlatSize(fs.val)"
+                                                class="p-4 rounded-2xl border-2 text-center transition cursor-pointer"
+                                                :class="flatSizePreset === fs.val ? 'bg-emerald-700 text-white border-emerald-700 shadow-md' : 'bg-white text-slate-900 border-stone-200 hover:border-emerald-600'">
+                                            <div class="text-base sm:text-lg font-black" x-text="isEn ? fs.en : fs.bn"></div>
+                                            <span class="text-[11px] font-semibold block mt-0.5"
+                                                  :class="flatSizePreset === fs.val ? 'text-emerald-200' : 'text-slate-500'">sq.ft</span>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm sm:text-base font-extrabold text-slate-900 mb-2.5">
+                                    {{ $en ? 'Bedrooms Needed' : 'বেডরুম কয়টি চান?' }}
+                                </label>
+                                <div class="flex flex-wrap gap-2.5">
+                                    <template x-for="b in ['2', '3', '4', 'Any']" :key="b">
+                                        <button type="button"
+                                                @click="selectBed(b)"
+                                                class="px-5 py-3 rounded-2xl text-sm sm:text-base font-extrabold border-2 transition cursor-pointer"
+                                                :class="bedCount === b ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-slate-800 border-stone-200 hover:border-emerald-600'">
+                                            <span x-text="b === 'Any' ? (isEn ? 'Any Bedrooms' : 'যেকোনো বেড') : (isEn ? (b + ' Beds') : (toBn(b) + ' বেডরুম'))"></span>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Commercial / Others -->
+                    <template x-if="propertyType !== 'land' && propertyType !== 'flat'">
+                        <div class="max-w-md bg-white p-5 rounded-2xl border border-stone-300 space-y-2">
+                            <label class="block text-sm font-extrabold text-slate-900">
+                                {{ $en ? 'Required Space (Sq.ft or Katha)' : 'কাঙ্ক্ষিত আয়তন বা স্পেসের মাপ' }}
+                            </label>
+                            <input type="text" x-model="customKatha"
+                                   placeholder="{{ $en ? 'e.g. 500 sqft or 5 Katha...' : 'যেমন: ৫০০ স্কয়ার ফিট অথবা ৫ কাঠা...' }}"
+                                   class="w-full px-4 py-3 rounded-xl border border-stone-300 text-slate-900 text-sm font-bold focus:outline-none focus:border-emerald-600">
+                        </div>
+                    </template>
+                </div>
+
+                <!-- STEP 4: BUDGET RANGE -->
+                <div x-show="step === 4" x-cloak x-transition:enter="transition ease-out duration-200 transform" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 sm:space-y-8">
+                    <div class="space-y-2">
+                        <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
+                            {{ $en ? 'Step 4 • Expected Budget' : 'ধাপ ৪ • সম্ভাব্য বাজেট' }}
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                            {{ $en ? 'What is your expected investment or budget?' : 'আপনার আনুমানিক বাজেট কত রেখেছেন?' }}
+                        </h2>
+                        <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
+                            {{ $en ? 'Pick a range below (or type your custom min & max budget)' : 'একটি বাজেট রেঞ্জ বেছে নিন অথবা নিচে সরাসরি টাকার অঙ্ক লিখুন' }}
+                        </p>
+                    </div>
+
+                    <!-- Preset Budget Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-2">
+                        <template x-for="bp in budgetPresets" :key="bp.val">
+                            <button type="button"
+                                    @click="selectBudgetPreset(bp.val, bp.min, bp.max)"
+                                    class="p-4 sm:p-5 rounded-2xl border-2 text-left transition-all flex items-center justify-between cursor-pointer"
+                                    :class="budgetPreset === bp.val && !isCustomBudget ? 'bg-white border-emerald-600 ring-4 ring-emerald-500/15 shadow-md' : 'bg-white/80 hover:bg-white border-stone-200 hover:border-emerald-600'">
+                                <div>
+                                    <div class="text-lg sm:text-xl font-black text-slate-900" x-text="isEn ? bp.en : bp.bn"></div>
+                                    <span class="text-xs font-semibold text-slate-500 mt-0.5 block" x-text="bp.desc"></span>
+                                </div>
+                                <span x-show="budgetPreset === bp.val && !isCustomBudget" class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-black">✓</span>
+                            </button>
+                        </template>
+                    </div>
+
+                    <!-- Custom Budget Toggle / Input -->
+                    <div class="max-w-2xl bg-white p-5 rounded-2xl border border-stone-300 space-y-3">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                            {{ $en ? 'Or Specify Exact Amount (BDT)' : 'অথবা নির্দিষ্ট টাকার অঙ্ক লিখুন (টাকায়)' }}
+                        </label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <span class="text-xs font-semibold text-slate-500 block mb-1">{{ $en ? 'Min Budget' : 'সর্বনিম্ন বাজেট' }}</span>
+                                <input type="number" x-model="customMinBudget" @input="isCustomBudget = true"
+                                       placeholder="যেমন: 5000000"
+                                       class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-slate-900 text-sm font-bold focus:outline-none focus:border-emerald-600">
+                            </div>
+                            <div>
+                                <span class="text-xs font-semibold text-slate-500 block mb-1">{{ $en ? 'Max Budget' : 'সর্বোচ্চ বাজেট' }}</span>
+                                <input type="number" x-model="customMaxBudget" @input="isCustomBudget = true"
+                                       placeholder="যেমন: 15000000"
+                                       class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-slate-900 text-sm font-bold focus:outline-none focus:border-emerald-600">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 5: ROAD & FACING PREFERENCES (OPTIONAL) -->
+                <div x-show="step === 5" x-cloak x-transition:enter="transition ease-out duration-200 transform" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 sm:space-y-8">
+                    <div class="space-y-2">
+                        <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
+                            {{ $en ? 'Step 5 • Facing, Road & Features (Optional)' : 'ধাপ ৫ • রাস্তা, দিক ও বিশেষ পছন্দ (ঐচ্ছিক)' }}
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                            {{ $en ? 'Any special preference for road width or facing?' : 'রাস্তা, দিক বা অন্য কোনো বিশেষ চাওয়া আছে কি?' }}
+                        </h2>
+                        <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
+                            {{ $en ? 'Optional step—feel free to skip if you have no strict requirements.' : 'কোনো বিশেষ শর্ত না থাকলে সরাসরি "স্কিপ করুন" চাপ দিয়ে এগিয়ে যান।' }}
+                        </p>
+                    </div>
+
+                    <div class="space-y-6 pt-2">
+                        <!-- Road Width -->
+                        <div>
+                            <label class="block text-sm sm:text-base font-extrabold text-slate-900 mb-2.5">
+                                {{ $en ? 'Minimum Front Road Width' : 'সামনের রাস্তার ন্যূনতম প্রশস্ততা' }}
+                            </label>
+                            <div class="flex flex-wrap gap-2.5">
+                                <template x-for="rw in ['20', '25', '30', '40', '60']" :key="rw">
+                                    <button type="button"
+                                            @click="minRoadWidthFt = (minRoadWidthFt === rw ? '' : rw)"
+                                            class="px-5 py-3 rounded-2xl text-sm sm:text-base font-extrabold border-2 transition cursor-pointer"
+                                            :class="minRoadWidthFt === rw ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-slate-800 border-stone-200 hover:border-emerald-600'">
+                                        <span x-text="isEn ? (rw + ' ft Road') : (toBn(rw) + ' ফিট রাস্তা')"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Facing -->
+                        <div>
+                            <label class="block text-sm sm:text-base font-extrabold text-slate-900 mb-2.5">
+                                {{ $en ? 'Preferred Facing / Orientation' : 'দিক বা ফেসিং পছন্দ' }}
+                            </label>
+                            <div class="flex flex-wrap gap-2.5">
+                                <template x-for="fc in facingList" :key="fc.val">
+                                    <button type="button"
+                                            @click="preferredFacing = fc.val"
+                                            class="px-5 py-3 rounded-2xl text-sm sm:text-base font-extrabold border-2 transition cursor-pointer"
+                                            :class="preferredFacing === fc.val ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-slate-800 border-stone-200 hover:border-emerald-600'">
+                                        <span x-text="isEn ? fc.en : fc.bn"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Special Features -->
+                        <div>
+                            <label class="block text-sm sm:text-base font-extrabold text-slate-900 mb-2.5">
+                                {{ $en ? 'Standout Features' : 'অন্যান্য বিশেষ সুবিধা' }}
+                            </label>
+                            <div class="flex flex-wrap gap-2.5">
+                                <template x-for="feat in featureList" :key="feat.val">
+                                    <button type="button"
+                                            @click="toggleFeature(feat.val)"
+                                            class="px-4 py-2.5 rounded-2xl text-sm font-extrabold border-2 transition cursor-pointer flex items-center gap-2"
+                                            :class="specialFeatures.includes(feat.val) ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-slate-800 border-stone-200 hover:border-emerald-600'">
+                                        <span x-show="specialFeatures.includes(feat.val)">✓</span>
+                                        <span x-text="isEn ? feat.en : feat.bn"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 6: TIMELINE & PURPOSE (OPTIONAL) -->
+                <div x-show="step === 6" x-cloak x-transition:enter="transition ease-out duration-200 transform" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 sm:space-y-8">
+                    <div class="space-y-2">
+                        <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
+                            {{ $en ? 'Step 6 • Purchase Timeline & Purpose' : 'ধাপ ৬ • ক্রয়ের সময়সীমা ও উদ্দেশ্য (ঐচ্ছিক)' }}
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                            {{ $en ? 'When are you planning to buy, and for what purpose?' : 'কবে নাগাদ কিনতে আগ্রহী এবং উদ্দেশ্য কী?' }}
+                        </h2>
+                        <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
+                            {{ $en ? 'Helps our matching desk prioritize verified seller listings for you.' : 'আপনার চাহিদা অনুযায়ী সঠিক ডিল খুঁজে দিতে এবং প্রায়োরিটি নির্ধারণে এটি সাহায্য করবে।' }}
+                        </p>
+                    </div>
+
+                    <div class="space-y-6 pt-2">
+                        <!-- Timeline -->
+                        <div>
+                            <label class="block text-sm sm:text-base font-extrabold text-slate-900 mb-2.5">
+                                {{ $en ? 'Buying Timeline' : 'ক্রয়ের সময়সীমা' }}
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                <template x-for="tl in timelineList" :key="tl.val">
+                                    <button type="button"
+                                            @click="selectTimeline(tl.val)"
+                                            class="p-4 rounded-2xl border-2 text-left transition cursor-pointer"
+                                            :class="purchaseTimeline === tl.val ? 'bg-white border-emerald-600 ring-4 ring-emerald-500/15 shadow-sm' : 'bg-white/80 hover:bg-white border-stone-200 hover:border-emerald-600'">
+                                        <div class="text-base font-black text-slate-900" x-text="isEn ? tl.en : tl.bn"></div>
+                                        <span class="text-xs font-semibold text-slate-500 block mt-1" x-text="tl.desc"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Purpose -->
+                        <div>
+                            <label class="block text-sm sm:text-base font-extrabold text-slate-900 mb-2.5">
+                                {{ $en ? 'Purchase Purpose' : 'প্রপার্টি কেনার উদ্দেশ্য' }}
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <template x-for="pr in purposeList" :key="pr.val">
+                                    <button type="button"
+                                            @click="selectPurpose(pr.val)"
+                                            class="p-4 rounded-2xl border-2 text-left transition cursor-pointer"
+                                            :class="purpose === pr.val ? 'bg-white border-emerald-600 ring-4 ring-emerald-500/15 shadow-sm' : 'bg-white/80 hover:bg-white border-stone-200 hover:border-emerald-600'">
+                                        <div class="text-base font-black text-slate-900" x-text="isEn ? pr.en : pr.bn"></div>
+                                        <span class="text-xs font-semibold text-slate-500 block mt-1" x-text="pr.desc"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 7: CONTACT DETAILS & CONFIRMATION -->
+                <div x-show="step === 7" x-cloak x-transition:enter="transition ease-out duration-200 transform" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 sm:space-y-8">
+                    <div class="space-y-2">
+                        <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
+                            {{ $en ? 'Step 7 • Contact & Instant Matching' : 'ধাপ ৭ • যোগাযোগের তথ্য ও কনফার্মেশন' }}
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                            {{ $en ? 'Where should we send matching properties & alerts?' : 'ম্যাচিং প্রপার্টি ও অ্যালার্ট পেতে আপনার তথ্য দিন' }}
+                        </h2>
+                        <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
+                            {{ $en ? 'Your phone number stays strictly confidential—zero brokers, zero spam calls.' : 'আপনার মোবাইল নম্বর শতভাগ গোপন থাকবে; কোনো দালাল বা মার্কেটিং স্প্যাম কল থেকে সম্পূর্ণ নিরাপদ।' }}
+                        </p>
+                    </div>
+
+                    <!-- Summary Chips Preview -->
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-300/80 flex flex-wrap items-center gap-2 text-xs sm:text-sm font-extrabold text-slate-800">
+                        <span class="text-slate-500 font-bold uppercase text-[11px]">{{ $en ? 'Your Preferences:' : 'আপনার পছন্দ:' }}</span>
+                        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900" x-text="displayPropertyType"></span>
+                        <span class="px-3 py-1 rounded-full bg-stone-100 text-stone-800" x-text="displayAreas"></span>
+                        <span class="px-3 py-1 rounded-full bg-stone-100 text-stone-800" x-text="displaySize"></span>
+                        <span class="px-3 py-1 rounded-full bg-stone-100 text-stone-800" x-text="displayBudget"></span>
+                    </div>
+
+                    <!-- Contact Inputs -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-base font-extrabold text-slate-900 mb-2">
+                                {{ $en ? 'Your Full Name *' : 'আপনার পুরো নাম *' }}
+                            </label>
+                            <input type="text" name="buyer_name" x-model="buyerName" required
+                                   placeholder="{{ $en ? 'e.g. Tanvir Ahmed' : 'যেমন: তানভীর আহমেদ' }}"
+                                   class="w-full px-4 py-3.5 rounded-2xl bg-white border border-slate-300 text-slate-900 text-base font-bold focus:outline-none focus:border-emerald-600">
+                            <p x-show="errors.name" x-text="errors.name" class="mt-1 text-xs font-bold text-rose-700"></p>
+                        </div>
+
+                        <div>
+                            <label class="block text-base font-extrabold text-slate-900 mb-2">
+                                {{ $en ? 'WhatsApp Number *' : 'হোয়াটসঅ্যাপ (WhatsApp) নম্বর *' }}
+                            </label>
+                            <input type="tel" name="buyer_phone" x-model="buyerPhone" required
+                                   placeholder="01711XXXXXX"
+                                   class="w-full px-4 py-3.5 rounded-2xl bg-white border border-slate-300 text-slate-900 text-base font-bold focus:outline-none focus:border-emerald-600">
+                            <p x-show="errors.phone" x-text="errors.phone" class="mt-1 text-xs font-bold text-rose-700"></p>
+                        </div>
+                    </div>
+
+                    <!-- Email & Notes -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm sm:text-base font-extrabold text-slate-800 mb-2">
+                                {{ $en ? 'Email Address (Optional)' : 'ইমেইল ঠিকানা (ঐচ্ছিক)' }}
+                            </label>
+                            <input type="email" name="buyer_email" x-model="buyerEmail"
+                                   placeholder="name@example.com"
+                                   class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-300 text-slate-900 text-sm font-bold focus:outline-none focus:border-emerald-600">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm sm:text-base font-extrabold text-slate-800 mb-2">
+                                {{ $en ? 'Any Extra Notes (Optional)' : 'অতিরিক্ত কোনো নির্দেশনা (ঐচ্ছিক)' }}
+                            </label>
+                            <input type="text" x-model="notes"
+                                   placeholder="{{ $en ? 'e.g. Urgent registration needed...' : 'যেমন: জরুরি রেজিস্ট্রেশন বা দক্ষিণমুখী...' }}"
+                                   class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-300 text-slate-900 text-sm font-bold focus:outline-none focus:border-emerald-600">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- BOTTOM BAR: Action Controls (Back / Skip / Next / Submit) -->
+            <div class="pt-6 border-t border-stone-200/90 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <button type="button" @click="prevStep()" x-show="step > 1"
+                            class="px-5 py-3 rounded-2xl bg-white hover:bg-stone-100 text-slate-800 font-extrabold text-sm border border-stone-300 shadow-xs transition cursor-pointer">
+                        &larr; {{ $en ? 'Back' : 'পেছনে' }}
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3 ml-auto">
+                    <!-- Skip Button (Visible on steps 2 to 6) -->
+                    <button type="button" @click="skipStep()" x-show="canSkip(step)"
+                            class="px-5 py-3 rounded-2xl bg-transparent hover:bg-stone-200/70 text-slate-600 font-extrabold text-sm transition cursor-pointer">
+                        {{ $en ? 'Skip this question' : 'স্কিপ করুন' }} &rarr;
+                    </button>
+
+                    <!-- Next Button (Steps 1 to 6) -->
+                    <button type="button" @click="nextStep()" x-show="step < 7"
+                            class="px-8 py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-sm sm:text-base shadow-lg shadow-emerald-900/15 transition cursor-pointer">
+                        {{ $en ? 'Next Question' : 'পরবর্তী ধাপ' }} &rarr;
+                    </button>
+
+                    <!-- Final Submit Button (Step 7) -->
+                    <button type="submit" x-show="step === 7" :disabled="submitting"
+                            class="px-9 py-4 rounded-2xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-black text-base sm:text-lg shadow-xl shadow-emerald-900/20 transition cursor-pointer flex items-center gap-2">
+                        <span x-show="!submitting">🚀 {{ $en ? 'Confirm Demand & Match Properties' : 'আমার চাহিদা সংরক্ষণ করুন ও প্রপার্টি খুঁজুন' }}</span>
+                        <span x-show="submitting" x-cloak>⏳ {{ $en ? 'Saving Demand...' : 'সংরক্ষণ করা হচ্ছে...' }}</span>
+                    </button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- 2. VOICE DEMAND CARD (Conversational, Large Bold Typography, Multi-Voice + Auto-Convert) -->
     <div x-show="intakeMode === 'voice'"
+         x-cloak
          x-data="chahidaVoiceStudio({
             voiceUrl: '{{ route('chahida.voice-store') }}',
             csrfToken: '{{ csrf_token() }}',
@@ -1613,6 +2176,317 @@
                         : 'নেটওয়ার্ক সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।';
                     this.submitting = false;
                 }
+            }
+        };
+    }
+
+    function stepPromptWizard(cfg) {
+        return {
+            isEn: cfg.isEn,
+            defaultName: cfg.defaultName || '',
+            defaultPhone: cfg.defaultPhone || '',
+            defaultEmail: cfg.defaultEmail || '',
+
+            step: 1,
+            totalSteps: 7,
+
+            // Step 1: Property Type
+            propertyType: 'land',
+            propertyCategories: [
+                { val: 'land', icon: '🌳', title_bn: 'জমি বা প্লট', title_en: 'Land / Plot', desc_bn: 'আবাসিক বা বাণিজ্যিক প্লট', desc_en: 'Residential or commercial plot' },
+                { val: 'flat', icon: '🏢', title_bn: 'ফ্ল্যাট / অ্যাপার্টমেন্ট', title_en: 'Flat / Apartment', desc_bn: 'রেডি বা নির্মাণাধীন ফ্ল্যাট', desc_en: 'Ready or under-construction' },
+                { val: 'land_share', icon: '🤝', title_bn: 'ল্যান্ড শেয়ার প্রকল্প', title_en: 'Land Share Project', desc_bn: 'সাশ্রয়ী যৌথ ফ্ল্যাট নির্মাণ', desc_en: 'Cost-effective shared build' },
+                { val: 'commercial', icon: '🏪', title_bn: 'দোকান বা বাণিজ্যিক স্পেস', title_en: 'Commercial Space', desc_bn: 'দোকান, শোরুম বা অফিস স্পেস', desc_en: 'Shop, office or showroom' },
+                { val: 'any', icon: '✨', title_bn: 'যেকোনো ভালো প্রপার্টি', title_en: 'Any Good Deal', desc_bn: 'বাজেট ও লোকেশন মিললেই হবে', desc_en: 'Matches location & budget' }
+            ],
+
+            // Step 2: Preferred Areas
+            preferredAreas: ['Aftabnagar'],
+            customArea: '',
+            areaList: [
+                { val: 'Aftabnagar', bn: '📍 আফতাবনগর', en: '📍 Aftabnagar' },
+                { val: 'Bashundhara R/A', bn: '📍 বসুন্ধরা আ/এ', en: '📍 Bashundhara R/A' },
+                { val: 'Purbachal', bn: '📍 পূর্বাচল', en: '📍 Purbachal' },
+                { val: 'Uttara', bn: '📍 উত্তরা', en: '📍 Uttara' },
+                { val: 'Banasree', bn: '📍 বনশ্রী', en: '📍 Banasree' },
+                { val: 'Gulshan', bn: '📍 গুলশান / বনানী', en: '📍 Gulshan / Banani' },
+                { val: 'Dhanmondi', bn: '📍 ধানমন্ডি', en: '📍 Dhanmondi' },
+                { val: 'Mirpur', bn: '📍 মিরপুর', en: '📍 Mirpur' },
+                { val: 'Badda', bn: '📍 বাড্ডা / রামপুরা', en: '📍 Badda / Rampura' },
+                { val: 'Keraniganj', bn: '📍 কেরানীগঞ্জ', en: '📍 Keraniganj' },
+                { val: 'Any', bn: '📍 যেকোনো এলাকা', en: '📍 Any Area' }
+            ],
+
+            // Step 3: Size & Configuration
+            kathaChoice: '3',
+            customKatha: '',
+            flatSizePreset: '1201_1400',
+            bedCount: '3',
+            flatSizePresets: [
+                { val: '1000_1200', bn: '১০০০–১২০০', en: '1000–1200', min: 1000, max: 1200 },
+                { val: '1201_1400', bn: '১২০১–১৪০০', en: '1201–1400', min: 1201, max: 1400 },
+                { val: '1401_1600', bn: '১৪০১–১৬০০', en: '1401–1600', min: 1401, max: 1600 },
+                { val: '1601_2000', bn: '১৬০১–২০০০', en: '1601–2000', min: 1601, max: 2000 },
+                { val: '2000_plus', bn: '২০০০+', en: '2000+', min: 2000, max: 3500 }
+            ],
+
+            // Step 4: Budget
+            budgetPreset: '1.2_1.5_crore',
+            minBudget: 12000000,
+            maxBudget: 15000000,
+            customMinBudget: '',
+            customMaxBudget: '',
+            isCustomBudget: false,
+            budgetPresets: [
+                { val: 'under_50_lakh', bn: '৫০ লাখের নিচে', en: 'Under 50 Lakh', min: 0, max: 5000000, desc: 'সাশ্রয়ী বাজেট' },
+                { val: '50_80_lakh', bn: '৫০ – ৮০ লাখ', en: '50 – 80 Lakh', min: 5000000, max: 8000000, desc: 'স্ট্যান্ডার্ড বাজেট' },
+                { val: '80_1.2_crore', bn: '৮০ লাখ – ১.২ কোটি', en: '80L – 1.2 Crore', min: 8000000, max: 12000000, desc: 'মিড-রেঞ্জ বাজেট' },
+                { val: '1.2_1.5_crore', bn: '১.২ – ১.৫ কোটি', en: '1.2 – 1.5 Crore', min: 12000000, max: 15000000, desc: 'জনপ্রিয় চাহিদা' },
+                { val: '1.5_2_crore', bn: '১.৫ – ২ কোটি', en: '1.5 – 2 Crore', min: 15000000, max: 20000000, desc: 'প্রিমিয়াম প্রপার্টি' },
+                { val: '2_3_crore', bn: '২ – ৩ কোটি', en: '2 – 3 Crore', min: 20000000, max: 30000000, desc: 'হাই-ভ্যালু ইনভেস্টমেন্ট' },
+                { val: '3_crore_plus', bn: '৩ কোটি+', en: '3 Crore+', min: 30000000, max: 200000000, desc: 'লাক্সারি ও বড় প্লট' }
+            ],
+
+            // Step 5: Facing, Road & Special Features
+            minRoadWidthFt: '',
+            preferredFacing: 'Any',
+            specialFeatures: [],
+            facingList: [
+                { val: 'South', bn: '🧭 দক্ষিণমুখী', en: '🧭 South Facing' },
+                { val: 'North', bn: '🧭 উত্তরমুখী', en: '🧭 North Facing' },
+                { val: 'East', bn: '🧭 পূর্বমুখী', en: '🧭 East Facing' },
+                { val: 'West', bn: '🧭 পশ্চিমমুখী', en: '🧭 West Facing' },
+                { val: 'Any', bn: '🧭 যেকোনো দিক', en: '🧭 Any Facing' }
+            ],
+            featureList: [
+                { val: 'corner', bn: '⭐ কর্নার প্লট/ইউনিট', en: '⭐ Corner Unit/Plot' },
+                { val: 'ready', bn: '🔑 রেডি প্রপার্টি', en: '🔑 Ready Property' },
+                { val: 'parking', bn: '🛗 লিফট ও পার্কিং আবশ্যক', en: '🛗 Lift & Parking' },
+                { val: 'gas', bn: '🔥 তিতাস গ্যাস সংযোগ', en: '🔥 Gas Connection' }
+            ],
+
+            // Step 6: Purpose & Timeline
+            purpose: 'own_house',
+            purchaseTimeline: 'within_3_months',
+            timelineList: [
+                { val: 'immediately', bn: '⚡ জরুরি / এখনই প্রস্তুত', en: '⚡ Immediate Ready', desc: 'দ্রুত বায়না বা হস্তান্তর' },
+                { val: 'within_1_month', bn: '⏳ ১ মাসের মধ্যে', en: '⏳ Within 1 Month', desc: 'পছন্দ হলেই সিদ্ধান্ত' },
+                { val: 'within_3_months', bn: '🗓️ ৩ মাসের মধ্যে', en: '🗓️ Within 3 Months', desc: 'সময় নিয়ে যাচাই করছি' },
+                { val: 'flexible', bn: '🌿 সঠিক ডিল খুঁজছি', en: '🌿 Flexible Timeline', desc: 'ভালো প্রপার্টি মিললে নিবো' }
+            ],
+            purposeList: [
+                { val: 'own_house', bn: '🏡 নিজে বসবাস বা বাড়ি বানাবো', en: '🏡 Own Residence', desc: 'পরিবার নিয়ে থাকার জন্য' },
+                { val: 'investment', bn: '📈 লাভজনক দীর্ঘমেয়াদী বিনিয়োগ', en: '📈 Investment', desc: 'ভবিষ্যত মূল্যবৃদ্ধি বা রিসেল' },
+                { val: 'commercial', bn: '💼 বাণিজ্যিক বা ভাড়া আয়', en: '💼 Commercial / Rental', desc: 'মাসিক ভাড়া বা ব্যবসা' }
+            ],
+
+            // Step 7: Contact Info & Review
+            buyerName: cfg.defaultName || '',
+            buyerPhone: cfg.defaultPhone || '',
+            buyerEmail: cfg.defaultEmail || '',
+            notes: '',
+
+            errors: {},
+            submitting: false,
+
+            toBn(val) {
+                return String(val).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+            },
+
+            get progressPercent() {
+                return Math.round((this.step / this.totalSteps) * 100);
+            },
+
+            get computedMinSize() {
+                if (this.propertyType === 'land') {
+                    return this.customKatha ? parseFloat(this.customKatha) : (this.kathaChoice ? parseFloat(this.kathaChoice) : null);
+                }
+                if (this.propertyType === 'flat') {
+                    const preset = this.flatSizePresets.find(p => p.val === this.flatSizePreset);
+                    return preset ? preset.min : null;
+                }
+                return this.customKatha ? parseFloat(this.customKatha) : null;
+            },
+
+            get computedMaxSize() {
+                if (this.propertyType === 'land') {
+                    return this.customKatha ? parseFloat(this.customKatha) : (this.kathaChoice ? parseFloat(this.kathaChoice) : null);
+                }
+                if (this.propertyType === 'flat') {
+                    const preset = this.flatSizePresets.find(p => p.val === this.flatSizePreset);
+                    return preset ? preset.max : null;
+                }
+                return this.customKatha ? parseFloat(this.customKatha) : null;
+            },
+
+            get computedMinBudget() {
+                return (this.isCustomBudget && this.customMinBudget) ? parseFloat(this.customMinBudget) : this.minBudget;
+            },
+
+            get computedMaxBudget() {
+                return (this.isCustomBudget && this.customMaxBudget) ? parseFloat(this.customMaxBudget) : this.maxBudget;
+            },
+
+            get displayPropertyType() {
+                const map = {
+                    land: this.isEn ? 'Land / Plot' : 'জমি / প্লট',
+                    flat: this.isEn ? 'Flat' : 'ফ্ল্যাট',
+                    land_share: this.isEn ? 'Land Share' : 'ল্যান্ড শেয়ার',
+                    commercial: this.isEn ? 'Commercial' : 'বাণিজ্যিক',
+                    any: this.isEn ? 'Any' : 'যেকোনো'
+                };
+                return map[this.propertyType] || this.propertyType;
+            },
+
+            get displayAreas() {
+                return this.preferredAreas.length > 0 ? this.preferredAreas.join(', ') : (this.isEn ? 'Any Area' : 'যেকোনো এলাকা');
+            },
+
+            get displaySize() {
+                if (this.propertyType === 'land') {
+                    const k = this.customKatha || this.kathaChoice;
+                    return k ? (this.isEn ? (k + ' Katha') : (this.toBn(k) + ' কাঠা')) : (this.isEn ? 'Any Katha' : 'যেকোনো কাঠা');
+                }
+                if (this.propertyType === 'flat') {
+                    const fs = this.flatSizePresets.find(p => p.val === this.flatSizePreset);
+                    const bed = this.bedCount ? (this.isEn ? (' • ' + this.bedCount + ' Beds') : (' • ' + this.toBn(this.bedCount) + ' বেড')) : '';
+                    return (fs ? (this.isEn ? fs.en : fs.bn) + ' sqft' : 'Flat') + bed;
+                }
+                return this.customKatha ? this.customKatha : (this.isEn ? 'Flexible Size' : 'সাইজ আলোচনা সাপেক্ষে');
+            },
+
+            get displayBudget() {
+                if (this.isCustomBudget && (this.customMinBudget || this.customMaxBudget)) {
+                    return (this.customMinBudget || 0) + ' - ' + (this.customMaxBudget || 0) + ' ৳';
+                }
+                const bp = this.budgetPresets.find(p => p.val === this.budgetPreset);
+                return bp ? (this.isEn ? bp.en : bp.bn) : (this.isEn ? 'Flexible Budget' : 'বাজেট সাপেক্ষে');
+            },
+
+            selectPropertyType(type) {
+                this.propertyType = type;
+                if (type === 'flat') {
+                    this.kathaChoice = '';
+                } else if (type === 'land') {
+                    this.flatSizePreset = '';
+                }
+                setTimeout(() => {
+                    this.nextStep();
+                }, 180);
+            },
+
+            toggleArea(area) {
+                if (area === 'Any') {
+                    this.preferredAreas = ['Any'];
+                    return;
+                }
+                const anyIdx = this.preferredAreas.indexOf('Any');
+                if (anyIdx > -1) this.preferredAreas.splice(anyIdx, 1);
+
+                const idx = this.preferredAreas.indexOf(area);
+                if (idx > -1) {
+                    this.preferredAreas.splice(idx, 1);
+                } else {
+                    this.preferredAreas.push(area);
+                }
+                if (this.preferredAreas.length === 0) {
+                    this.preferredAreas = ['Aftabnagar'];
+                }
+            },
+
+            addCustomArea() {
+                const ca = this.customArea.trim();
+                if (ca && !this.preferredAreas.includes(ca)) {
+                    this.preferredAreas.push(ca);
+                    this.customArea = '';
+                }
+            },
+
+            selectKatha(k) {
+                this.kathaChoice = k;
+                this.customKatha = '';
+                setTimeout(() => this.nextStep(), 180);
+            },
+
+            selectFlatSize(val) {
+                this.flatSizePreset = val;
+            },
+
+            selectBed(val) {
+                this.bedCount = val;
+            },
+
+            selectBudgetPreset(preset, min, max) {
+                this.budgetPreset = preset;
+                this.minBudget = min;
+                this.maxBudget = max;
+                this.isCustomBudget = false;
+                setTimeout(() => this.nextStep(), 180);
+            },
+
+            toggleFeature(feat) {
+                const idx = this.specialFeatures.indexOf(feat);
+                if (idx > -1) {
+                    this.specialFeatures.splice(idx, 1);
+                } else {
+                    this.specialFeatures.push(feat);
+                }
+            },
+
+            selectTimeline(tl) {
+                this.purchaseTimeline = tl;
+            },
+
+            selectPurpose(pr) {
+                this.purpose = pr;
+            },
+
+            canSkip(s) {
+                return s >= 2 && s <= 6;
+            },
+
+            skipStep() {
+                this.nextStep();
+            },
+
+            prevStep() {
+                if (this.step > 1) {
+                    this.step--;
+                    this.scrollToCard();
+                }
+            },
+
+            nextStep() {
+                if (this.step === 2) {
+                    this.addCustomArea();
+                }
+                if (this.step < this.totalSteps) {
+                    this.step++;
+                    this.scrollToCard();
+                }
+            },
+
+            scrollToCard() {
+                document.getElementById('prompt-wizard-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            },
+
+            validateAndSubmit(e) {
+                this.errors = {};
+                if (this.buyerName.trim().length < 2) {
+                    this.errors.name = this.isEn ? 'Please enter your name.' : 'অনুগ্রহ করে আপনার নাম লিখুন।';
+                }
+                const normDigits = this.buyerPhone.replace(/[০-৯]/g, c => String('০১২৩৪৫৬৭৮৯'.indexOf(c))).replace(/\D/g, '');
+                if (normDigits.length < 8) {
+                    this.errors.phone = this.isEn ? 'Please enter a valid WhatsApp number.' : 'সঠিক হোয়াটসঅ্যাপ নম্বর দিন।';
+                }
+
+                if (Object.keys(this.errors).length > 0) {
+                    e.preventDefault();
+                    return false;
+                }
+
+                this.submitting = true;
+                return true;
             }
         };
     }

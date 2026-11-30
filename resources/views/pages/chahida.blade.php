@@ -10,7 +10,7 @@
     $defaultMode = $errors->any() ? 'form' : 'prompt';
 @endphp
 
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 space-y-8"
+<div class="w-full bg-[#fdfbf7] min-h-[calc(100vh-80px)] flex flex-col justify-between"
      x-data="{
         intakeMode: '{{ $defaultMode }}',
         propertyType: '{{ old('property_type', 'land') }}',
@@ -183,145 +183,67 @@
         }
      }">
 
-    <!-- Header Section -->
-    <div class="rounded-3xl p-6 sm:p-10 text-white shadow-xl text-center space-y-3 relative overflow-hidden"
-         style="background-color: #064e3b; background-image: linear-gradient(135deg, #064e3b 0%, #134e4a 50%, #0f172a 100%);">
-        <div class="absolute -right-10 -bottom-10 w-52 h-52 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -left-10 -top-10 w-44 h-44 bg-teal-500/15 rounded-full blur-2xl pointer-events-none"></div>
-
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 bg-emerald-500/25 border border-emerald-400/30 rounded-full text-xs font-bold uppercase tracking-wider text-emerald-200">
-            <span>🤖</span>
-            <span>স্মার্ট বায়্যার ডিমান্ড ও অটো-ম্যাচিং ইঞ্জিন</span>
-        </div>
-
-        <h1 class="text-2xl sm:text-4xl font-black tracking-tight">আপনার প্রপার্টি চাহিদা রেকর্ড করুন</h1>
-        <p class="text-xs sm:text-sm text-emerald-100/90 max-w-2xl mx-auto leading-relaxed">
-            আপনার কাঙ্ক্ষিত বাজেট, এলাকা ও সুনির্দিষ্ট শর্ত অনুযায়ী চাহিদা জমা দিন। আমাদের সিস্টেম নতুন ও ডিরেক্ট লিস্টিং যাচাই করে তাৎক্ষণিক এবং দৈনিক শিডিউলের মাধ্যমে পুশ নোটিফিকেশন, ইমেইল এবং হোয়াটসঅ্যাপে আপডেট পাঠাবে।
-        </p>
-
-        <div class="pt-3 flex flex-wrap items-center justify-center gap-3 text-[11px] text-emerald-200/90 font-medium">
-            <span class="flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full border border-white/10">
-                <span class="text-emerald-400">✓</span> ১০০% ভেরিফাইড ও অথেনটিক লিস্টিং
-            </span>
-            <span class="flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full border border-white/10">
-                <span class="text-emerald-400">✓</span> ±১৫% বাজেট টলারেন্স ম্যাচিং
-            </span>
-            <span class="flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full border border-white/10">
-                <span class="text-emerald-400">✓</span> যেকোনো অপশন ক্লিক করে সিলেক্ট ও ডিসিলেক্ট করা যাবে
-            </span>
-        </div>
-    </div>
-
-    @if (session('success'))
-        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center gap-2">
-            <span>✅</span>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
-
-    @if (session('info'))
-        <div class="p-4 rounded-2xl bg-sky-50 border border-sky-300 text-sky-900 text-xs font-bold flex items-center gap-2">
-            <span>ℹ️</span>
-            <span>{{ session('info') }}</span>
-        </div>
-    @endif
-
-    @if (session('demand_limit_reached'))
-        <div class="p-6 rounded-3xl bg-amber-50 border-2 border-amber-400 text-amber-950 shadow-md space-y-3">
-            <div class="flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-2xl bg-amber-200 text-amber-800 flex items-center justify-center text-xl shrink-0">
-                    ⚠️
+    <!-- Session Notifications / Limit Alerts / Validation Errors -->
+    @if (session('success') || session('info') || session('demand_limit_reached') || ($errors->any() && !session('demand_limit_reached')))
+        <div class="w-full max-w-5xl mx-auto px-4 sm:px-8 pt-6 space-y-4">
+            @if (session('success'))
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-sm font-bold flex items-center gap-2">
+                    <span>✅</span>
+                    <span>{{ session('success') }}</span>
                 </div>
-                <div class="space-y-1.5 flex-1">
-                    <h3 class="text-base font-black text-amber-950">
-                        চাহিদা সাবমিশনের সর্বোচ্চ সীমা ({{ session('max_demands_limit', 3) }}টি) পূর্ণ হয়েছে!
-                    </h3>
-                    <p class="text-xs text-amber-900 leading-relaxed font-medium">
-                        আপনি ইতিমধ্যে সর্বোচ্চ <strong>{{ session('max_demands_limit', 3) }}টি</strong> চাহিদা সাবমিট করেছেন। নতুন চাহিদা জমা দিতে হলে পূর্বে জমা দেওয়া যেকোনো একটি চাহিদা মুছে ফেলতে হবে।
-                    </p>
-                    <div class="pt-2 flex flex-wrap gap-2.5">
-                        @auth
-                            <a href="{{ route('buyer.dashboard') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs rounded-xl shadow transition">
-                                <span>📋 বায়ার ড্যাশবোর্ড থেকে চাহিদা মুছুন</span>
-                                <span>&rarr;</span>
-                            </a>
-                        @else
-                            <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs rounded-xl shadow transition">
-                                <span>🔐 লগইন করে আগের চাহিদা মুছুন</span>
-                                <span>&rarr;</span>
-                            </a>
-                        @endauth
+            @endif
+
+            @if (session('info'))
+                <div class="p-4 rounded-2xl bg-sky-50 border border-sky-300 text-sky-900 text-sm font-bold flex items-center gap-2">
+                    <span>ℹ️</span>
+                    <span>{{ session('info') }}</span>
+                </div>
+            @endif
+
+            @if (session('demand_limit_reached'))
+                <div class="p-6 rounded-3xl bg-amber-50 border-2 border-amber-400 text-amber-950 shadow-md space-y-3">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-2xl bg-amber-200 text-amber-800 flex items-center justify-center text-xl shrink-0">
+                            ⚠️
+                        </div>
+                        <div class="space-y-1.5 flex-1">
+                            <h3 class="text-base font-black text-amber-950">
+                                চাহিদা সাবমিশনের সর্বোচ্চ সীমা ({{ session('max_demands_limit', 3) }}টি) পূর্ণ হয়েছে!
+                            </h3>
+                            <p class="text-xs text-amber-900 leading-relaxed font-medium">
+                                আপনি ইতিমধ্যে সর্বোচ্চ <strong>{{ session('max_demands_limit', 3) }}টি</strong> চাহিদা সাবমিট করেছেন। নতুন চাহিদা জমা দিতে হলে পূর্বে জমা দেওয়া যেকোনো একটি চাহিদা মুছে ফেলতে হবে।
+                            </p>
+                            <div class="pt-2 flex flex-wrap gap-2.5">
+                                @auth
+                                    <a href="{{ route('buyer.dashboard') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs rounded-xl shadow transition">
+                                        <span>📋 বায়ার ড্যাশবোর্ড থেকে চাহিদা মুছুন</span>
+                                        <span>&rarr;</span>
+                                    </a>
+                                @else
+                                    <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs rounded-xl shadow transition">
+                                        <span>🔐 লগইন করে আগের চাহিদা মুছুন</span>
+                                        <span>&rarr;</span>
+                                    </a>
+                                @endauth
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
+            @endif
+
+            @if ($errors->any() && !session('demand_limit_reached'))
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+                    <ul class="list-disc list-inside space-y-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
         </div>
     @endif
 
-    @if ($errors->any() && !session('demand_limit_reached'))
-        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs">
-            <ul class="list-disc list-inside space-y-1">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <!-- Mode Chooser: Interactive Prompt Wizard (Default) vs Voice Intake vs Detailed Form -->
-    <div class="bg-white rounded-3xl p-2 sm:p-2.5 border border-slate-200/90 shadow-lg grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <button type="button"
-                @click="intakeMode = 'prompt'"
-                class="rounded-2xl px-4 py-3.5 text-left transition flex items-center gap-3 cursor-pointer"
-                :class="intakeMode === 'prompt' ? 'bg-slate-950 text-white shadow-md' : 'bg-slate-50 hover:bg-slate-100 text-slate-800'">
-            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0"
-                  :class="intakeMode === 'prompt' ? 'bg-emerald-500 text-slate-950' : 'bg-emerald-100 text-emerald-800'">🎯</span>
-            <div class="min-w-0">
-                <div class="text-sm sm:text-base font-black leading-snug">
-                    {{ $en ? 'Interactive Guide' : '১-মিনিট সহজ কুইজ' }}
-                </div>
-                <div class="text-[11px] sm:text-xs font-semibold mt-0.5 leading-snug truncate"
-                     :class="intakeMode === 'prompt' ? 'text-emerald-300' : 'text-slate-500'">
-                    {{ $en ? 'One question at a time' : 'একটি একটি করে প্রশ্ন ও অপশন' }}
-                </div>
-            </div>
-        </button>
-
-        <button type="button"
-                @click="intakeMode = 'voice'"
-                class="rounded-2xl px-4 py-3.5 text-left transition flex items-center gap-3 cursor-pointer"
-                :class="intakeMode === 'voice' ? 'bg-slate-950 text-white shadow-md' : 'bg-slate-50 hover:bg-slate-100 text-slate-800'">
-            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0"
-                  :class="intakeMode === 'voice' ? 'bg-emerald-500 text-slate-950' : 'bg-emerald-100 text-emerald-700'">🎙️</span>
-            <div class="min-w-0">
-                <div class="text-sm sm:text-base font-black leading-snug">
-                    {{ $en ? 'Tell Us by Voice' : 'মুখে বলে চাহিদা দিন' }}
-                </div>
-                <div class="text-[11px] sm:text-xs font-semibold mt-0.5 leading-snug truncate"
-                     :class="intakeMode === 'voice' ? 'text-emerald-300' : 'text-slate-500'">
-                    {{ $en ? 'Fast voice note intake' : 'অডিও রেকর্ড করে চাহিদা দিন' }}
-                </div>
-            </div>
-        </button>
-
-        <button type="button"
-                @click="intakeMode = 'form'"
-                class="rounded-2xl px-4 py-3.5 text-left transition flex items-center gap-3 cursor-pointer"
-                :class="intakeMode === 'form' ? 'bg-slate-950 text-white shadow-md' : 'bg-slate-50 hover:bg-slate-100 text-slate-800'">
-            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0"
-                  :class="intakeMode === 'form' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-200 text-slate-700'">📝</span>
-            <div class="min-w-0">
-                <div class="text-sm sm:text-base font-black leading-snug">
-                    {{ $en ? 'Fill Detailed Form' : 'বিস্তারিত ফর্ম পূরণ করুন' }}
-                </div>
-                <div class="text-[11px] sm:text-xs font-semibold mt-0.5 leading-snug truncate"
-                     :class="intakeMode === 'form' ? 'text-emerald-300' : 'text-slate-500'">
-                    {{ $en ? 'All fields in one screen' : 'সবগুলো ফিল্ড একসাথে দেখুন' }}
-                </div>
-            </div>
-        </button>
-    </div>
-
-    <!-- 1. FULL-SCREEN INTERACTIVE STEP-BY-STEP PROMPT WIZARD -->
+    <!-- 1. FULL-WIDTH INTERACTIVE STEP-BY-STEP PROMPT WIZARD -->
     <div x-show="intakeMode === 'prompt'"
          x-data="stepPromptWizard({
             defaultName: @js($defaultName),
@@ -329,11 +251,11 @@
             defaultEmail: @js($defaultEmail),
             isEn: {{ $en ? 'true' : 'false' }}
          })"
-         class="w-full">
+         class="w-full flex-1 flex flex-col justify-between">
 
         <form action="{{ route('chahida.store') }}" method="POST" id="prompt-wizard-form"
               @submit="return validateAndSubmit($event)"
-              class="bg-[#faf7f0] rounded-3xl p-6 sm:p-10 lg:p-12 border border-stone-300/80 shadow-2xl min-h-[620px] sm:min-h-[700px] flex flex-col justify-between relative overflow-hidden transition-all duration-300">
+              class="w-full max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-10 flex-1 flex flex-col justify-between transition-all duration-300">
             @csrf
 
             <!-- Hidden Inputs Synced to Wizard State for Full-Fidelity Backend Submission -->
@@ -360,21 +282,21 @@
             <input type="hidden" name="criteria_details[handover_status]" :value="specialFeatures.includes('ready') ? 'ready' : ''">
             <input type="hidden" name="criteria_details[submission_mode]" value="interactive_prompt">
 
-            <!-- TOP BAR: Navigation, Progress Pill & Animated Percentage Track -->
-            <div>
+            <!-- TOP BAR: Navigation, Step Indicator & Animated Progress Track (Hidden on Step 0 Welcome Screen) -->
+            <div x-show="step > 0" x-cloak class="w-full pb-4 sm:pb-8">
                 <div class="flex items-center justify-between gap-4">
                     <!-- Back Button -->
                     <div>
-                        <button type="button" @click="prevStep()" x-show="step > 1"
-                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-stone-100 text-slate-800 font-extrabold text-xs sm:text-sm border border-stone-300 shadow-xs transition cursor-pointer">
+                        <button type="button" @click="prevStep()"
+                                class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-2xl bg-white hover:bg-stone-100 text-slate-900 font-black text-xs sm:text-sm border border-stone-300 shadow-xs transition cursor-pointer">
                             <span>&larr;</span>
-                            <span>{{ $en ? 'Previous Question' : 'পূর্বের প্রশ্ন' }}</span>
+                            <span x-text="step === 1 ? '{{ $en ? 'Intro Screen' : 'শুরুর পেইজ' }}' : '{{ $en ? 'Previous Question' : 'পূর্বের প্রশ্ন' }}'"></span>
                         </button>
                     </div>
 
                     <!-- Step Badge & Percentage -->
                     <div class="flex items-center gap-2.5">
-                        <span class="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-300/80"
+                        <span class="px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-300/80"
                               x-text="isEn ? ('Question ' + step + ' of ' + totalSteps) : ('প্রশ্ন ' + toBn(step) + ' / ' + toBn(totalSteps))"></span>
                         <span class="hidden sm:inline text-xs font-bold text-slate-500 font-mono"
                               x-text="progressPercent + '% ' + (isEn ? 'Completed' : 'সম্পন্ন')"></span>
@@ -383,7 +305,7 @@
                     <!-- Voice Shortcut -->
                     <div>
                         <button type="button" @click="intakeMode = 'voice'"
-                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition cursor-pointer shadow-xs">
+                                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs transition cursor-pointer shadow-xs">
                             <span>🎙️</span>
                             <span class="hidden sm:inline">{{ $en ? 'Voice Mode' : 'ভয়েসে বলতে চান?' }}</span>
                         </button>
@@ -391,14 +313,118 @@
                 </div>
 
                 <!-- Animated Progress Bar Track -->
-                <div class="w-full h-2 bg-stone-200/90 rounded-full overflow-hidden mt-4">
+                <div class="w-full h-2.5 bg-stone-200/90 rounded-full overflow-hidden mt-4">
                     <div class="h-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500 transition-all duration-300 rounded-full"
                          :style="'width: ' + progressPercent + '%'"></div>
                 </div>
             </div>
 
-            <!-- CENTER STAGE: THE FOCUSED SINGLE QUESTION (Full Screen / Immersion) -->
-            <div class="my-auto py-8 sm:py-10">
+            <!-- CENTER STAGE: THE FOCUSED SINGLE QUESTION / STEP-BY-STEP (Full Width & Spacious) -->
+            <div class="my-auto py-6 sm:py-10 w-full">
+
+                <!-- STEP 0: WELCOME & DIRECTION SCREEN -->
+                <div x-show="step === 0" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
+                     class="max-w-4xl mx-auto w-full text-center space-y-8 sm:space-y-10 py-6 sm:py-12">
+
+                    <!-- Top Badge -->
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100/90 text-emerald-900 border border-emerald-300/80 text-xs sm:text-sm font-black uppercase tracking-wider">
+                        <span>✨</span>
+                        <span>{{ $en ? 'Smart Buyer Demand Matching' : 'স্মার্ট ক্রেতা চাহিদা ও অটো-ম্যাচিং সেবা' }}</span>
+                    </div>
+
+                    <!-- Main Heading & Conversational Direction -->
+                    <div class="space-y-4">
+                        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-tight">
+                            {{ $en ? 'Submit Your Property Requirement' : 'আপনার প্রপার্টির রিকোয়ারমেন্ট জমা দিন' }}
+                        </h1>
+                        <p class="text-base sm:text-xl font-bold text-slate-600 max-w-2xl mx-auto leading-relaxed">
+                            {{ $en
+                                ? 'Answer a few quick questions step by step to specify your location, size & budget. Our verified system matches real properties for you.'
+                                : 'কয়েকটি সহজ ধাপে আপনার কাঙ্ক্ষিত জমি বা ফ্ল্যাটের তথ্য জানান। পরের স্ক্রিন থেকে আপনি ধাপে ধাপে সহজ কিছু প্রশ্নের উত্তর দিয়ে নিজের পছন্দ ঠিক করতে পারবেন। আমাদের সিস্টেম ও টিম আপনার চাহিদা অনুযায়ী ১০০% ভেরিফাইড প্রপার্টি খুঁজে দেবে।' }}
+                        </p>
+                    </div>
+
+                    <!-- 3 Simple Direction Points (Image 1 / Image 3 style with numbered badges, bold text, high line height) -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 text-left pt-2">
+                        <div class="bg-white p-6 sm:p-7 rounded-3xl border border-stone-200/90 shadow-sm space-y-3 hover:shadow-md transition">
+                            <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-900 font-black text-base flex items-center justify-center shrink-0">
+                                ১
+                            </div>
+                            <div>
+                                <h3 class="text-base sm:text-lg font-black text-slate-900 leading-snug">
+                                    {{ $en ? 'Step-by-Step Questions' : 'ধাপে ধাপে সহজ প্রশ্ন ও অপশন' }}
+                                </h3>
+                                <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-2 leading-relaxed">
+                                    {{ $en
+                                        ? 'One focused question at a time about category, location, size & budget. Just tap your choice.'
+                                        : 'প্রতিটি স্ক্রিনে এলাকা, সাইজ ও বাজেট সংক্রান্ত একটি করে প্রশ্ন আসবে। শুধুই পছন্দের অপশনটিতে চাপ দিলেই চলবে।' }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 sm:p-7 rounded-3xl border border-stone-200/90 shadow-sm space-y-3 hover:shadow-md transition">
+                            <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-900 font-black text-base flex items-center justify-center shrink-0">
+                                ২
+                            </div>
+                            <div>
+                                <h3 class="text-base sm:text-lg font-black text-slate-900 leading-snug">
+                                    {{ $en ? 'Skip Anytime' : 'যেকোনো সময় স্কিপের সুবিধা' }}
+                                </h3>
+                                <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-2 leading-relaxed">
+                                    {{ $en
+                                        ? 'Not sure about exact details? Feel free to skip any question and proceed forward anytime.'
+                                        : 'কোনো তথ্য এই মুহূর্তে নির্দিষ্ট না থাকলে চিন্তার কিছু নেই—সরাসরি স্কিপ চাপ দিয়ে পরের প্রশ্নে চলে যেতে পারবেন।' }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 sm:p-7 rounded-3xl border border-stone-200/90 shadow-sm space-y-3 hover:shadow-md transition">
+                            <div class="w-10 h-10 rounded-2xl bg-teal-100 text-teal-900 font-black text-base flex items-center justify-center shrink-0">
+                                ৩
+                            </div>
+                            <div>
+                                <h3 class="text-base sm:text-lg font-black text-slate-900 leading-snug">
+                                    {{ $en ? '100% Private & Protected' : 'সম্পূর্ণ গোপনীয়তা ও সুরক্ষা' }}
+                                </h3>
+                                <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-2 leading-relaxed">
+                                    {{ $en
+                                        ? 'Your phone number remains strictly private. Zero middleman harassment, zero marketing spam.'
+                                        : 'আপনার যোগাযোগের নম্বর ও তথ্য শতভাগ গোপন রাখা হবে। কোনো অপ্রয়োজনীয় দালাল বা স্প্যাম কলের ঝামেলা নেই।' }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Prominent Start Button -->
+                    <div class="pt-4 space-y-3">
+                        <button type="button" @click="startWizard()"
+                                class="inline-flex items-center justify-center gap-3.5 px-10 sm:px-14 py-4 sm:py-5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-black text-lg sm:text-2xl shadow-xl shadow-emerald-900/25 transition-all cursor-pointer">
+                            <span>{{ $en ? 'Start Giving Demand' : 'চাহিদা দেওয়া শুরু করুন' }}</span>
+                            <span class="text-xl sm:text-2xl font-black">&rarr;</span>
+                        </button>
+                        <div class="flex items-center justify-center gap-4 text-xs font-bold text-slate-500 pt-1">
+                            <span>⏱️ {{ $en ? 'Takes only 1-2 minutes' : 'সময় লাগবে মাত্র ১-২ মিনিট' }}</span>
+                            <span>•</span>
+                            <span>🎯 {{ $en ? '100% Free Service' : 'সম্পূর্ণ ফ্রি সেবা' }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Alternative Ways: Voice & Traditional Form Shortcuts -->
+                    <div class="pt-8 border-t border-stone-200/80 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-bold text-slate-600">
+                        <span>{{ $en ? 'Prefer another way?' : 'অন্যভাবে চাহিদা দিতে চান?' }}</span>
+                        <button type="button" @click="intakeMode = 'voice'"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-stone-100 text-slate-900 border border-stone-300 shadow-xs transition cursor-pointer">
+                            <span>🎙️</span>
+                            <span>{{ $en ? 'Submit by Voice Note' : 'মুখে বলে চাহিদা দিন' }}</span>
+                        </button>
+                        <button type="button" @click="intakeMode = 'form'"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-stone-100 text-slate-700 border border-stone-300 shadow-xs transition cursor-pointer">
+                            <span>📝</span>
+                            <span>{{ $en ? 'Fill Detailed Form' : 'বিস্তারিত ফর্ম পূরণ করুন' }}</span>
+                        </button>
+                    </div>
+
+                </div>
 
                 <!-- STEP 1: PROPERTY CATEGORY -->
                 <div x-show="step === 1" x-transition:enter="transition ease-out duration-200 transform" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 sm:space-y-8">
@@ -832,12 +858,12 @@
 
             </div>
 
-            <!-- BOTTOM BAR: Action Controls (Back / Skip / Next / Submit) -->
-            <div class="pt-6 border-t border-stone-200/90 flex flex-wrap items-center justify-between gap-4">
+            <!-- BOTTOM BAR: Action Controls (Hidden on Step 0, visible on Steps 1 to 7) -->
+            <div x-show="step > 0" x-cloak class="pt-6 border-t border-stone-200/90 flex flex-wrap items-center justify-between gap-4 mt-6">
                 <div>
-                    <button type="button" @click="prevStep()" x-show="step > 1"
-                            class="px-5 py-3 rounded-2xl bg-white hover:bg-stone-100 text-slate-800 font-extrabold text-sm border border-stone-300 shadow-xs transition cursor-pointer">
-                        &larr; {{ $en ? 'Back' : 'পেছনে' }}
+                    <button type="button" @click="prevStep()"
+                            class="px-5 py-3 rounded-2xl bg-white hover:bg-stone-100 text-slate-900 font-black text-sm border border-stone-300 shadow-xs transition cursor-pointer">
+                        &larr; <span x-text="step === 1 ? '{{ $en ? 'Intro Screen' : 'শুরুর পেইজ' }}' : '{{ $en ? 'Back' : 'পেছনে' }}'"></span>
                     </button>
                 </div>
 
@@ -877,7 +903,20 @@
             defaultEmail: @js($defaultEmail),
             isEn: {{ $en ? 'true' : 'false' }}
          })"
-         class="bg-[#faf7f0] rounded-3xl p-6 sm:p-10 border border-stone-200/90 shadow-xl">
+         class="w-full max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-6">
+
+        <div class="flex items-center justify-between">
+            <button type="button" @click="intakeMode = 'prompt'"
+                    class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-2xl bg-white hover:bg-stone-100 text-slate-900 font-black text-xs sm:text-sm border border-stone-300 shadow-xs transition cursor-pointer">
+                <span>&larr;</span>
+                <span>{{ $en ? 'Back to Interactive Steps' : 'ধাপে ধাপে সহজ প্রশ্নে ফিরে যান' }}</span>
+            </button>
+            <span class="text-xs font-black text-emerald-900 bg-emerald-100 border border-emerald-300 px-3.5 py-1.5 rounded-full">
+                🎙️ {{ $en ? 'Voice Studio Mode' : 'ভয়েসে চাহিদা মোড' }}
+            </span>
+        </div>
+
+        <div class="bg-[#faf7f0] rounded-3xl p-6 sm:p-10 border border-stone-200/90 shadow-xl">
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
 
@@ -1127,9 +1166,22 @@
             </aside>
         </div>
     </div>
+    </div>
 
-    <!-- Form Card (Manual Form Mode) -->
-    <div x-show="intakeMode === 'form'" x-cloak class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xl space-y-7">
+    <!-- 3. DETAILED MANUAL FORM -->
+    <div x-show="intakeMode === 'form'" x-cloak class="w-full max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-6">
+        <div class="flex items-center justify-between">
+            <button type="button" @click="intakeMode = 'prompt'"
+                    class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-2xl bg-white hover:bg-stone-100 text-slate-900 font-black text-xs sm:text-sm border border-stone-300 shadow-xs transition cursor-pointer">
+                <span>&larr;</span>
+                <span>{{ $en ? 'Back to Interactive Steps' : 'ধাপে ধাপে সহজ প্রশ্নে ফিরে যান' }}</span>
+            </button>
+            <span class="text-xs font-black text-slate-800 bg-stone-200 border border-stone-300 px-3.5 py-1.5 rounded-full">
+                📝 {{ $en ? 'One-Page Detailed Form' : 'এক পৃষ্ঠার বিস্তারিত ফর্ম' }}
+            </span>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xl space-y-7">
         <form action="{{ route('chahida.store') }}" method="POST" class="space-y-7 text-xs"
               onsubmit="if(window.trackClarityEvent) window.trackClarityEvent('chahida_submitted', { path: window.location.pathname });">
             @csrf
@@ -1793,44 +1845,47 @@
                 </button>
             </div>
         </form>
+        </div>
     </div>
 
     <!-- AEO & Buyer Demand Guide FAQ Section -->
     @if(!empty($seo['faqs']) && count($seo['faqs']) > 0)
-        <section class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xl space-y-5" aria-labelledby="chahida-faq-heading">
-            <div class="border-b border-slate-100 pb-4">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                    🤖 AEO Buyer Demand Guide & FAQs
-                </span>
-                <h2 id="chahida-faq-heading" class="text-xl sm:text-2xl font-black text-slate-900 mt-2">
-                    প্রপার্টি চাহিদা ও অটো-ম্যাচিং সংক্রান্ত সাধারণ জিজ্ঞাসা (FAQ)
-                </h2>
-                <p class="text-xs text-slate-600 mt-1">
-                    কীভাবে চাহিদা সাবমিট করবেন, ম্যাচিং অ্যালার্ট পাবেন এবং নিরাপদভাবে লেনদেন করবেন তার নির্দেশিকা।
-                </p>
-            </div>
+        <div class="w-full max-w-5xl mx-auto px-4 sm:px-8 pb-12">
+            <section class="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-8 shadow-sm space-y-5" aria-labelledby="chahida-faq-heading">
+                <div class="border-b border-stone-100 pb-4">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full border border-emerald-200">
+                        🤖 AEO Buyer Demand Guide & FAQs
+                    </span>
+                    <h2 id="chahida-faq-heading" class="text-xl sm:text-2xl font-black text-slate-900 mt-2">
+                        প্রপার্টি চাহিদা ও অটো-ম্যাচিং সংক্রান্ত সাধারণ জিজ্ঞাসা (FAQ)
+                    </h2>
+                    <p class="text-xs text-slate-600 mt-1">
+                        কীভাবে চাহিদা সাবমিট করবেন, ম্যাচিং অ্যালার্ট পাবেন এবং নিরাপদভাবে লেনদেন করবেন তার নির্দেশিকা।
+                    </p>
+                </div>
 
-            <div class="space-y-3" x-data="{ chahidaFaq: 0 }">
-                @foreach($seo['faqs'] as $idx => $faq)
-                    <div class="border border-slate-200 rounded-2xl overflow-hidden transition-all"
-                         :class="chahidaFaq === {{ $idx }} ? 'bg-emerald-50/30 border-emerald-300' : 'bg-slate-50/60'">
-                        <button type="button"
-                                @click="chahidaFaq = chahidaFaq === {{ $idx }} ? null : {{ $idx }}"
-                                class="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-extrabold text-sm text-slate-900 cursor-pointer">
-                            <span class="flex items-center gap-2.5">
-                                <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs flex items-center justify-center shrink-0">?</span>
-                                <span>{{ $faq['question'] ?? ($faq['q'] ?? '') }}</span>
-                            </span>
-                            <span class="text-slate-400 font-bold text-lg transition-transform"
-                                  :class="chahidaFaq === {{ $idx }} ? 'rotate-180 text-emerald-600' : ''">⌄</span>
-                        </button>
-                        <div x-show="chahidaFaq === {{ $idx }}" x-cloak class="px-5 pb-4 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
-                            {{ $faq['answer'] ?? ($faq['a'] ?? '') }}
+                <div class="space-y-3" x-data="{ chahidaFaq: 0 }">
+                    @foreach($seo['faqs'] as $idx => $faq)
+                        <div class="border border-stone-200 rounded-2xl overflow-hidden transition-all"
+                             :class="chahidaFaq === {{ $idx }} ? 'bg-emerald-50/30 border-emerald-300' : 'bg-slate-50/60'">
+                            <button type="button"
+                                    @click="chahidaFaq = chahidaFaq === {{ $idx }} ? null : {{ $idx }}"
+                                    class="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-extrabold text-sm text-slate-900 cursor-pointer">
+                                <span class="flex items-center gap-2.5">
+                                    <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs flex items-center justify-center shrink-0">?</span>
+                                    <span>{{ $faq['question'] ?? ($faq['q'] ?? '') }}</span>
+                                </span>
+                                <span class="text-slate-400 font-bold text-lg transition-transform"
+                                      :class="chahidaFaq === {{ $idx }} ? 'rotate-180 text-emerald-600' : ''">⌄</span>
+                            </button>
+                            <div x-show="chahidaFaq === {{ $idx }}" x-cloak class="px-5 pb-4 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
+                                {{ $faq['answer'] ?? ($faq['a'] ?? '') }}
+                            </div>
                         </div>
-                    </div>
-                @endforeach
-            </div>
-        </section>
+                    @endforeach
+                </div>
+            </section>
+        </div>
     @endif
 
 </div>
@@ -2187,8 +2242,13 @@
             defaultPhone: cfg.defaultPhone || '',
             defaultEmail: cfg.defaultEmail || '',
 
-            step: 1,
+            step: 0,
             totalSteps: 7,
+
+            startWizard() {
+                this.step = 1;
+                this.scrollToCard();
+            },
 
             // Step 1: Property Type
             propertyType: 'land',
@@ -2294,6 +2354,7 @@
             },
 
             get progressPercent() {
+                if (this.step === 0) return 0;
                 return Math.round((this.step / this.totalSteps) * 100);
             },
 
@@ -2450,7 +2511,7 @@
             },
 
             prevStep() {
-                if (this.step > 1) {
+                if (this.step > 0) {
                     this.step--;
                     this.scrollToCard();
                 }
@@ -2467,7 +2528,7 @@
             },
 
             scrollToCard() {
-                document.getElementById('prompt-wizard-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             },
 
             validateAndSubmit(e) {

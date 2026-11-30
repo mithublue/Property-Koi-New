@@ -82,24 +82,27 @@
     .pk-guide-list li {
         counter-increment: gcount;
         position: relative;
-        padding-left: 2.35rem;
+        padding-left: 3rem;
     }
     .pk-guide-list li::before {
         content: counter(gcount, {{ $en ? 'decimal' : 'bengali' }});
         position: absolute;
         left: 0;
-        top: 0.1rem;
-        width: 1.65rem;
-        height: 1.65rem;
+        top: 1.05rem;
+        width: 2rem;
+        height: 2rem;
         border-radius: 9999px;
-        background: #ecfdf5;
-        color: #065f46;
-        border: 1px solid #a7f3d0;
+        background: #f5f1e8;
+        color: #44403c;
+        border: 1px solid #d6d3cd;
         font-weight: 800;
-        font-size: 0.78rem;
+        font-size: 0.85rem;
         display: flex;
         align-items: center;
         justify-content: center;
+    }
+    .pk-guide-list li:first-child::before {
+        top: 0.25rem;
     }
     /* Accessible dark-red / high-contrast error states */
     .pk-field-bad input,
@@ -307,96 +310,115 @@
                             <p x-show="errors.email" x-text="errors.email" class="mt-1 text-xs font-bold text-rose-700"></p>
                         </div>
 
-                        <!-- 3. IN-BROWSER LIVE VOICE RECORDING STUDIO -->
-                        <div :class="errors.voice ? 'pk-field-bad' : ''">
-                            <div class="flex items-center justify-between mb-2">
-                                <label class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                                    <span>🎙️</span>
-                                    <span>{{ $en ? 'Record Audio Description (Quick Option)' : 'মুখে বলে প্রপার্টির বিবরণ দিন (সহজ মাধ্যম)' }}</span>
+                        <!-- 3 & 4. PROGRESSIVE MODE SWITCH: VOICE STUDIO OR WRITTEN SUMMARY -->
+                        <div :class="errors.voice ? 'pk-field-bad' : ''" class="space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label class="text-sm font-bold text-slate-900">
+                                    {{ $en ? 'Describe Your Property *' : 'প্রপার্টির বিবরণ দিন *' }}
                                 </label>
                                 <a href="#voice-guide" class="lg:hidden text-xs font-bold text-emerald-700 underline">
-                                    {{ $en ? 'Checklist' : 'সহায়িকা দেখুন' }} &darr;
+                                    {{ $en ? 'What to share' : 'কী কী বলবেন' }} &darr;
                                 </a>
                             </div>
 
-                            <!-- In-App Browser Notice if FB/IG/Messenger WebView detected -->
-                            <div x-show="isInAppBrowser" x-cloak class="mb-3 p-3 rounded-xl bg-amber-100 border border-amber-300 text-xs text-amber-950 font-semibold leading-relaxed">
-                                {{ $en
-                                    ? 'In-app browser detected. If microphone recording is blocked by your app, use the audio upload, text box, or WhatsApp option below.'
-                                    : 'আপনি ফেসবুক বা মেসেঞ্জার অ্যাপের ভেতর থেকে ভিজিট করছেন। মাইক্রোফোন কাজ না করলে নিচের অডিও আপলোড, টেক্সট ঘর অথবা হোয়াটসঅ্যাপ অপশন ব্যবহার করুন।' }}
+                            <!-- Mode Switcher Tabs -->
+                            <div class="grid grid-cols-2 p-1 rounded-2xl bg-stone-200/80 border border-stone-300/70 gap-1">
+                                <button type="button"
+                                        @click="inputMode = 'voice'"
+                                        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                                        :class="inputMode === 'voice' ? 'bg-slate-950 text-white shadow-sm' : 'text-slate-700 hover:text-slate-950'">
+                                    <span>🎙️</span>
+                                    <span>{{ $en ? 'Voice Note' : 'মুখে বলে দিন' }}</span>
+                                    <span x-show="hasAudio" x-cloak class="text-emerald-400 font-black">✓</span>
+                                </button>
+                                <button type="button"
+                                        @click="inputMode = 'text'"
+                                        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                                        :class="inputMode === 'text' ? 'bg-slate-950 text-white shadow-sm' : 'text-slate-700 hover:text-slate-950'">
+                                    <span>✍️</span>
+                                    <span>{{ $en ? 'Write Summary' : 'লিখে জানান' }}</span>
+                                    <span x-show="textNote.trim().length > 0" x-cloak class="text-emerald-400 font-black">✓</span>
+                                </button>
                             </div>
 
-                            <div class="pk-recorder-box bg-slate-950 text-white rounded-3xl p-5 sm:p-6 border border-slate-800 shadow-lg space-y-4">
-                                <div class="flex items-center gap-4 sm:gap-5">
-                                    <!-- Morphing Record / Stop Button -->
-                                    <button type="button"
-                                            @click="toggleRecording()"
-                                            :disabled="submitting"
-                                            :aria-label="recording ? '{{ $en ? 'Stop audio recording' : 'অডিও রেকর্ডিং থামান' }}' : '{{ $en ? 'Start audio recording' : 'অডিও রেকর্ডিং শুরু করুন' }}'"
-                                            class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-full shrink-0 flex items-center justify-center transition cursor-pointer shadow-lg"
-                                            :class="recording ? 'bg-rose-600 hover:bg-rose-500 pk-rec-active' : 'bg-rose-600 hover:bg-rose-500'">
-                                        <span x-show="!recording" class="w-6 h-6 rounded-full bg-white shadow-inner"></span>
-                                        <span x-show="recording" x-cloak class="w-5 h-5 rounded-sm bg-white"></span>
-                                    </button>
+                            <!-- VOICE TAB -->
+                            <div x-show="inputMode === 'voice'">
+                                <!-- In-App Browser Notice if FB/IG/Messenger WebView detected -->
+                                <div x-show="isInAppBrowser" x-cloak class="mb-3 p-3 rounded-xl bg-amber-100 border border-amber-300 text-xs text-amber-950 font-semibold leading-relaxed">
+                                    {{ $en
+                                        ? 'In-app browser detected. If microphone recording is blocked by your app, use the audio upload, text tab, or WhatsApp option below.'
+                                        : 'আপনি ফেসবুক বা মেসেঞ্জার অ্যাপের ভেতর থেকে ভিজিট করছেন। মাইক্রোফোন কাজ না করলে অডিও আপলোড, লিখে জানান ট্যাব অথবা হোয়াটসঅ্যাপ ব্যবহার করুন।' }}
+                                </div>
 
-                                    <div class="flex-1 min-w-0 space-y-2">
-                                        <div class="flex items-center justify-between text-xs font-bold">
-                                            <span class="uppercase tracking-wider" :class="recording ? 'text-rose-400' : (hasAudio ? 'text-emerald-400' : 'text-slate-200')">
-                                                <span x-show="recording" x-cloak>{{ $en ? 'Recording Active...' : 'রেকর্ডিং চলছে...' }}</span>
-                                                <span x-show="!recording && hasAudio" x-cloak>{{ $en ? 'Audio Attached' : 'অডিও রেকর্ড যুক্ত হয়েছে' }}</span>
-                                                <span x-show="!recording && !hasAudio">{{ $en ? 'Press Button & Describe' : 'বাটনে ট্যাপ করে বিবরণ বলুন' }}</span>
-                                            </span>
-                                            <span class="font-mono text-sm tabular-nums text-white" x-text="formattedTimer"></span>
-                                        </div>
+                                <div class="pk-recorder-box bg-slate-950 text-white rounded-3xl p-5 sm:p-6 border border-slate-800 shadow-lg space-y-4">
+                                    <div class="flex items-center gap-4 sm:gap-5">
+                                        <!-- Morphing Record / Stop Button -->
+                                        <button type="button"
+                                                @click="toggleRecording()"
+                                                :disabled="submitting"
+                                                :aria-label="recording ? '{{ $en ? 'Stop audio recording' : 'অডিও রেকর্ডিং থামান' }}' : '{{ $en ? 'Start audio recording' : 'অডিও রেকর্ডিং শুরু করুন' }}'"
+                                                class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-full shrink-0 flex items-center justify-center transition cursor-pointer shadow-lg"
+                                                :class="recording ? 'bg-rose-600 hover:bg-rose-500 pk-rec-active' : 'bg-rose-600 hover:bg-rose-500'">
+                                            <span x-show="!recording" class="w-6 h-6 rounded-full bg-white shadow-inner"></span>
+                                            <span x-show="recording" x-cloak class="w-5 h-5 rounded-sm bg-white"></span>
+                                        </button>
 
-                                        <!-- 48-bar live animated waveform -->
-                                        <div class="pk-wave" :class="recording ? 'recording' : ''" aria-hidden="true">
-                                            <template x-for="(barH, idx) in waveBars" :key="idx">
-                                                <i :style="'height:' + barH + 'px'"></i>
-                                            </template>
+                                        <div class="flex-1 min-w-0 space-y-2">
+                                            <div class="flex items-center justify-between text-xs font-bold">
+                                                <span class="uppercase tracking-wider" :class="recording ? 'text-rose-400' : (hasAudio ? 'text-emerald-400' : 'text-slate-200')">
+                                                    <span x-show="recording" x-cloak>{{ $en ? 'Recording Active...' : 'রেকর্ডিং চলছে...' }}</span>
+                                                    <span x-show="!recording && hasAudio" x-cloak>{{ $en ? 'Audio Attached' : 'অডিও রেকর্ড যুক্ত হয়েছে' }}</span>
+                                                    <span x-show="!recording && !hasAudio">{{ $en ? 'Press Button & Describe' : 'বাটনে ট্যাপ করে বিবরণ বলুন' }}</span>
+                                                </span>
+                                                <span class="font-mono text-sm tabular-nums text-white" x-text="formattedTimer"></span>
+                                            </div>
+
+                                            <!-- 48-bar live animated waveform -->
+                                            <div class="pk-wave" :class="recording ? 'recording' : ''" aria-hidden="true">
+                                                <template x-for="(barH, idx) in waveBars" :key="idx">
+                                                    <i :style="'height:' + barH + 'px'"></i>
+                                                </template>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
 
-                                <!-- Status / Mic Hint -->
-                                <p class="text-xs font-medium leading-relaxed m-0" :class="micError ? 'text-rose-300 font-semibold' : 'text-slate-200'" x-text="recorderHelpText"></p>
+                                    <!-- Status / Mic Hint -->
+                                    <p class="text-xs font-medium leading-relaxed m-0" :class="micError ? 'text-rose-300 font-semibold' : 'text-slate-200'" x-text="recorderHelpText"></p>
 
-                                <!-- Playback Review Bar -->
-                                <div x-show="audioPreviewUrl" x-cloak class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-center gap-3">
-                                    <audio :src="audioPreviewUrl" controls class="w-full h-10"></audio>
-                                    <button type="button" @click="clearAudio()"
-                                            class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
-                                        🔄 {{ $en ? 'Record Again' : 'নতুন করে রেকর্ড করুন' }}
-                                    </button>
-                                </div>
+                                    <!-- Playback Review Bar -->
+                                    <div x-show="audioPreviewUrl" x-cloak class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-center gap-3">
+                                        <audio :src="audioPreviewUrl" controls class="w-full h-10"></audio>
+                                        <button type="button" @click="clearAudio()"
+                                                class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+                                            🔄 {{ $en ? 'Record Again' : 'নতুন করে রেকর্ড করুন' }}
+                                        </button>
+                                    </div>
 
-                                <!-- Multi-Tier Fallback Strip inside Studio -->
-                                <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-                                    <label class="inline-flex items-center gap-1.5 text-emerald-300 hover:text-emerald-200 font-bold cursor-pointer underline">
-                                        <span>📁 {{ $en ? 'Attach audio file (max 40MB)' : 'আগের রেকর্ড করা অডিও আপলোড (৪০ MB)' }}</span>
-                                        <input type="file" accept="audio/*" @change="handleAudioFile($event)" class="sr-only">
-                                    </label>
-                                    <a href="{{ $waFallbackUrl }}" target="_blank" rel="noopener"
-                                       class="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 font-bold underline">
-                                        <span>💬 {{ $en ? 'Direct WhatsApp Desk' : 'সরাসরি হোয়াটসঅ্যাপে পাঠান' }} &rarr;</span>
-                                    </a>
+                                    <!-- Multi-Tier Fallback Strip inside Studio -->
+                                    <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                        <label class="inline-flex items-center gap-1.5 text-emerald-300 hover:text-emerald-200 font-bold cursor-pointer underline">
+                                            <span>📁 {{ $en ? 'Attach audio file (max 40MB)' : 'আগের রেকর্ড করা অডিও আপলোড (৪০ MB)' }}</span>
+                                            <input type="file" accept="audio/*" @change="handleAudioFile($event)" class="sr-only">
+                                        </label>
+                                        <a href="{{ $waFallbackUrl }}" target="_blank" rel="noopener"
+                                           class="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 font-bold underline">
+                                            <span>💬 {{ $en ? 'Direct WhatsApp Desk' : 'সরাসরি হোয়াটসঅ্যাপে পাঠান' }} &rarr;</span>
+                                        </a>
+                                    </div>
                                 </div>
+                            </div>
+
+                            <!-- TEXT TAB -->
+                            <div x-show="inputMode === 'text'" x-cloak>
+                                <textarea id="text_note" x-model="textNote" rows="5"
+                                          placeholder="{{ $en ? 'Area, Block/Road, Plot Katha or Flat Sq.ft, Asking Price, Papers...' : 'এলাকা ও রোড, জমি/ফ্ল্যাটের সাইজ, প্রত্যাশিত মূল্য এবং কাগজপত্রের অবস্থা লিখুন...' }}"
+                                          class="w-full px-4 py-3.5 rounded-2xl bg-white border border-slate-300 text-slate-900 text-sm font-semibold focus:outline-none focus:border-emerald-600 transition leading-relaxed"></textarea>
                             </div>
 
                             <p x-show="errors.voice" x-text="errors.voice" class="mt-1.5 text-xs font-bold text-rose-700"></p>
                         </div>
 
-                        <!-- 4. Text Note Fallback -->
-                        <div>
-                            <label for="text_note" class="block text-sm font-bold text-slate-800 mb-1.5">
-                                {{ $en ? 'Written Property Summary (Optional if audio or photos added)' : 'লিখিত সংক্ষিপ্ত বিবরণ (অডিও বা ছবি না দিলে এখানে লিখুন)' }}
-                            </label>
-                            <textarea id="text_note" x-model="textNote" rows="3"
-                                      placeholder="{{ $en ? 'Area, Block/Road, Plot Katha or Flat Sq.ft, Asking Price, Papers...' : 'এলাকা ও রোড, জমি/ফ্ল্যাটের সাইজ, প্রত্যাশিত মূল্য এবং কাগজপত্রের অবস্থা লিখুন...' }}"
-                                      class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-300 text-slate-900 text-sm font-semibold focus:outline-none focus:border-emerald-600 transition"></textarea>
-                        </div>
-
-                        <!-- 5. Drag & Drop Photos, Deeds & Videos -->
+                        <!-- 5. Compact Drag & Drop Photos, Deeds & Videos -->
                         <div class="space-y-2.5">
                             <label class="block text-sm font-bold text-slate-800">
                                 {{ $en ? 'Property Photos, Deed Copies or Videos (Optional)' : 'প্রপার্টির ছবি, দলিলের কপি বা ভিডিও (ঐচ্ছিক)' }}
@@ -406,14 +428,16 @@
                                    @dragleave.prevent="dragActive = false"
                                    @drop.prevent="handleDrop($event)"
                                    :class="dragActive ? 'border-emerald-600 bg-emerald-50/70' : 'border-slate-300 bg-white hover:border-emerald-500'"
-                                   class="block border-2 border-dashed rounded-2xl p-5 text-center cursor-pointer transition">
+                                   class="flex items-center gap-4 border-2 border-dashed rounded-2xl px-5 py-4 text-left cursor-pointer transition">
                                 <input type="file" multiple accept="image/*,video/*,.pdf" @change="handleMediaFiles($event)" class="sr-only">
-                                <div class="text-2xl mb-1">📸</div>
-                                <div class="text-sm font-bold text-slate-800">
-                                    {{ $en ? 'Tap to browse or drag & drop files here' : 'ছবি, দলিল বা ভিডিও নির্বাচন করুন অথবা টেনে আনুন' }}
-                                </div>
-                                <div class="text-xs font-medium text-slate-600 mt-1">
-                                    {{ $en ? 'Maximum 12 photos/PDFs (15MB each) & 2 videos (120MB each)' : 'সর্বোচ্চ ১২টি ছবি/PDF (১৫ MB) এবং ২টি ভিডিও (১২০ MB)' }}
+                                <div class="w-11 h-11 rounded-xl bg-stone-100 border border-stone-200 flex items-center justify-center text-xl shrink-0">📸</div>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold text-slate-800">
+                                        {{ $en ? 'Tap to browse or drag & drop files' : 'ছবি, দলিল বা ভিডিও যুক্ত করুন (টেনে আনুন বা ট্যাপ করুন)' }}
+                                    </div>
+                                    <div class="text-xs font-medium text-slate-500 mt-0.5">
+                                        {{ $en ? 'Max 12 photos/PDFs (15MB each) & 2 videos (120MB each)' : 'সর্বোচ্চ ১২টি ছবি/PDF (১৫ MB) এবং ২টি ভিডিও (১২০ MB)' }}
+                                    </div>
                                 </div>
                             </label>
 
@@ -483,53 +507,72 @@
                     </form>
                 </div>
 
-                <!-- RIGHT: STICKY 7-POINT CHECKLIST GUIDE + SAMPLE PREVIEW (5 cols on lg) -->
-                <aside id="voice-guide" class="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
-                    <div class="bg-white rounded-3xl p-6 sm:p-7 border border-stone-200 shadow-sm space-y-5">
-                        <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                                {{ $en ? 'Quick Seller Checklist' : 'সেলার তথ্য সহায়িকা' }}
+                <!-- RIGHT: STICKY CHECKLIST GUIDE (5 cols on lg, Image-1 inspired airy layout) -->
+                <aside id="voice-guide" class="lg:col-span-5 lg:sticky lg:top-24">
+                    <div class="bg-[#faf7f0] rounded-3xl p-6 sm:p-8 border border-stone-200/90 shadow-xs">
+                        <div class="mb-6">
+                            <span class="text-xs font-bold text-stone-500 tracking-wide block">
+                                {{ $en ? 'What to share in voice or text' : 'ভয়েসে বা লিখে কী কী জানাবেন' }}
                             </span>
-                            <h3 class="text-xl font-black text-slate-900 mt-1">
-                                {{ $en ? 'Key details that attract serious buyers' : 'দ্রুত ও সঠিক মূল্যায়নের জন্য যা জানাবেন' }}
+                            <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5 leading-snug">
+                                @if($en)
+                                    Just these details <span class="text-amber-700">are enough.</span>
+                                @else
+                                    এগুলো বললেই <span class="text-amber-700">যথেষ্ট।</span>
+                                @endif
                             </h3>
-                            <p class="text-xs font-medium text-slate-600 mt-1">
-                                {{ $en ? 'Share whichever details you currently have—our desk helps organize the rest.' : 'সব তথ্য একসাথে না থাকলেও সমস্যা নেই; যতটুকু জানা আছে সহজভাবে বলুন।' }}
-                            </p>
                         </div>
 
-                        <ol class="pk-guide-list space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
-                            <li><strong class="text-slate-900">{{ $en ? 'Area & Road Access:' : 'এলাকা ও রোডের মাপ:' }}</strong> {{ $en ? 'Neighborhood, Block/Sector, and front road width.' : 'কোন এলাকা, ব্লক বা সেক্টর এবং সামনের রাস্তা কত ফিট প্রশস্ত।' }}</li>
-                            <li><strong class="text-slate-900">{{ $en ? 'Size & Configuration:' : 'আয়তন ও বিবরণ:' }}</strong> {{ $en ? 'Katha/Decimal for land, or Sq.ft/Bedrooms/Floor for flats.' : 'জমি হলে কত কাঠা/শতাংশ, আর ফ্ল্যাট হলে কত বর্গফুট ও কত তলায়।' }}</li>
-                            <li><strong class="text-slate-900">{{ $en ? 'Expected Price:' : 'প্রত্যাশিত মূল্য:' }}</strong> {{ $en ? 'Total price or rate per Katha/Sq.ft (and negotiability).' : 'মোট বা কাঠা/বর্গফুট প্রতি কাঙ্ক্ষিত দাম এবং দরদামের সুযোগ।' }}</li>
-                            <li><strong class="text-slate-900">{{ $en ? 'Legal & Mutation:' : 'কাগজপত্রের অবস্থান:' }}</strong> {{ $en ? 'Up-to-date Mutation, Khajna, RAJUK Plan, or CS-BS chain.' : 'দলিল, নামজারি (Mutation), খাজনা বা রাজউক অনুমোদিত নকশা আছে কি না।' }}</li>
-                            <li><strong class="text-slate-900">{{ $en ? 'Ownership Status:' : 'মালিকানার ধরন:' }}</strong> {{ $en ? 'Sole owner, joint family property, or authorized person.' : 'একক মালিকানা, যৌথ পারিবারিক সম্পত্তি নাকি অনুমোদিত প্রতিনিধি।' }}</li>
-                            <li><strong class="text-slate-900">{{ $en ? 'Preferred Timeline:' : 'বিক্রয়ের সময়সীমা:' }}</strong> {{ $en ? 'Whether looking for an urgent transfer or flexible timing.' : 'দ্রুত হস্তান্তর করতে আগ্রহী নাকি সময় নিয়ে সঠিক মূল্যে বিক্রি করবেন।' }}</li>
-                            <li><strong class="text-slate-900">{{ $en ? 'Standout Features:' : 'বিশেষ বৈশিষ্ট্য:' }}</strong> {{ $en ? 'Corner plot, South facing, Lift/Gas, or existing rental income.' : 'কর্নার প্লট, দক্ষিণমুখী, তিতাস গ্যাস/লিফট বা মাসিক ভাড়ার আয় থাকলে জানান।' }}</li>
+                        <ol class="pk-guide-list divide-y divide-stone-200/80">
+                            <li class="py-4 first:pt-1 last:pb-1">
+                                <div class="text-base sm:text-lg font-extrabold text-slate-900 mb-1">
+                                    {{ $en ? 'Type & Location' : 'কী আর কোথায়' }}
+                                </div>
+                                <p class="text-sm font-medium text-slate-600 leading-relaxed m-0">
+                                    {{ $en ? 'Land, flat, or house. Neighborhood, block, road name, and front road width.' : 'জমি, ফ্ল্যাট নাকি বাড়ি। এলাকা, ব্লক বা রোডের নাম এবং সামনের রাস্তা কত ফিট।' }}
+                                </p>
+                            </li>
+                            <li class="py-4 first:pt-1 last:pb-1">
+                                <div class="text-base sm:text-lg font-extrabold text-slate-900 mb-1">
+                                    {{ $en ? 'Size & Layout' : 'আয়তন ও সাইজ' }}
+                                </div>
+                                <p class="text-sm font-medium text-slate-600 leading-relaxed m-0">
+                                    {{ $en ? 'Katha or decimal for land; sq.ft, bedrooms, and floor level for flats.' : 'জমি হলে কত কাঠা বা শতাংশ। ফ্ল্যাট হলে কত স্কয়ার ফিট, কয় বেড ও কত তলায়।' }}
+                                </p>
+                            </li>
+                            <li class="py-4 first:pt-1 last:pb-1">
+                                <div class="text-base sm:text-lg font-extrabold text-slate-900 mb-1">
+                                    {{ $en ? 'Asking Price' : 'প্রত্যাশিত দাম' }}
+                                </div>
+                                <p class="text-sm font-medium text-slate-600 leading-relaxed m-0">
+                                    {{ $en ? 'Roughly what you expect—or simply mention "negotiable" if undecided.' : 'মোটামুটি কত চাইছেন। ঠিক না করে থাকলে বলুন "আলোচনা সাপেক্ষে"। ' }}
+                                </p>
+                            </li>
+                            <li class="py-4 first:pt-1 last:pb-1">
+                                <div class="text-base sm:text-lg font-extrabold text-slate-900 mb-1">
+                                    {{ $en ? 'Papers & Approvals' : 'কাগজপত্র' }}
+                                </div>
+                                <p class="text-sm font-medium text-slate-600 leading-relaxed m-0">
+                                    {{ $en ? 'Deed, Mutation, Khajna, or RAJUK plan—whichever is ready or pending.' : 'দলিল, নামজারি, খাজনা, ফ্ল্যাট হলে রাজউক অনুমোদন—কোনটা আছে, কোনটা বাকি।' }}
+                                </p>
+                            </li>
+                            <li class="py-4 first:pt-1 last:pb-1">
+                                <div class="text-base sm:text-lg font-extrabold text-slate-900 mb-1">
+                                    {{ $en ? 'Ownership' : 'মালিকানা' }}
+                                </div>
+                                <p class="text-sm font-medium text-slate-600 leading-relaxed m-0">
+                                    {{ $en ? 'Sole owner, joint family property, or authorized representative.' : 'আপনি একা মালিক, নাকি পরিবারের কয়েকজন মিলে বা অনুমোদিত প্রতিনিধি।' }}
+                                </p>
+                            </li>
+                            <li class="py-4 first:pt-1 last:pb-1">
+                                <div class="text-base sm:text-lg font-extrabold text-slate-900 mb-1">
+                                    {{ $en ? 'Highlights & Timeline' : 'বিশেষ সুবিধা ও সময়' }}
+                                </div>
+                                <p class="text-sm font-medium text-slate-600 leading-relaxed m-0">
+                                    {{ $en ? 'Corner plot, south facing, gas/lift, rental income, or how urgently you want to sell.' : 'কর্নার/দক্ষিণমুখী, গ্যাস/লিফট, ভাড়া আয় কিংবা কত দ্রুত বিক্রি করতে চান।' }}
+                                </p>
+                            </li>
                         </ol>
-                    </div>
-
-                    <!-- PropertyKoi USP #1: Sample Structured Profile Preview -->
-                    <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 border border-slate-800 shadow-md space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">✨ {{ $en ? 'PropertyKoi Listing Preview' : 'আপনার তথ্য থেকে যেমন প্রোফাইল তৈরি হয়' }}</span>
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-500/30">✓ Verified Source</span>
-                        </div>
-                        <div class="bg-slate-800/80 rounded-2xl p-4 space-y-2 border border-slate-700/80">
-                            <div class="text-sm font-black text-white">
-                                {{ $en ? '5 Katha Corner Residential Plot — Aftabnagar Block E' : 'আফতাবনগর ই-ব্লকে ৫ কাঠা কর্নার আবাসিক প্লট' }}
-                            </div>
-                            <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                                <span class="px-2 py-0.5 rounded bg-emerald-900/70 text-emerald-200 border border-emerald-700/50">৳2.20 {{ $en ? 'Crore / Katha' : 'কোটি / কাঠা' }}</span>
-                                <span class="px-2 py-0.5 rounded bg-slate-700 text-slate-100">40 ft Road</span>
-                                <span class="px-2 py-0.5 rounded bg-slate-700 text-slate-100">Mutation Ready</span>
-                            </div>
-                            <p class="text-xs font-medium text-slate-200 m-0 pt-1">
-                                {{ $en
-                                    ? 'Matched instantly with registered active buyers in our Chahida database!'
-                                    : '👉 সাথে সাথে প্রপার্টি কই ডাটাবেজে থাকা সক্রিয় ক্রেতা চাহিদার (Chahida) সাথে ম্যাচিং শুরু হবে!' }}
-                            </p>
-                        </div>
                     </div>
                 </aside>
 
@@ -577,45 +620,94 @@
                 </p>
             </div>
         </div>
+
+        <!-- PropertyKoi USP: Sample Structured Profile Preview -->
+        <div class="mt-8 bg-[#161715] text-white rounded-3xl p-6 sm:p-8 border border-white/10 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-xl">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">✨ {{ $en ? 'PropertyKoi Listing Preview' : 'আপনার তথ্য থেকে যেমন প্রোফাইল তৈরি হয়' }}</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold border border-emerald-500/30">✓ Verified Source</span>
+                </div>
+                <div class="text-lg sm:text-xl font-black text-white">
+                    {{ $en ? '5 Katha Corner Residential Plot — Aftabnagar Block E' : 'আফতাবনগর ই-ব্লকে ৫ কাঠা কর্নার আবাসিক প্লট' }}
+                </div>
+                <p class="text-sm font-medium text-stone-300 m-0">
+                    {{ $en
+                        ? 'Matched instantly with registered active buyers in our Chahida database!'
+                        : '👉 সাথে সাথে প্রপার্টি কই ডাটাবেজে থাকা সক্রিয় ক্রেতা চাহিদার (Chahida) সাথে ম্যাচিং শুরু হবে!' }}
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs font-bold shrink-0">
+                <span class="px-3.5 py-2 rounded-xl bg-emerald-900/70 text-emerald-200 border border-emerald-700/50">৳2.20 {{ $en ? 'Crore / Katha' : 'কোটি / কাঠা' }}</span>
+                <span class="px-3.5 py-2 rounded-xl bg-white/10 text-stone-100 border border-white/10">40 ft Road</span>
+                <span class="px-3.5 py-2 rounded-xl bg-white/10 text-stone-100 border border-white/10">Mutation Ready</span>
+            </div>
+        </div>
     </section>
 
-    <!-- 4. SELLER PROTECTION & TRANSPARENCY MATRIX (#promise) -->
-    <section id="promise" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div class="max-w-2xl mb-10">
+    <!-- 4. SELLER PROTECTION & TRANSPARENCY MATRIX (#promise, Image-2 inspired calm & airy layout) -->
+    <section id="promise" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="max-w-3xl mb-10">
             <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
                 {{ $en ? 'Seller Protection & Ethics' : 'প্রপার্টি কই বিক্রেতা সুরক্ষা নীতি' }}
             </span>
-            <h2 class="text-2xl sm:text-4xl font-black text-white mt-2">
-                {{ $en ? 'Transparent Commitments, Zero Hidden Risk' : 'আমাদের অঙ্গীকার ও আপনার সম্পূর্ণ নিরাপত্তা' }}
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white mt-2 leading-tight">
+                @if($en)
+                    What We Do, and What We <span class="text-amber-400">Never Do.</span>
+                @else
+                    কী করবো, আর কী <span class="text-amber-400">কখনো করবো না।</span>
+                @endif
             </h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
             <!-- DO Card -->
-            <div class="bg-slate-900 border border-emerald-500/30 rounded-3xl p-6 sm:p-8 space-y-5 shadow-lg">
-                <h3 class="text-xl font-black text-emerald-300 flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-full bg-emerald-500/25 text-emerald-300 flex items-center justify-center text-base font-black">✓</span>
-                    <span>{{ $en ? 'Our Commitments to Every Owner' : 'আমাদের দায়িত্ব ও প্রতিশ্রুতি' }}</span>
+            <div class="bg-[#161715] border border-white/10 rounded-3xl p-7 sm:p-9 shadow-xl">
+                <h3 class="text-xl sm:text-2xl font-black text-white mb-6">
+                    {{ $en ? 'What We Do' : 'যা করবো' }}
                 </h3>
-                <ul class="space-y-3.5 text-sm sm:text-base font-semibold text-white leading-relaxed list-none p-0 m-0">
-                    <li class="flex gap-3 items-start"><span class="text-emerald-400 font-black mt-0.5">✓</span><span>{{ $en ? 'Craft a clean bilingual (Bengali & English) verified listing suitable for both local and NRB buyers.' : 'দেশি ও প্রবাসী (NRB) ক্রেতাদের উপযোগী বাংলা ও ইংরেজি ভেরিফায়েড প্রপার্টি প্রোফাইল তৈরি।' }}</span></li>
-                    <li class="flex gap-3 items-start"><span class="text-emerald-400 font-black mt-0.5">✓</span><span>{{ $en ? 'Match your property directly against active registered Buyer Demands (Chahida).' : 'প্রপার্টি কই-এ নিবন্ধিত প্রকৃত ক্রেতাদের বাজেট ও চাহিদার সাথে সরাসরি ম্যাচিং।' }}</span></li>
-                    <li class="flex gap-3 items-start"><span class="text-emerald-400 font-black mt-0.5">✓</span><span>{{ $en ? 'Offer 4-point legal document guidance so genuine buyers transact with full confidence.' : 'কাগজপত্রের সঠিকতা উপস্থাপনে সহায়তা—যাতে সিরিয়াস ক্রেতারা আস্থার সাথে সিদ্ধান্ত নিতে পারেন।' }}</span></li>
-                    <li class="flex gap-3 items-start"><span class="text-emerald-400 font-black mt-0.5">✓</span><span>{{ $en ? 'Protect your personal contact details and deed copies under strict privacy.' : 'আপনার ব্যক্তিগত ফোন নম্বর ও দলিলপত্রের গোপনীয়তা শতভাগ সংরক্ষণ করা।' }}</span></li>
+                <ul class="divide-y divide-white/10 list-none p-0 m-0">
+                    <li class="py-4 first:pt-0 last:pb-0 flex items-start gap-3.5">
+                        <span class="w-6 h-6 rounded-full bg-white text-slate-950 flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span>
+                        <span class="text-sm sm:text-base font-medium text-stone-200 leading-relaxed">{{ $en ? 'Build a clean bilingual (Bengali & English) verified profile from your voice or notes.' : 'আপনার কথা শুনে বাংলা ও ইংরেজি উভয় ভাষায় একটি পরিচ্ছন্ন ভেরিফায়েড প্রোফাইল তৈরি করবো।' }}</span>
+                    </li>
+                    <li class="py-4 first:pt-0 last:pb-0 flex items-start gap-3.5">
+                        <span class="w-6 h-6 rounded-full bg-white text-slate-950 flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span>
+                        <span class="text-sm sm:text-base font-medium text-stone-200 leading-relaxed">{{ $en ? 'Give honest, realistic feedback on asking price and paper readiness.' : 'কাগজপত্র আর বাজারমূল্য নিয়ে বাস্তবসম্মত ও সোজাসাপ্টা মতামত দিবো।' }}</span>
+                    </li>
+                    <li class="py-4 first:pt-0 last:pb-0 flex items-start gap-3.5">
+                        <span class="w-6 h-6 rounded-full bg-white text-slate-950 flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span>
+                        <span class="text-sm sm:text-base font-medium text-stone-200 leading-relaxed">{{ $en ? 'Match directly with pre-screened local and NRB buyers in our Chahida list.' : 'প্রপার্টি কই-এর সক্রিয় বায়ার চাহিদা তালিকার দেশি ও প্রবাসী ক্রেতাদের সাথে ম্যাচিং করবো।' }}</span>
+                    </li>
+                    <li class="py-4 first:pt-0 last:pb-0 flex items-start gap-3.5">
+                        <span class="w-6 h-6 rounded-full bg-white text-slate-950 flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✓</span>
+                        <span class="text-sm sm:text-base font-medium text-stone-200 leading-relaxed">{{ $en ? 'Keep you updated at every step on WhatsApp while protecting your privacy.' : 'আপনার নম্বর ও দলিল গোপন রেখে প্রতিটি ধাপের আপডেট সরাসরি WhatsApp-এ জানাবো।' }}</span>
+                    </li>
                 </ul>
             </div>
 
-            <!-- ZERO RISK / NEVER DO Card -->
-            <div class="bg-gradient-to-br from-rose-950/70 to-slate-900 border border-rose-500/40 rounded-3xl p-6 sm:p-8 space-y-5 shadow-lg">
-                <h3 class="text-xl font-black text-rose-300 flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-full bg-rose-500/25 text-rose-300 flex items-center justify-center text-base font-black">✕</span>
-                    <span>{{ $en ? 'Zero-Risk Seller Protection' : 'যা থেকে আপনি সম্পূর্ণ নিরাপদ' }}</span>
+            <!-- NEVER DO Card -->
+            <div class="bg-[#1b1411] border border-rose-500/20 rounded-3xl p-7 sm:p-9 shadow-xl">
+                <h3 class="text-xl sm:text-2xl font-black text-white mb-6">
+                    {{ $en ? 'What We Never Do' : 'যা কখনো করবো না' }}
                 </h3>
-                <ul class="space-y-3.5 text-sm sm:text-base font-semibold text-white leading-relaxed list-none p-0 m-0">
-                    <li class="flex gap-3 items-start"><span class="text-rose-400 font-black mt-0.5">✕</span><span>{{ $en ? 'Zero upfront listing fees, inspection charges, or hidden registration costs.' : 'প্রপার্টির তথ্য জমা, মূল্যায়ন বা প্রোফাইল তৈরির জন্য কোনো অগ্রিম টাকা বা লুকানো চার্জ নেই।' }}</span></li>
-                    <li class="flex gap-3 items-start"><span class="text-rose-400 font-black mt-0.5">✕</span><span>{{ $en ? 'Your WhatsApp number is never publicly exposed or passed to random third parties.' : 'আপনার অনুমতি ব্যতীত কোনো দালাল বা অপরিচিত কারও কাছে ফোন নম্বর প্রকাশ করা হয় না।' }}</span></li>
-                    <li class="flex gap-3 items-start"><span class="text-rose-400 font-black mt-0.5">✕</span><span>{{ $en ? 'No unrealistic market promises or hiding legal defects during negotiations.' : 'অবাস্তব দামের আশ্বাস কিংবা কাগজপত্রের কোনো বিষয় গোপন রেখে অস্বচ্ছ লেনদেন করা হয় না।' }}</span></li>
-                    <li class="flex gap-3 items-start"><span class="text-rose-400 font-black mt-0.5">✕</span><span>{{ $en ? 'No automated spam calls or unwanted promotional disturbances.' : 'অহেতুক ফোন কল বা মার্কেটিং স্প্যাম দিয়ে কখনোই বিরক্ত করা হবে না।' }}</span></li>
+                <ul class="divide-y divide-white/10 list-none p-0 m-0">
+                    <li class="py-4 first:pt-0 last:pb-0 flex items-start gap-3.5">
+                        <span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✕</span>
+                        <span class="text-sm sm:text-base font-medium text-stone-200 leading-relaxed">{{ $en ? 'Never ask for upfront fees or hidden charges to list or review your property.' : 'প্রপার্টি জমা বা রিভিউ করার নামে কোনো আগাম টাকা বা গোপন চার্জ নিবো না।' }}</span>
+                    </li>
+                    <li class="py-4 first:pt-0 last:pb-0 flex items-start gap-3.5">
+                        <span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✕</span>
+                        <span class="text-sm sm:text-base font-medium text-stone-200 leading-relaxed">{{ $en ? 'Never publish your phone number or pass deed copies to random brokers.' : 'আপনার অনুমতি ছাড়া ফোন নম্বর বা দলিলের তথ্য কোনো দালাল বা থার্ড-পার্টিকে দিবো না।' }}</span>
+                    </li>
+                    <li class="py-4 first:pt-0 last:pb-0 flex items-start gap-3.5">
+                        <span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✕</span>
+                        <span class="text-sm sm:text-base font-medium text-stone-200 leading-relaxed">{{ $en ? 'Never make fake price promises or hide legal gaps during buyer talks.' : 'বেশি দামের মিথ্যা আশা কিংবা কাগজের ত্রুটি লুকিয়ে অস্বচ্ছ লেনদেনের চেষ্টা করবো না।' }}</span>
+                    </li>
+                    <li class="py-4 first:pt-0 last:pb-0 flex items-start gap-3.5">
+                        <span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-black shrink-0 mt-0.5">✕</span>
+                        <span class="text-sm sm:text-base font-medium text-stone-200 leading-relaxed">{{ $en ? 'Never disturb you with spam calls or unsolicited marketing messages.' : 'অহেতুক ফোন কল বা বিরক্তিকর মার্কেটিং মেসেজ দিয়ে কখনোই বিরক্ত করবো না।' }}</span>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -712,6 +804,7 @@
             isEn: cfg.isEn,
 
             propertyType: 'land',
+            inputMode: 'voice',
             sellerName: '',
             whatsappNumber: '',
             email: '',

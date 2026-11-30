@@ -121,10 +121,16 @@
                     <!-- Audio & Notes Body -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                         <div class="lg:col-span-7 space-y-3">
+                            @php
+                                $allMedia = is_array($sub->media_files) ? $sub->media_files : [];
+                                $extraAudios = collect($allMedia)->filter(fn($m) => ($m['kind'] ?? '') === 'audio');
+                                $otherMedia  = collect($allMedia)->filter(fn($m) => ($m['kind'] ?? '') !== 'audio');
+                            @endphp
+
                             @if($sub->voice_audio_path)
                                 <div class="bg-slate-950 rounded-2xl p-3.5 text-white space-y-2">
                                     <div class="flex items-center justify-between text-xs">
-                                        <span class="font-bold text-emerald-300">🎙️ ভয়েস রেকর্ডিং ({{ $sub->formatted_duration }})</span>
+                                        <span class="font-bold text-emerald-300">🎙️ ভয়েস রেকর্ডিং {{ $extraAudios->count() > 0 ? '#১ ' : '' }}({{ $sub->formatted_duration }})</span>
                                         <a href="{{ route('admin.voice-submissions.stream', ['submission' => $sub->id, 'type' => 'audio', 'download' => 1]) }}"
                                            class="text-slate-300 hover:text-white underline text-[11px]">ডাউনলোড ⬇</a>
                                     </div>
@@ -134,6 +140,23 @@
                                 </div>
                             @endif
 
+                            @foreach($extraAudios as $idx => $ea)
+                                @php
+                                    $eaDur = max(0, (int) ($ea['duration'] ?? 0));
+                                    $eaFormatted = sprintf('%02d:%02d', intdiv($eaDur, 60), $eaDur % 60);
+                                @endphp
+                                <div class="bg-slate-900 rounded-2xl p-3.5 text-white space-y-2">
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="font-bold text-emerald-300">🎙️ ভয়েস রেকর্ডিং #{{ $loop->iteration + ($sub->voice_audio_path ? 1 : 0) }} ({{ $eaFormatted }})</span>
+                                        <a href="{{ route('admin.voice-submissions.stream', ['submission' => $sub->id, 'type' => 'media', 'index' => $idx, 'download' => 1]) }}"
+                                           class="text-slate-300 hover:text-white underline text-[11px]">ডাউনলোড ⬇</a>
+                                    </div>
+                                    <audio controls preload="none" class="w-full h-9">
+                                        <source src="{{ route('admin.voice-submissions.stream', ['submission' => $sub->id, 'type' => 'media', 'index' => $idx]) }}">
+                                    </audio>
+                                </div>
+                            @endforeach
+
                             @if($sub->text_note)
                                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
                                     <span class="font-bold text-slate-900 block mb-1">📝 সেলারের নোট:</span>
@@ -141,11 +164,11 @@
                                 </div>
                             @endif
 
-                            @if(is_array($sub->media_files) && count($sub->media_files) > 0)
+                            @if($otherMedia->count() > 0)
                                 <div class="space-y-1.5">
-                                    <span class="text-xs font-bold text-slate-800 block">📎 সংযুক্ত ছবি, দলিল ও ভিডিও ({{ count($sub->media_files) }}টি):</span>
+                                    <span class="text-xs font-bold text-slate-800 block">📎 সংযুক্ত ছবি, দলিল ও ভিডিও ({{ $otherMedia->count() }}টি):</span>
                                     <div class="flex flex-wrap gap-2">
-                                        @foreach($sub->media_files as $idx => $mf)
+                                        @foreach($otherMedia as $idx => $mf)
                                             <a href="{{ route('admin.voice-submissions.stream', ['submission' => $sub->id, 'type' => 'media', 'index' => $idx]) }}"
                                                target="_blank"
                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-xs font-semibold text-slate-700 transition">

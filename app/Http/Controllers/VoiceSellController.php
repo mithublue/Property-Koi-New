@@ -90,7 +90,7 @@ class VoiceSellController extends Controller
 
         $textNote   = trim((string) $request->input('text_note', ''));
         $secs       = max(0, min(600, (int) $request->input('secs', 0)));
-        $mediaCount = max(0, min(14, (int) $request->input('media_count', 0)));
+        $mediaCount = max(0, min(23, (int) $request->input('media_count', 0)));
         $hasAudio   = $request->hasFile('audio');
 
         if ($hasAudio) {
@@ -170,13 +170,18 @@ class VoiceSellController extends Controller
     }
 
     /**
-     * Phase 2: Sequential per-file photo/video/deed upload authenticated by ref + upload_token.
+     * Phase 2: Sequential per-file photo/video/deed/extra-audio upload authenticated by ref + upload_token.
      */
     public function uploadMedia(Request $request): JsonResponse
     {
-        $ref   = trim((string) $request->input('ref', ''));
-        $token = trim((string) $request->input('t', ''));
-        $kind  = $request->input('kind') === 'video' ? 'video' : 'photo';
+        $ref     = trim((string) $request->input('ref', ''));
+        $token   = trim((string) $request->input('t', ''));
+        $rawKind = (string) $request->input('kind', 'photo');
+        $kind    = match ($rawKind) {
+            'video' => 'video',
+            'audio' => 'audio',
+            default => 'photo',
+        };
 
         $submission = SellerVoiceSubmission::where('reference_code', $ref)->first();
         if (!$submission || !hash_equals($submission->upload_token, $token)) {
@@ -188,7 +193,11 @@ class VoiceSellController extends Controller
         }
 
         $file = $request->file('file');
-        $maxBytes = $kind === 'video' ? 120 * 1024 * 1024 : 15 * 1024 * 1024;
+        $maxBytes = match ($kind) {
+            'video' => 120 * 1024 * 1024,
+            'audio' => 40 * 1024 * 1024,
+            default => 15 * 1024 * 1024,
+        };
         if ($file->getSize() > $maxBytes) {
             return response()->json(['ok' => false, 'message' => 'File exceeds size limit.'], 422);
         }
@@ -196,6 +205,7 @@ class VoiceSellController extends Controller
         $existingMedia = is_array($submission->media_files) ? $submission->media_files : [];
         $photoCount = collect($existingMedia)->where('kind', 'photo')->count();
         $videoCount = collect($existingMedia)->where('kind', 'video')->count();
+        $audioCount = collect($existingMedia)->where('kind', 'audio')->count();
 
         if ($kind === 'photo' && $photoCount >= 12) {
             return response()->json(['ok' => false, 'message' => 'Maximum 12 photos allowed.'], 422);
@@ -203,11 +213,20 @@ class VoiceSellController extends Controller
         if ($kind === 'video' && $videoCount >= 2) {
             return response()->json(['ok' => false, 'message' => 'Maximum 2 videos allowed.'], 422);
         }
+        if ($kind === 'audio' && $audioCount >= 9) {
+            return response()->json(['ok' => false, 'message' => 'Maximum 10 voice clips allowed.'], 422);
+        }
 
-        $ext = strtolower($file->getClientOriginalExtension() ?: ($kind === 'video' ? 'mp4' : 'jpg'));
-        $allowedExt = $kind === 'video'
-            ? ['mp4', 'mov', 'webm', 'mkv', '3gp', 'avi']
-            : ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'pdf'];
+        $ext = strtolower($file->getClientOriginalExtension() ?: match ($kind) {
+            'video' => 'mp4',
+            'audio' => 'webm',
+            default => 'jpg',
+        });
+        $allowedExt = match ($kind) {
+            'video' => ['mp4', 'mov', 'webm', 'mkv', '3gp', 'avi'],
+            'audio' => ['webm', 'm4a', 'mp4', 'ogg', 'mp3', 'wav', 'aac', '3gp'],
+            default => ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'pdf'],
+        };
         if (!in_array($ext, $allowedExt, true)) {
             return response()->json(['ok' => false, 'message' => 'Unsupported file format.'], 422);
         }
@@ -215,12 +234,17 @@ class VoiceSellController extends Controller
         $filename = $kind . '_' . (count($existingMedia) + 1) . '_' . Str::random(6) . '.' . $ext;
         $storedPath = Storage::disk('local')->putFileAs("voice-submissions/{$submission->reference_code}", $file, $filename);
 
-        $existingMedia[] = [
+        $item = [
             'path' => $storedPath,
             'kind' => $kind,
             'name' => Str::limit(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), 80) . '.' . $ext,
             'size' => $file->getSize(),
         ];
+        if ($kind === 'audio') {
+            $item['duration'] = max(0, min(600, (int) $request->input('duration', 0)));
+        }
+
+        $existingMedia[] = $item;
 
         $submission->update(['media_files' => $existingMedia]);
 

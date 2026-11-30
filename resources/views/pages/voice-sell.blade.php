@@ -329,7 +329,9 @@
                                         :class="inputMode === 'voice' ? 'bg-slate-950 text-white shadow-sm' : 'text-slate-700 hover:text-slate-950'">
                                     <span>🎙️</span>
                                     <span>{{ $en ? 'Voice Note' : 'মুখে বলে দিন' }}</span>
-                                    <span x-show="hasAudio" x-cloak class="text-emerald-400 font-black">✓</span>
+                                    <span x-show="voiceClips.length > 0" x-cloak
+                                          class="px-1.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 text-[11px] font-black"
+                                          x-text="(isEn ? voiceClips.length : toBn(voiceClips.length)) + ' ✓'"></span>
                                 </button>
                                 <button type="button"
                                         @click="inputMode = 'text'"
@@ -355,9 +357,9 @@
                                         <!-- Morphing Record / Stop Button -->
                                         <button type="button"
                                                 @click="toggleRecording()"
-                                                :disabled="submitting"
+                                                :disabled="submitting || (!recording && voiceClips.length >= 10)"
                                                 :aria-label="recording ? '{{ $en ? 'Stop audio recording' : 'অডিও রেকর্ডিং থামান' }}' : '{{ $en ? 'Start audio recording' : 'অডিও রেকর্ডিং শুরু করুন' }}'"
-                                                class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-full shrink-0 flex items-center justify-center transition cursor-pointer shadow-lg"
+                                                class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-full shrink-0 flex items-center justify-center transition cursor-pointer shadow-lg disabled:opacity-50"
                                                 :class="recording ? 'bg-rose-600 hover:bg-rose-500 pk-rec-active' : 'bg-rose-600 hover:bg-rose-500'">
                                             <span x-show="!recording" class="w-6 h-6 rounded-full bg-white shadow-inner"></span>
                                             <span x-show="recording" x-cloak class="w-5 h-5 rounded-sm bg-white"></span>
@@ -367,7 +369,9 @@
                                             <div class="flex items-center justify-between text-xs font-bold">
                                                 <span class="uppercase tracking-wider" :class="recording ? 'text-rose-400' : (hasAudio ? 'text-emerald-400' : 'text-slate-200')">
                                                     <span x-show="recording" x-cloak>{{ $en ? 'Recording Active...' : 'রেকর্ডিং চলছে...' }}</span>
-                                                    <span x-show="!recording && hasAudio" x-cloak>{{ $en ? 'Audio Attached' : 'অডিও রেকর্ড যুক্ত হয়েছে' }}</span>
+                                                    <span x-show="!recording && hasAudio" x-cloak>
+                                                        {{ $en ? 'Tap Red Button to Add Another Clip' : 'আরও বলতে চাইলে লাল বাটনে চাপ দিন' }}
+                                                    </span>
                                                     <span x-show="!recording && !hasAudio">{{ $en ? 'Press Button & Describe' : 'বাটনে ট্যাপ করে বিবরণ বলুন' }}</span>
                                                 </span>
                                                 <span class="font-mono text-sm tabular-nums text-white" x-text="formattedTimer"></span>
@@ -385,20 +389,46 @@
                                     <!-- Status / Mic Hint -->
                                     <p class="text-xs font-medium leading-relaxed m-0" :class="micError ? 'text-rose-300 font-semibold' : 'text-slate-200'" x-text="recorderHelpText"></p>
 
-                                    <!-- Playback Review Bar -->
-                                    <div x-show="audioPreviewUrl" x-cloak class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-center gap-3">
-                                        <audio :src="audioPreviewUrl" controls class="w-full h-10"></audio>
-                                        <button type="button" @click="clearAudio()"
-                                                class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
-                                            🔄 {{ $en ? 'Record Again' : 'নতুন করে রেকর্ড করুন' }}
-                                        </button>
+                                    <!-- Recorded / Uploaded Voice Clips Stack (Multiple Voice Support) -->
+                                    <div x-show="voiceClips.length > 0" x-cloak class="pt-3 border-t border-slate-800 space-y-2.5">
+                                        <div class="flex items-center justify-between text-xs font-bold text-emerald-300">
+                                            <span>
+                                                🎙️ <span x-text="isEn ? (voiceClips.length + ' Voice Clip(s) Ready') : (toBn(voiceClips.length) + 'টি ভয়েস যুক্ত হয়েছে')"></span>
+                                            </span>
+                                            <span class="font-mono text-slate-300" x-text="isEn ? ('Total ' + formattedTotalDuration) : ('মোট ' + formattedTotalDuration)"></span>
+                                        </div>
+
+                                        <div class="space-y-2">
+                                            <template x-for="(clip, idx) in voiceClips" :key="clip.id">
+                                                <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3 space-y-2">
+                                                    <div class="flex items-center justify-between gap-2 text-xs">
+                                                        <div class="flex items-center gap-2 min-w-0">
+                                                            <span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-extrabold shrink-0"
+                                                                  x-text="isEn ? ('Clip #' + (idx + 1)) : ('ভয়েস #' + toBn(idx + 1))"></span>
+                                                            <span class="text-slate-300 font-mono font-bold shrink-0" x-text="formatSeconds(clip.durationSec)"></span>
+                                                            <span class="text-slate-400 truncate" x-text="clip.label"></span>
+                                                        </div>
+                                                        <button type="button" @click="removeVoiceClip(idx)" :disabled="submitting"
+                                                                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-[11px] font-bold transition cursor-pointer shrink-0">
+                                                            🗑️ {{ $en ? 'Remove' : 'মুছুন' }}
+                                                        </button>
+                                                    </div>
+                                                    <audio :src="clip.previewUrl" controls class="w-full h-9"></audio>
+                                                    <div x-show="clip.progress > 0 || clip.failed" class="h-1 bg-slate-800 rounded-full overflow-hidden">
+                                                        <div class="h-full transition-all duration-150"
+                                                             :class="clip.failed ? 'bg-rose-400' : 'bg-emerald-400'"
+                                                             :style="'width:' + (clip.failed ? 100 : clip.progress) + '%'"></div>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                        </div>
                                     </div>
 
                                     <!-- Multi-Tier Fallback Strip inside Studio -->
                                     <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
                                         <label class="inline-flex items-center gap-1.5 text-emerald-300 hover:text-emerald-200 font-bold cursor-pointer underline">
-                                            <span>📁 {{ $en ? 'Attach audio file (max 40MB)' : 'আগের রেকর্ড করা অডিও আপলোড (৪০ MB)' }}</span>
-                                            <input type="file" accept="audio/*" @change="handleAudioFile($event)" class="sr-only">
+                                            <span>📁 {{ $en ? 'Attach audio files (max 10 clips)' : 'রেকর্ড করা অডিও আপলোড (একাধিক দেওয়া যাবে)' }}</span>
+                                            <input type="file" accept="audio/*" multiple @change="handleAudioFile($event)" class="sr-only">
                                         </label>
                                         <a href="{{ $waFallbackUrl }}" target="_blank" rel="noopener"
                                            class="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 font-bold underline">
@@ -516,9 +546,9 @@
                             </span>
                             <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5 leading-snug">
                                 @if($en)
-                                    Just these details <span class="text-amber-700">will do.</span>
+                                    Just these details <span class="text-emerald-700">will do.</span>
                                 @else
-                                    এগুলো বললেই <span class="text-amber-700">চলবে।</span>
+                                    এগুলো বললেই <span class="text-emerald-700">চলবে।</span>
                                 @endif
                             </h3>
                         </div>
@@ -813,10 +843,7 @@
             agree: false,
 
             recording: false,
-            hasAudio: false,
-            audioBlob: null,
-            audioExt: 'webm',
-            audioPreviewUrl: null,
+            voiceClips: [],
             durationSec: 0,
             maxSec: 480,
 
@@ -845,11 +872,25 @@
             firstName: '',
             failedUploads: 0,
 
-            get formattedTimer() {
-                const m = String(Math.floor(this.durationSec / 60)).padStart(2, '0');
-                const s = String(this.durationSec % 60).padStart(2, '0');
+            get hasAudio() {
+                return this.voiceClips.length > 0;
+            },
+
+            formatSeconds(sec) {
+                const sTotal = Math.max(0, Math.floor(sec || 0));
+                const m = String(Math.floor(sTotal / 60)).padStart(2, '0');
+                const s = String(sTotal % 60).padStart(2, '0');
                 const raw = m + ':' + s;
                 return this.isEn ? raw : this.toBn(raw);
+            },
+
+            get formattedTimer() {
+                return this.formatSeconds(this.durationSec);
+            },
+
+            get formattedTotalDuration() {
+                const total = this.voiceClips.reduce((sum, c) => sum + (c.durationSec || 0), 0);
+                return this.formatSeconds(total);
             },
 
             get recorderHelpText() {
@@ -859,16 +900,16 @@
                 if (this.recording) {
                     return this.isEn
                         ? 'Recording active... Speak freely and tap Stop when finished.'
-                        : 'অডিও রেকর্ড চলছে... সহজভাবে প্রপার্টির বর্ণনা দিন। শেষ হলে থামান বাটনে চাপ দিন।';
+                        : 'অডিও রেকর্ড চলছে... সহজভাবে বলুন। শেষ হলে থামান বাটনে চাপ দিন।';
                 }
-                if (this.hasAudio) {
+                if (this.voiceClips.length > 0) {
                     return this.isEn
-                        ? 'Recording ready! Play it below or proceed to submit.'
-                        : 'অডিও রেকর্ড প্রস্তুত! নিচে প্লে করে শুনে নিতে পারেন অথবা সরাসরি জমা দিন।';
+                        ? 'Clip saved! You can record another voice clip for remaining details, or submit now.'
+                        : 'ভয়েস যুক্ত হয়েছে! বাকি তথ্য আলাদাভাবে বলতে চাইলে আবার লাল বাটনে চাপ দিয়ে রেকর্ড করুন, অথবা জমা দিন।';
                 }
                 return this.isEn
-                    ? 'Tap the red button to start recording (up to 8 minutes).'
-                    : 'লাল বাটনে চাপ দিয়ে কথা বলা শুরু করুন এবং শেষ হলে আবার চাপ দিন (সর্বোচ্চ ৮ মিনিট)।';
+                    ? 'Tap the red button to start recording (you can record multiple short clips).'
+                    : 'লাল বাটনে চাপ দিয়ে কথা বলা শুরু করুন। চাইলে একাধিক ছোট ভয়েসেও তথ্য দিতে পারবেন।';
             },
 
             get confirmationWaUrl() {
@@ -925,7 +966,7 @@
                     }
 
                     const opts = chosen ? { mimeType: chosen.mime, audioBitsPerSecond: 64000 } : { audioBitsPerSecond: 64000 };
-                    this.audioExt = chosen ? chosen.ext : 'webm';
+                    const clipExt = chosen ? chosen.ext : 'webm';
                     this.mediaRecorder = new MediaRecorder(stream, opts);
 
                     this.mediaRecorder.ondataavailable = (e) => {
@@ -934,10 +975,21 @@
 
                     this.mediaRecorder.onstop = () => {
                         const type = chosen ? chosen.mime : 'audio/webm';
-                        this.audioBlob = new Blob(this.audioChunks, { type });
-                        if (this.audioPreviewUrl) URL.revokeObjectURL(this.audioPreviewUrl);
-                        this.audioPreviewUrl = URL.createObjectURL(this.audioBlob);
-                        this.hasAudio = true;
+                        const blob = new Blob(this.audioChunks, { type });
+                        const recordedSec = Math.max(1, this.durationSec);
+                        if (this.voiceClips.length < 10) {
+                            this.voiceClips.push({
+                                id: Math.random().toString(36).slice(2),
+                                blob,
+                                ext: clipExt,
+                                previewUrl: URL.createObjectURL(blob),
+                                durationSec: recordedSec,
+                                label: this.isEn ? 'Mic Recording' : 'মাইক্রোফোন রেকর্ড',
+                                progress: 0,
+                                failed: false,
+                            });
+                        }
+                        this.durationSec = 0;
                         this.cleanupAudioHardware();
                     };
 
@@ -1019,27 +1071,56 @@
             },
 
             clearAudio() {
-                if (this.audioPreviewUrl) URL.revokeObjectURL(this.audioPreviewUrl);
-                this.audioPreviewUrl = null;
-                this.audioBlob = null;
-                this.hasAudio = false;
+                this.voiceClips.forEach(c => c.previewUrl && URL.revokeObjectURL(c.previewUrl));
+                this.voiceClips = [];
                 this.durationSec = 0;
             },
 
+            removeVoiceClip(idx) {
+                const clip = this.voiceClips[idx];
+                if (clip && clip.previewUrl) URL.revokeObjectURL(clip.previewUrl);
+                this.voiceClips.splice(idx, 1);
+            },
+
             handleAudioFile(e) {
-                const file = e.target.files && e.target.files[0];
-                if (!file) return;
-                if (file.size > 40 * 1024 * 1024) {
-                    this.micError = this.isEn ? 'Audio file too large (max 40MB).' : 'ফাইলটা অনেক বড় (৪০ MB এর বেশি)। ছোট একটা ভয়েস দেন।';
-                    return;
-                }
+                const files = e.target.files ? Array.from(e.target.files) : [];
+                if (files.length === 0) return;
+
                 this.micError = '';
                 this.errors.voice = '';
-                this.audioBlob = file;
-                this.audioExt = (file.name.split('.').pop() || 'mp3').toLowerCase();
-                if (this.audioPreviewUrl) URL.revokeObjectURL(this.audioPreviewUrl);
-                this.audioPreviewUrl = URL.createObjectURL(file);
-                this.hasAudio = true;
+
+                for (const file of files) {
+                    if (this.voiceClips.length >= 10) {
+                        this.micError = this.isEn ? 'Maximum 10 voice clips allowed.' : 'সর্বোচ্চ ১০টি ভয়েস ক্লিপ যুক্ত করা যাবে।';
+                        break;
+                    }
+                    if (file.size > 40 * 1024 * 1024) {
+                        this.micError = this.isEn ? 'Audio file too large (max 40MB).' : 'একটি অডিও ফাইল ৪০ MB এর বেশি, সেটি বাদ দেওয়া হয়েছে।';
+                        continue;
+                    }
+                    const ext = (file.name.split('.').pop() || 'mp3').toLowerCase();
+                    const previewUrl = URL.createObjectURL(file);
+                    const clip = {
+                        id: Math.random().toString(36).slice(2),
+                        blob: file,
+                        ext,
+                        previewUrl,
+                        durationSec: 0,
+                        label: file.name,
+                        progress: 0,
+                        failed: false,
+                    };
+                    this.voiceClips.push(clip);
+
+                    // Read duration asynchronously from audio metadata
+                    const probe = new Audio(previewUrl);
+                    probe.addEventListener('loadedmetadata', () => {
+                        if (isFinite(probe.duration) && probe.duration > 0) {
+                            clip.durationSec = Math.round(probe.duration);
+                        }
+                    });
+                }
+                e.target.value = '';
             },
 
             handleDrop(e) {
@@ -1149,6 +1230,10 @@
                     : 'পাঠানো হচ্ছে... ভয়েস বড় হলে একটু সময় লাগতে পারে।';
 
                 try {
+                    const primaryClip = this.voiceClips.length > 0 ? this.voiceClips[0] : null;
+                    const extraClips = this.voiceClips.length > 1 ? this.voiceClips.slice(1) : [];
+                    const totalPhase2 = extraClips.length + this.mediaItems.length;
+
                     const fd = new FormData();
                     fd.append('_token', this.csrfToken);
                     fd.append('seller_name', this.sellerName.trim());
@@ -1156,12 +1241,12 @@
                     fd.append('email', this.email.trim());
                     fd.append('property_type', this.propertyType);
                     fd.append('text_note', this.textNote.trim());
-                    fd.append('secs', String(this.durationSec));
-                    fd.append('media_count', String(this.mediaItems.length));
+                    fd.append('secs', String(primaryClip ? (primaryClip.durationSec || 0) : 0));
+                    fd.append('media_count', String(totalPhase2));
                     fd.append('agree', this.agree ? '1' : '0');
                     fd.append('website', this.website);
-                    if (this.audioBlob) {
-                        fd.append('audio', this.audioBlob, 'voice.' + this.audioExt);
+                    if (primaryClip) {
+                        fd.append('audio', primaryClip.blob, 'voice.' + primaryClip.ext);
                     }
 
                     const res = await fetch(this.storeUrl, {
@@ -1183,8 +1268,27 @@
                     this.firstName = this.sellerName.trim().split(/\s+/)[0].replace(/[<>&"]/g, '');
                     this.failedUploads = 0;
 
-                    // Phase 2: Sequential media uploads with progress bars
-                    if (this.mediaItems.length > 0 && token !== 'noop') {
+                    // Phase 2: Sequential extra voice clips + photo/video uploads with progress bars
+                    if (totalPhase2 > 0 && token !== 'noop') {
+                        for (let cIdx = 0; cIdx < extraClips.length; cIdx++) {
+                            const clip = extraClips[cIdx];
+                            this.statusMessage = (this.isEn ? 'Uploading voice clip ' : 'অতিরিক্ত ভয়েস যাচ্ছে ')
+                                + (this.isEn ? (cIdx + 2) : this.toBn(cIdx + 2)) + '/' + (this.isEn ? this.voiceClips.length : this.toBn(this.voiceClips.length));
+
+                            const clipItem = {
+                                kind: 'audio',
+                                file: new File([clip.blob], 'voice_' + (cIdx + 2) + '.' + clip.ext, { type: clip.blob.type || 'audio/webm' }),
+                                duration: clip.durationSec || 0,
+                                set progress(v) { clip.progress = v; },
+                                get progress() { return clip.progress; },
+                            };
+                            const ok = await this.uploadSingleFile(clipItem, this.refCode, token);
+                            if (!ok) {
+                                clip.failed = true;
+                                this.failedUploads++;
+                            }
+                        }
+
                         for (let i = 0; i < this.mediaItems.length; i++) {
                             const item = this.mediaItems[i];
                             const labelPrefix = item.kind === 'video'
@@ -1251,6 +1355,9 @@
                     fd.append('ref', ref);
                     fd.append('t', token);
                     fd.append('kind', item.kind);
+                    if (item.kind === 'audio' && item.duration) {
+                        fd.append('duration', String(item.duration));
+                    }
                     fd.append('file', item.file);
                     xhr.send(fd);
                 });

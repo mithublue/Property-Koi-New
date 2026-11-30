@@ -238,4 +238,49 @@ class VoiceSellTest extends TestCase
             'title' => 'বসুন্ধরায় ৪ কাঠার আবাসিক প্লট বিক্রয়',
         ]);
     }
+
+    public function test_seller_can_submit_multiple_voice_audio_clips()
+    {
+        Storage::fake('local');
+
+        $clip1 = UploadedFile::fake()->create('clip_1.webm', 256, 'audio/webm');
+        $clip2 = UploadedFile::fake()->create('clip_2.webm', 256, 'audio/webm');
+
+        $initRes = $this->postJson(route('voice-sell.store'), [
+            'property_type'   => 'land',
+            'seller_name'     => 'জামাল উদ্দিন',
+            'whatsapp_number' => '1711001122',
+            'secs'            => 35,
+            'media_count'     => 1,
+            'agree'           => '1',
+            'audio'           => $clip1,
+        ]);
+
+        $initRes->assertStatus(200);
+        $ref   = $initRes->json('ref');
+        $token = $initRes->json('t');
+
+        $extraAudioRes = $this->postJson(route('voice-sell.media'), [
+            'ref'      => $ref,
+            't'        => $token,
+            'kind'     => 'audio',
+            'duration' => 42,
+            'file'     => $clip2,
+        ]);
+        $extraAudioRes->assertStatus(200);
+        $extraAudioRes->assertJson(['ok' => true, 'count' => 1]);
+
+        $this->postJson(route('voice-sell.finish'), [
+            'ref' => $ref,
+            't'   => $token,
+        ])->assertStatus(200);
+
+        $sub = SellerVoiceSubmission::where('reference_code', $ref)->first();
+        $this->assertNotNull($sub->voice_audio_path);
+        $this->assertCount(1, $sub->media_files);
+        $this->assertEquals('audio', $sub->media_files[0]['kind']);
+        $this->assertEquals(42, $sub->media_files[0]['duration']);
+        Storage::disk('local')->assertExists($sub->voice_audio_path);
+        Storage::disk('local')->assertExists($sub->media_files[0]['path']);
+    }
 }

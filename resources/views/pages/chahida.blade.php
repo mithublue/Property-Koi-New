@@ -302,10 +302,15 @@
                               x-text="progressPercent + '% ' + (isEn ? 'Completed' : 'সম্পন্ন')"></span>
                     </div>
 
-                    <!-- Voice Shortcut -->
-                    <div>
+                    <!-- Skip & Voice Shortcuts -->
+                    <div class="flex items-center gap-2">
+                        <button type="button" @click="skipStep()" x-show="canSkip(step)"
+                                class="inline-flex items-center gap-1 px-3 sm:px-4 py-2 rounded-2xl bg-stone-100 hover:bg-stone-200 text-slate-700 font-extrabold text-xs transition cursor-pointer border border-stone-200 shadow-xs">
+                            <span>{{ $en ? 'Skip' : 'স্কিপ করুন' }}</span>
+                            <span>&rarr;</span>
+                        </button>
                         <button type="button" @click="intakeMode = 'voice'"
-                                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs transition cursor-pointer shadow-xs">
+                                class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs transition cursor-pointer shadow-xs">
                             <span>🎙️</span>
                             <span class="hidden sm:inline">{{ $en ? 'Voice Mode' : 'ভয়েসে বলতে চান?' }}</span>
                         </button>
@@ -428,16 +433,23 @@
 
                 <!-- STEP 1: PROPERTY CATEGORY -->
                 <div x-show="step === 1" x-transition:enter="transition ease-out duration-200 transform" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 sm:space-y-8">
-                    <div class="space-y-2">
-                        <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
-                            {{ $en ? 'Step 1 • Property Category' : 'ধাপ ১ • প্রপার্টির ক্যাটাগরি' }}
-                        </span>
-                        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                            {{ $en ? 'Assalamu Alaikum! What kind of property are you looking for?' : 'আসসালামু আলাইকুম! আপনি কেমন প্রপার্টি খুঁজছেন?' }}
-                        </h2>
-                        <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
-                            {{ $en ? 'Choose a category to start (Clicking any card moves to the next question)' : 'আপনার পছন্দের ধরনটি বেছে নিন (যেকোনো কার্ডে চাপ দিলেই পরের প্রশ্ন আসবে)' }}
-                        </p>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-2">
+                            <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
+                                {{ $en ? 'Step 1 • Property Category' : 'ধাপ ১ • প্রপার্টির ক্যাটাগরি' }}
+                            </span>
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                                {{ $en ? 'Assalamu Alaikum! What kind of property are you looking for?' : 'আসসালামু আলাইকুম! আপনি কেমন প্রপার্টি খুঁজছেন?' }}
+                            </h2>
+                            <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
+                                {{ $en ? 'Choose a category to start (Clicking any card moves to the next question)' : 'আপনার পছন্দের ধরনটি বেছে নিন (যেকোনো কার্ডে চাপ দিলেই পরের প্রশ্ন আসবে)' }}
+                            </p>
+                        </div>
+                        <button type="button" @click="skipStep()"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-extrabold text-xs sm:text-sm border border-emerald-300/80 transition cursor-pointer shrink-0">
+                            <span>{{ $en ? 'Skip without choosing' : 'অপশন না বেছে স্কিপ করুন' }}</span>
+                            <span>&rarr;</span>
+                        </button>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
@@ -461,16 +473,23 @@
 
                 <!-- STEP 2: PREFERRED LOCATIONS -->
                 <div x-show="step === 2" x-cloak x-transition:enter="transition ease-out duration-200 transform" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 sm:space-y-8">
-                    <div class="space-y-2">
-                        <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
-                            {{ $en ? 'Step 2 • Locations' : 'ধাপ ২ • পছন্দের এলাকা' }}
-                        </span>
-                        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                            {{ $en ? 'Which areas or neighborhoods do you prefer?' : 'কোন কোন এলাকায় প্রপার্টি খুঁজছেন?' }}
-                        </h2>
-                        <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
-                            {{ $en ? 'Select one or more areas (or type your specific neighborhood below)' : 'এক বা একাধিক এলাকা বেছে নিতে পারেন (অথবা নিচে পছন্দের এলাকা লিখে দিন)' }}
-                        </p>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-2">
+                            <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
+                                {{ $en ? 'Step 2 • Locations' : 'ধাপ ২ • পছন্দের এলাকা' }}
+                            </span>
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                                {{ $en ? 'Which areas or neighborhoods do you prefer?' : 'কোন কোন এলাকায় প্রপার্টি খুঁজছেন?' }}
+                            </h2>
+                            <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
+                                {{ $en ? 'Select one or more areas (or type your specific neighborhood below)' : 'এক বা একাধিক এলাকা বেছে নিতে পারেন (অথবা নিচে পছন্দের এলাকা লিখে দিন)' }}
+                            </p>
+                        </div>
+                        <button type="button" @click="skipStep()"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-extrabold text-xs sm:text-sm border border-emerald-300/80 transition cursor-pointer shrink-0">
+                            <span>{{ $en ? 'Skip without choosing' : 'অপশন না বেছে স্কিপ করুন' }}</span>
+                            <span>&rarr;</span>
+                        </button>
                     </div>
 
                     <!-- Area Chips Grid -->
@@ -506,46 +525,53 @@
 
                 <!-- STEP 3: SIZE & SPECIFICATIONS (DYNAMIC) -->
                 <div x-show="step === 3" x-cloak x-transition:enter="transition ease-out duration-200 transform" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 sm:space-y-8">
-                    <div class="space-y-2">
-                        <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
-                            {{ $en ? 'Step 3 • Size & Configuration' : 'ধাপ ৩ • সাইজ ও স্পেসিফিকেশন' }}
-                        </span>
-                        <!-- Heading for Land -->
-                        <template x-if="propertyType === 'land'">
-                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                                {{ $en ? 'What size plot (in Katha) are you looking for?' : 'কত কাঠার প্লট আপনার পছন্দ?' }}
-                            </h2>
-                        </template>
-                        <!-- Heading for Flat -->
-                        <template x-if="propertyType === 'flat'">
-                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                                {{ $en ? 'What size and how many bedrooms do you need?' : 'ফ্ল্যাটের সাইজ ও কয়টি বেডরুম প্রয়োজন?' }}
-                            </h2>
-                        </template>
-                        <!-- Heading for Others -->
-                        <template x-if="propertyType !== 'land' && propertyType !== 'flat'">
-                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                                {{ $en ? 'What size or space configuration do you prefer?' : 'প্রপার্টির পরিমাপ বা আয়তন কেমন চাচ্ছেন?' }}
-                            </h2>
-                        </template>
-                        <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
-                            {{ $en ? 'Choose from below or enter your exact requirement' : 'নিচের অপশন থেকে বেছে নিন অথবা কাস্টম মাপ লিখুন' }}
-                        </p>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-2">
+                            <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
+                                {{ $en ? 'Step 3 • Size & Configuration' : 'ধাপ ৩ • সাইজ ও স্পেসিফিকেশন' }}
+                            </span>
+                            <!-- Heading for Land -->
+                            <template x-if="propertyType === 'land'">
+                                <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                                    {{ $en ? 'What size plot (in Katha) are you looking for?' : 'কত কাঠার প্লট আপনার পছন্দ?' }}
+                                </h2>
+                            </template>
+                            <!-- Heading for Flat -->
+                            <template x-if="propertyType === 'flat'">
+                                <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                                    {{ $en ? 'What size and how many bedrooms do you need?' : 'ফ্ল্যাটের সাইজ ও কয়টি বেডরুম প্রয়োজন?' }}
+                                </h2>
+                            </template>
+                            <!-- Heading for Others -->
+                            <template x-if="propertyType !== 'land' && propertyType !== 'flat'">
+                                <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                                    {{ $en ? 'What size or space configuration do you prefer?' : 'প্রপার্টির পরিমাপ বা আয়তন কেমন চাচ্ছেন?' }}
+                                </h2>
+                            </template>
+                            <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
+                                {{ $en ? 'Choose from below or enter your exact requirement' : 'নিচের অপশন থেকে বেছে নিন অথবা কাস্টম মাপ লিখুন' }}
+                            </p>
+                        </div>
+                        <button type="button" @click="skipStep()"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-extrabold text-xs sm:text-sm border border-emerald-300/80 transition cursor-pointer shrink-0">
+                            <span>{{ $en ? 'Skip without choosing' : 'অপশন না বেছে স্কিপ করুন' }}</span>
+                            <span>&rarr;</span>
+                        </button>
                     </div>
 
-                    <!-- Land Size Cards -->
+                    <!-- Land Size Cards (with 'any' Katha option) -->
                     <template x-if="propertyType === 'land'">
                         <div class="space-y-5">
-                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                                <template x-for="k in ['2', '2.5', '3', '4', '5', '10']" :key="k">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                                <template x-for="k in kathaOptions" :key="k.val">
                                     <button type="button"
-                                            @click="selectKatha(k)"
+                                            @click="selectKatha(k.val)"
                                             class="p-4 sm:p-5 rounded-2xl border-2 text-center transition-all cursor-pointer"
-                                            :class="kathaChoice === k ? 'bg-emerald-700 text-white border-emerald-700 shadow-md scale-105' : 'bg-white text-slate-900 border-stone-200 hover:border-emerald-600'">
-                                        <div class="text-xl sm:text-2xl font-black" x-text="isEn ? (k + ' Katha') : (toBn(k) + ' কাঠা')"></div>
+                                            :class="kathaChoice === k.val ? 'bg-emerald-700 text-white border-emerald-700 shadow-md scale-105' : 'bg-white text-slate-900 border-stone-200 hover:border-emerald-600'">
+                                        <div class="text-lg sm:text-xl font-black" x-text="isEn ? k.en : k.bn"></div>
                                         <span class="text-[11px] font-bold mt-1 block"
-                                              :class="kathaChoice === k ? 'text-emerald-200' : 'text-slate-500'">
-                                            {{ $en ? 'Plot' : 'প্লট' }}
+                                              :class="kathaChoice === k.val ? 'text-emerald-200' : 'text-slate-500'"
+                                              x-text="k.val === 'any' ? (isEn ? 'Flexible' : 'নির্দিষ্ট নয়') : (isEn ? 'Plot' : 'প্লট')">
                                         </span>
                                     </button>
                                 </template>
@@ -562,14 +588,14 @@
                         </div>
                     </template>
 
-                    <!-- Flat Size & Bedroom Cards -->
+                    <!-- Flat Size & Bedroom Cards (with 'any' Size option) -->
                     <template x-if="propertyType === 'flat'">
                         <div class="space-y-6">
                             <div>
                                 <label class="block text-sm sm:text-base font-extrabold text-slate-900 mb-2.5">
                                     {{ $en ? 'Floor Space (Sq.ft)' : 'আয়তন (বর্গফুট)' }}
                                 </label>
-                                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                                     <template x-for="fs in flatSizePresets" :key="fs.val">
                                         <button type="button"
                                                 @click="selectFlatSize(fs.val)"
@@ -577,7 +603,8 @@
                                                 :class="flatSizePreset === fs.val ? 'bg-emerald-700 text-white border-emerald-700 shadow-md' : 'bg-white text-slate-900 border-stone-200 hover:border-emerald-600'">
                                             <div class="text-base sm:text-lg font-black" x-text="isEn ? fs.en : fs.bn"></div>
                                             <span class="text-[11px] font-semibold block mt-0.5"
-                                                  :class="flatSizePreset === fs.val ? 'text-emerald-200' : 'text-slate-500'">sq.ft</span>
+                                                  :class="flatSizePreset === fs.val ? 'text-emerald-200' : 'text-slate-500'"
+                                                  x-text="fs.val === 'any' ? (isEn ? 'Flexible' : 'নির্দিষ্ট নয়') : 'sq.ft'"></span>
                                         </button>
                                     </template>
                                 </div>
@@ -616,16 +643,23 @@
 
                 <!-- STEP 4: BUDGET RANGE -->
                 <div x-show="step === 4" x-cloak x-transition:enter="transition ease-out duration-200 transform" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 sm:space-y-8">
-                    <div class="space-y-2">
-                        <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
-                            {{ $en ? 'Step 4 • Expected Budget' : 'ধাপ ৪ • সম্ভাব্য বাজেট' }}
-                        </span>
-                        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                            {{ $en ? 'What is your expected investment or budget?' : 'আপনার আনুমানিক বাজেট কত রেখেছেন?' }}
-                        </h2>
-                        <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
-                            {{ $en ? 'Pick a range below (or type your custom min & max budget)' : 'একটি বাজেট রেঞ্জ বেছে নিন অথবা নিচে সরাসরি টাকার অঙ্ক লিখুন' }}
-                        </p>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-2">
+                            <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
+                                {{ $en ? 'Step 4 • Expected Budget' : 'ধাপ ৪ • সম্ভাব্য বাজেট' }}
+                            </span>
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                                {{ $en ? 'What is your expected investment or budget?' : 'আপনার আনুমানিক বাজেট কত রেখেছেন?' }}
+                            </h2>
+                            <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
+                                {{ $en ? 'Pick a range below (or type your custom min & max budget)' : 'একটি বাজেট রেঞ্জ বেছে নিন অথবা নিচে সরাসরি টাকার অঙ্ক লিখুন' }}
+                            </p>
+                        </div>
+                        <button type="button" @click="skipStep()"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-extrabold text-xs sm:text-sm border border-emerald-300/80 transition cursor-pointer shrink-0">
+                            <span>{{ $en ? 'Skip without choosing' : 'অপশন না বেছে স্কিপ করুন' }}</span>
+                            <span>&rarr;</span>
+                        </button>
                     </div>
 
                     <!-- Preset Budget Cards -->
@@ -668,31 +702,38 @@
 
                 <!-- STEP 5: ROAD & FACING PREFERENCES (OPTIONAL) -->
                 <div x-show="step === 5" x-cloak x-transition:enter="transition ease-out duration-200 transform" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 sm:space-y-8">
-                    <div class="space-y-2">
-                        <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
-                            {{ $en ? 'Step 5 • Facing, Road & Features (Optional)' : 'ধাপ ৫ • রাস্তা, দিক ও বিশেষ পছন্দ (ঐচ্ছিক)' }}
-                        </span>
-                        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                            {{ $en ? 'Any special preference for road width or facing?' : 'রাস্তা, দিক বা অন্য কোনো বিশেষ চাওয়া আছে কি?' }}
-                        </h2>
-                        <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
-                            {{ $en ? 'Optional step—feel free to skip if you have no strict requirements.' : 'কোনো বিশেষ শর্ত না থাকলে সরাসরি "স্কিপ করুন" চাপ দিয়ে এগিয়ে যান।' }}
-                        </p>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-2">
+                            <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
+                                {{ $en ? 'Step 5 • Facing, Road & Features (Optional)' : 'ধাপ ৫ • রাস্তা, দিক ও বিশেষ পছন্দ (ঐচ্ছিক)' }}
+                            </span>
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                                {{ $en ? 'Any special preference for road width or facing?' : 'রাস্তা, দিক বা অন্য কোনো বিশেষ চাওয়া আছে কি?' }}
+                            </h2>
+                            <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
+                                {{ $en ? 'Optional step—feel free to skip if you have no strict requirements.' : 'কোনো বিশেষ শর্ত না থাকলে সরাসরি "স্কিপ করুন" চাপ দিয়ে এগিয়ে যান।' }}
+                            </p>
+                        </div>
+                        <button type="button" @click="skipStep()"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-extrabold text-xs sm:text-sm border border-emerald-300/80 transition cursor-pointer shrink-0">
+                            <span>{{ $en ? 'Skip without choosing' : 'অপশন না বেছে স্কিপ করুন' }}</span>
+                            <span>&rarr;</span>
+                        </button>
                     </div>
 
                     <div class="space-y-6 pt-2">
-                        <!-- Road Width -->
+                        <!-- Road Width (with 'any' option) -->
                         <div>
                             <label class="block text-sm sm:text-base font-extrabold text-slate-900 mb-2.5">
                                 {{ $en ? 'Minimum Front Road Width' : 'সামনের রাস্তার ন্যূনতম প্রশস্ততা' }}
                             </label>
                             <div class="flex flex-wrap gap-2.5">
-                                <template x-for="rw in ['20', '25', '30', '40', '60']" :key="rw">
+                                <template x-for="rw in roadOptions" :key="rw.val">
                                     <button type="button"
-                                            @click="minRoadWidthFt = (minRoadWidthFt === rw ? '' : rw)"
+                                            @click="minRoadWidthFt = (minRoadWidthFt === rw.val ? '' : rw.val)"
                                             class="px-5 py-3 rounded-2xl text-sm sm:text-base font-extrabold border-2 transition cursor-pointer"
-                                            :class="minRoadWidthFt === rw ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-slate-800 border-stone-200 hover:border-emerald-600'">
-                                        <span x-text="isEn ? (rw + ' ft Road') : (toBn(rw) + ' ফিট রাস্তা')"></span>
+                                            :class="minRoadWidthFt === rw.val ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-slate-800 border-stone-200 hover:border-emerald-600'">
+                                        <span x-text="isEn ? rw.en : rw.bn"></span>
                                     </button>
                                 </template>
                             </div>
@@ -737,16 +778,23 @@
 
                 <!-- STEP 6: TIMELINE & PURPOSE (OPTIONAL) -->
                 <div x-show="step === 6" x-cloak x-transition:enter="transition ease-out duration-200 transform" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 sm:space-y-8">
-                    <div class="space-y-2">
-                        <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
-                            {{ $en ? 'Step 6 • Purchase Timeline & Purpose' : 'ধাপ ৬ • ক্রয়ের সময়সীমা ও উদ্দেশ্য (ঐচ্ছিক)' }}
-                        </span>
-                        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                            {{ $en ? 'When are you planning to buy, and for what purpose?' : 'কবে নাগাদ কিনতে আগ্রহী এবং উদ্দেশ্য কী?' }}
-                        </h2>
-                        <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
-                            {{ $en ? 'Helps our matching desk prioritize verified seller listings for you.' : 'আপনার চাহিদা অনুযায়ী সঠিক ডিল খুঁজে দিতে এবং প্রায়োরিটি নির্ধারণে এটি সাহায্য করবে।' }}
-                        </p>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-2">
+                            <span class="text-xs font-black uppercase tracking-wider text-emerald-800">
+                                {{ $en ? 'Step 6 • Purchase Timeline & Purpose' : 'ধাপ ৬ • ক্রয়ের সময়সীমা ও উদ্দেশ্য (ঐচ্ছিক)' }}
+                            </span>
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+                                {{ $en ? 'When are you planning to buy, and for what purpose?' : 'কবে নাগাদ কিনতে আগ্রহী এবং উদ্দেশ্য কী?' }}
+                            </h2>
+                            <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
+                                {{ $en ? 'Helps our matching desk prioritize verified seller listings for you.' : 'আপনার চাহিদা অনুযায়ী সঠিক ডিল খুঁজে দিতে এবং প্রায়োরিটি নির্ধারণে এটি সাহায্য করবে।' }}
+                            </p>
+                        </div>
+                        <button type="button" @click="skipStep()"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-extrabold text-xs sm:text-sm border border-emerald-300/80 transition cursor-pointer shrink-0">
+                            <span>{{ $en ? 'Skip without choosing' : 'অপশন না বেছে স্কিপ করুন' }}</span>
+                            <span>&rarr;</span>
+                        </button>
                     </div>
 
                     <div class="space-y-6 pt-2">
@@ -768,12 +816,12 @@
                             </div>
                         </div>
 
-                        <!-- Purpose -->
+                        <!-- Purpose (with 'any' option) -->
                         <div>
                             <label class="block text-sm sm:text-base font-extrabold text-slate-900 mb-2.5">
                                 {{ $en ? 'Purchase Purpose' : 'প্রপার্টি কেনার উদ্দেশ্য' }}
                             </label>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                                 <template x-for="pr in purposeList" :key="pr.val">
                                     <button type="button"
                                             @click="selectPurpose(pr.val)"
@@ -868,10 +916,10 @@
                 </div>
 
                 <div class="flex items-center gap-3 ml-auto">
-                    <!-- Skip Button (Visible on steps 2 to 6) -->
+                    <!-- Skip Button (Visible on steps 1 to 6) -->
                     <button type="button" @click="skipStep()" x-show="canSkip(step)"
                             class="px-5 py-3 rounded-2xl bg-transparent hover:bg-stone-200/70 text-slate-600 font-extrabold text-sm transition cursor-pointer">
-                        {{ $en ? 'Skip this question' : 'স্কিপ করুন' }} &rarr;
+                        {{ $en ? 'Skip without choosing' : 'অপশন না বেছে স্কিপ করুন' }} &rarr;
                     </button>
 
                     <!-- Next Button (Steps 1 to 6) -->
@@ -2278,11 +2326,21 @@
             ],
 
             // Step 3: Size & Configuration
-            kathaChoice: '3',
+            kathaChoice: 'any',
             customKatha: '',
-            flatSizePreset: '1201_1400',
-            bedCount: '3',
+            kathaOptions: [
+                { val: 'any', bn: 'যেকোনো সাইজ', en: 'Any Size' },
+                { val: '2', bn: '২ কাঠা', en: '2 Katha' },
+                { val: '2.5', bn: '২.৫ কাঠা', en: '2.5 Katha' },
+                { val: '3', bn: '৩ কাঠা', en: '3 Katha' },
+                { val: '4', bn: '৪ কাঠা', en: '4 Katha' },
+                { val: '5', bn: '৫ কাঠা', en: '5 Katha' },
+                { val: '10', bn: '১০ কাঠা', en: '10 Katha' }
+            ],
+            flatSizePreset: 'any',
+            bedCount: 'Any',
             flatSizePresets: [
+                { val: 'any', bn: 'যেকোনো সাইজ', en: 'Any Size', min: null, max: null },
                 { val: '1000_1200', bn: '১০০০–১২০০', en: '1000–1200', min: 1000, max: 1200 },
                 { val: '1201_1400', bn: '১২০১–১৪০০', en: '1201–1400', min: 1201, max: 1400 },
                 { val: '1401_1600', bn: '১৪০১–১৬০০', en: '1401–1600', min: 1401, max: 1600 },
@@ -2291,13 +2349,14 @@
             ],
 
             // Step 4: Budget
-            budgetPreset: '1.2_1.5_crore',
-            minBudget: 12000000,
-            maxBudget: 15000000,
+            budgetPreset: 'any',
+            minBudget: null,
+            maxBudget: null,
             customMinBudget: '',
             customMaxBudget: '',
             isCustomBudget: false,
             budgetPresets: [
+                { val: 'any', bn: 'যেকোনো বাজেট', en: 'Any / Flexible Budget', min: null, max: null, desc: 'বাজেট নির্দিষ্ট নয় বা আলোচনা সাপেক্ষে' },
                 { val: 'under_50_lakh', bn: '৫০ লাখের নিচে', en: 'Under 50 Lakh', min: 0, max: 5000000, desc: 'সাশ্রয়ী বাজেট' },
                 { val: '50_80_lakh', bn: '৫০ – ৮০ লাখ', en: '50 – 80 Lakh', min: 5000000, max: 8000000, desc: 'স্ট্যান্ডার্ড বাজেট' },
                 { val: '80_1.2_crore', bn: '৮০ লাখ – ১.২ কোটি', en: '80L – 1.2 Crore', min: 8000000, max: 12000000, desc: 'মিড-রেঞ্জ বাজেট' },
@@ -2311,6 +2370,14 @@
             minRoadWidthFt: '',
             preferredFacing: 'Any',
             specialFeatures: [],
+            roadOptions: [
+                { val: '', bn: 'যেকোনো রাস্তা', en: 'Any Road' },
+                { val: '20', bn: '২০ ফিট রাস্তা', en: '20 ft Road' },
+                { val: '25', bn: '২৫ ফিট রাস্তা', en: '25 ft Road' },
+                { val: '30', bn: '৩০ ফিট রাস্তা', en: '30 ft Road' },
+                { val: '40', bn: '৪০ ফিট রাস্তা', en: '40 ft Road' },
+                { val: '60', bn: '৬০ ফিট রাস্তা', en: '60 ft Road' }
+            ],
             facingList: [
                 { val: 'South', bn: '🧭 দক্ষিণমুখী', en: '🧭 South Facing' },
                 { val: 'North', bn: '🧭 উত্তরমুখী', en: '🧭 North Facing' },
@@ -2326,7 +2393,7 @@
             ],
 
             // Step 6: Purpose & Timeline
-            purpose: 'own_house',
+            purpose: 'any',
             purchaseTimeline: 'within_3_months',
             timelineList: [
                 { val: 'immediately', bn: '⚡ জরুরি / এখনই প্রস্তুত', en: '⚡ Immediate Ready', desc: 'দ্রুত বায়না বা হস্তান্তর' },
@@ -2335,6 +2402,7 @@
                 { val: 'flexible', bn: '🌿 সঠিক ডিল খুঁজছি', en: '🌿 Flexible Timeline', desc: 'ভালো প্রপার্টি মিললে নিবো' }
             ],
             purposeList: [
+                { val: 'any', bn: '✨ যেকোনো ভালো সুযোগ', en: '✨ Any / Flexible Purpose', desc: 'বসবাস বা লাভজনক বিনিয়োগ' },
                 { val: 'own_house', bn: '🏡 নিজে বসবাস বা বাড়ি বানাবো', en: '🏡 Own Residence', desc: 'পরিবার নিয়ে থাকার জন্য' },
                 { val: 'investment', bn: '📈 লাভজনক দীর্ঘমেয়াদী বিনিয়োগ', en: '📈 Investment', desc: 'ভবিষ্যত মূল্যবৃদ্ধি বা রিসেল' },
                 { val: 'commercial', bn: '💼 বাণিজ্যিক বা ভাড়া আয়', en: '💼 Commercial / Rental', desc: 'মাসিক ভাড়া বা ব্যবসা' }
@@ -2360,9 +2428,11 @@
 
             get computedMinSize() {
                 if (this.propertyType === 'land') {
+                    if (this.kathaChoice === 'any') return null;
                     return this.customKatha ? parseFloat(this.customKatha) : (this.kathaChoice ? parseFloat(this.kathaChoice) : null);
                 }
                 if (this.propertyType === 'flat') {
+                    if (this.flatSizePreset === 'any') return null;
                     const preset = this.flatSizePresets.find(p => p.val === this.flatSizePreset);
                     return preset ? preset.min : null;
                 }
@@ -2371,9 +2441,11 @@
 
             get computedMaxSize() {
                 if (this.propertyType === 'land') {
+                    if (this.kathaChoice === 'any') return null;
                     return this.customKatha ? parseFloat(this.customKatha) : (this.kathaChoice ? parseFloat(this.kathaChoice) : null);
                 }
                 if (this.propertyType === 'flat') {
+                    if (this.flatSizePreset === 'any') return null;
                     const preset = this.flatSizePresets.find(p => p.val === this.flatSizePreset);
                     return preset ? preset.max : null;
                 }
@@ -2381,11 +2453,15 @@
             },
 
             get computedMinBudget() {
-                return (this.isCustomBudget && this.customMinBudget) ? parseFloat(this.customMinBudget) : this.minBudget;
+                if (this.isCustomBudget && this.customMinBudget) return parseFloat(this.customMinBudget);
+                if (this.budgetPreset === 'any') return null;
+                return this.minBudget;
             },
 
             get computedMaxBudget() {
-                return (this.isCustomBudget && this.customMaxBudget) ? parseFloat(this.customMaxBudget) : this.maxBudget;
+                if (this.isCustomBudget && this.customMaxBudget) return parseFloat(this.customMaxBudget);
+                if (this.budgetPreset === 'any') return null;
+                return this.maxBudget;
             },
 
             get displayPropertyType() {
@@ -2405,12 +2481,14 @@
 
             get displaySize() {
                 if (this.propertyType === 'land') {
+                    if (this.kathaChoice === 'any') return this.isEn ? 'Any Size' : 'যেকোনো সাইজ';
                     const k = this.customKatha || this.kathaChoice;
                     return k ? (this.isEn ? (k + ' Katha') : (this.toBn(k) + ' কাঠা')) : (this.isEn ? 'Any Katha' : 'যেকোনো কাঠা');
                 }
                 if (this.propertyType === 'flat') {
+                    if (this.flatSizePreset === 'any') return this.isEn ? 'Any Size' : 'যেকোনো সাইজ';
                     const fs = this.flatSizePresets.find(p => p.val === this.flatSizePreset);
-                    const bed = this.bedCount ? (this.isEn ? (' • ' + this.bedCount + ' Beds') : (' • ' + this.toBn(this.bedCount) + ' বেড')) : '';
+                    const bed = this.bedCount && this.bedCount !== 'Any' ? (this.isEn ? (' • ' + this.bedCount + ' Beds') : (' • ' + this.toBn(this.bedCount) + ' বেড')) : '';
                     return (fs ? (this.isEn ? fs.en : fs.bn) + ' sqft' : 'Flat') + bed;
                 }
                 return this.customKatha ? this.customKatha : (this.isEn ? 'Flexible Size' : 'সাইজ আলোচনা সাপেক্ষে');
@@ -2419,6 +2497,9 @@
             get displayBudget() {
                 if (this.isCustomBudget && (this.customMinBudget || this.customMaxBudget)) {
                     return (this.customMinBudget || 0) + ' - ' + (this.customMaxBudget || 0) + ' ৳';
+                }
+                if (this.budgetPreset === 'any') {
+                    return this.isEn ? 'Any Budget' : 'যেকোনো বাজেট';
                 }
                 const bp = this.budgetPresets.find(p => p.val === this.budgetPreset);
                 return bp ? (this.isEn ? bp.en : bp.bn) : (this.isEn ? 'Flexible Budget' : 'বাজেট সাপেক্ষে');
@@ -2503,10 +2584,22 @@
             },
 
             canSkip(s) {
-                return s >= 2 && s <= 6;
+                return s >= 1 && s <= 6;
             },
 
             skipStep() {
+                if (this.step === 1 && !this.propertyType) {
+                    this.propertyType = 'any';
+                } else if (this.step === 2 && this.preferredAreas.length === 0) {
+                    this.preferredAreas = ['Any'];
+                } else if (this.step === 3) {
+                    this.kathaChoice = 'any';
+                    this.flatSizePreset = 'any';
+                } else if (this.step === 4) {
+                    this.budgetPreset = 'any';
+                    this.minBudget = null;
+                    this.maxBudget = null;
+                }
                 this.nextStep();
             },
 

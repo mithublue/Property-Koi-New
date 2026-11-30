@@ -476,9 +476,9 @@
                         {{ __('চাহিদা দিন') }}
                     </a>
                     <a href="{{ route('voice-sell.index') }}"
-                       class="px-3 py-2 rounded-xl text-xs lg:text-sm font-bold transition-all inline-flex items-center gap-1 {{ request()->routeIs('voice-sell.*') ? 'bg-slate-900 text-emerald-300 shadow-xs' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200' }}">
-                        <span>🎙️</span>
-                        <span>{{ __('ভয়েসে বিক্রি') }}</span>
+                       class="px-3 py-2 rounded-xl text-xs lg:text-sm font-bold transition-all inline-flex items-center gap-1.5 {{ request()->routeIs('voice-sell.*') ? 'bg-slate-900 text-emerald-300 shadow-xs' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200' }}">
+                        <span>🏠</span>
+                        <span>{{ __('প্রপার্টি বিক্রয়') }}</span>
                     </a>
 
                     <!-- Language Switcher Capsule Dropdown (Desktop) -->
@@ -545,8 +545,8 @@
                     </button>
                     <a href="{{ route('voice-sell.index') }}"
                        class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-xs flex items-center gap-1"
-                       title="{{ __('ভয়েসে বিক্রি') }}">
-                        <span>🎙️</span>
+                       title="{{ __('প্রপার্টি বিক্রয়') }}">
+                        <span>🏠</span>
                     </a>
                 </div>
 
@@ -668,7 +668,7 @@
                 {{ __('আপনার চাহিদা জমা দিন') }}
             </a>
             <a href="{{ route('voice-sell.index') }}" class="block px-4 py-3.5 rounded-xl text-base font-bold {{ request()->routeIs('voice-sell.*') ? 'bg-slate-900 text-emerald-300' : 'bg-emerald-600 text-white' }} text-center shadow-sm">
-                🎙️ {{ __('ভয়েসে প্রপার্টি বিক্রি করুন') }}
+                🏠 {{ __('প্রপার্টি বিক্রয়') }}
             </a>
             @auth
                 <div class="p-3 bg-slate-100 rounded-2xl space-y-2">
@@ -817,11 +817,11 @@
                 <span>চাহিদা</span>
             </a>
             <a href="{{ route('voice-sell.index') }}"
-               class="flex flex-col items-center justify-center py-1 rounded-xl text-xs font-semibold {{ request()->routeIs('voice-sell.*') ? 'text-emerald-600 font-bold' : 'text-emerald-700 font-bold' }}">
+               class="flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-bold {{ request()->routeIs('voice-sell.*') ? 'text-emerald-600' : 'text-emerald-700' }}">
                 <div class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center mb-0.5 shadow-sm text-xs">
-                    🎙️
+                    🏠
                 </div>
-                <span>{{ __('ভয়েসে বিক্রি') }}</span>
+                <span class="truncate max-w-full">{{ __('প্রপার্টি বিক্রয়') }}</span>
             </a>
         </div>
     </nav>
@@ -864,7 +864,7 @@
                         <li><a href="{{ route('chahida.index') }}" class="text-slate-400 hover:text-emerald-400 transition-colors flex items-center gap-2 group"><span class="text-emerald-500 text-xs transition-transform group-hover:translate-x-1">&rsaquo;</span><span>ক্রেতা চাহিদা জমা দিন (Chahida)</span></a></li>
                         <li><a href="{{ route('buyer.dashboard') }}" class="text-slate-400 hover:text-emerald-400 transition-colors flex items-center gap-2 group"><span class="text-emerald-500 text-xs transition-transform group-hover:translate-x-1">&rsaquo;</span><span>ক্রেতা ড্যাশবোর্ড (Buyer Dashboard)</span></a></li>
                         <li><a href="{{ route('shortlist') }}" class="text-slate-400 hover:text-emerald-400 transition-colors flex items-center gap-2 group"><span class="text-emerald-500 text-xs transition-transform group-hover:translate-x-1">&rsaquo;</span><span>শর্টলিস্ট প্রপার্টি (Shortlist)</span></a></li>
-                        <li><a href="{{ route('voice-sell.index') }}" class="text-emerald-300 hover:text-emerald-200 font-semibold transition-colors flex items-center gap-2 group"><span class="text-emerald-400 text-xs transition-transform group-hover:translate-x-1">🎙️</span><span>ভয়েসে প্রপার্টি বিক্রি (Sell by Voice)</span></a></li>
+                        <li><a href="{{ route('voice-sell.index') }}" class="text-emerald-300 hover:text-emerald-200 font-semibold transition-colors flex items-center gap-2 group"><span class="text-emerald-400 text-xs transition-transform group-hover:translate-x-1">🏠</span><span>প্রপার্টি বিক্রয় (Sell Property)</span></a></li>
                     </ul>
                 </div>
 

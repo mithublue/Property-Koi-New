@@ -626,12 +626,12 @@ class SeoService
             ],
             'sell-by-voice' => [
                 'title' => app()->getLocale() === 'en'
-                    ? "Sell Property in 2 Minutes by Voice | Zero-Form Intake — {$siteName}"
-                    : "প্রপার্টি বিক্রি করবেন? ভয়েসে বলেন, বাকিটা আমরা গুছাই — {$siteName}",
+                    ? "Sell Property in Bangladesh | Fast Direct Owner Intake — {$siteName}"
+                    : "সহজে প্রপার্টি বিক্রয় করুন — জটিল ফর্ম ছাড়াই তথ্য পাঠান | {$siteName}",
                 'description' => app()->getLocale() === 'en'
-                    ? 'Selling land, flat, house, or commercial space in Bangladesh? Share your property details via a 2-minute WhatsApp/browser voice note. Zero spam, privacy protected.'
-                    : 'জমি, ফ্ল্যাট, বাড়ি বা কমার্শিয়াল স্পেস বিক্রি করতে চান? ঝামেলাহীন ২-৩ মিনিটের ভয়েসে প্রপার্টির তথ্য দিন। ভেরিফায়েড বায়ার চাহিদার সাথে অটো-ম্যাচিং ও নাম্বারের গোপনীয়তা নিশ্চিত।',
-                'keywords' => 'sell property by voice bangladesh, sell flat dhaka fast, sell land aftabnagar bashundhara, direct owner property intake, ভয়েসে প্রপার্টি বিক্রি, জমি বিক্রি ঢাকা, ফ্ল্যাট বিক্রি, PropertyKoi',
+                    ? 'Sell your land, apartment, house, or commercial property in Bangladesh easily. Share a brief audio or note with photos—PropertyKoi Desk connects you with verified buyers.'
+                    : 'ঢাকা ও সারা বাংলাদেশে জমি, ফ্ল্যাট, বাড়ি বা কমার্শিয়াল স্পেস দ্রুত বিক্রি করতে চান? দীর্ঘ ফর্ম ছাড়াই ২ মিনিটে অডিও বা ছোট নোটে তথ্য দিন। প্রপার্টি কই টিম প্রকৃত ক্রেতার সাথে সরাসরি সংযোগ করে দেয়।',
+                'keywords' => 'sell property bangladesh, property bikroy dhaka, sell flat aftabnagar bashundhara, sell land direct owner bd, প্রপার্টি বিক্রয় বাংলাদেশ, জমি বিক্রয় ঢাকা, ফ্ল্যাট বিক্রয়, PropertyKoi',
                 'image' => self::getCustomOrAssetImage('adm_seo_sell_og_image', 'og-sell.jpg'),
                 'url' => route('voice-sell.index'),
                 'type' => 'website',
@@ -640,56 +640,56 @@ class SeoService
                     '@graph' => [
                         [
                             '@type' => 'Service',
-                            'name' => 'Sell Property by Voice — PropertyKoi',
+                            'name' => 'Direct Owner Property Selling Service — PropertyKoi',
                             'provider' => [
                                 '@type' => 'RealEstateAgent',
                                 'name' => $siteName,
                                 'url' => url('/'),
                             ],
-                            'areaServed' => ['Dhaka', 'Aftabnagar', 'Bashundhara R/A', 'Gulshan', 'Banani', 'Uttara', 'Mirpur', 'Bangladesh'],
-                            'description' => 'Frictionless Bengali and English voice-first property seller intake service connecting verified owners with active registered buyers.',
+                            'areaServed' => ['Dhaka', 'Aftabnagar', 'Bashundhara R/A', 'Purbachal', 'Gulshan', 'Banani', 'Uttara', 'Mirpur', 'Bangladesh'],
+                            'description' => 'Fast, confidential Bengali and English property seller intake connecting direct owners with verified local and NRB buyers.',
                         ],
                         [
                             '@type' => 'FAQPage',
                             'mainEntity' => [
                                 [
                                     '@type' => 'Question',
-                                    'name' => 'ভয়েস বা তথ্য জমা দিতে কোনো অগ্রিম টাকা বা চার্জ লাগে কি?',
+                                    'name' => 'প্রপার্টি কই-তে বিক্রয়ের তথ্য জমা দিতে কি কোনো ফি দিতে হয়?',
                                     'acceptedAnswer' => [
                                         '@type' => 'Answer',
-                                        'text' => 'না, ভয়েস বা প্রপার্টির তথ্য জমা দেওয়া, রিভিউ এবং প্রোফাইল তৈরি সম্পূর্ণ ফ্রি। প্রপার্টি সফলভাবে বিক্রি বা ডিল সম্পন্ন হলেই কেবল স্বচ্ছ মার্কেটপ্লেস সার্ভিস শর্ত প্রযোজ্য হয়।',
+                                        'text' => 'না, প্রপার্টির প্রাথমিক তথ্য, অডিও বর্ণনা ও ছবি জমা দেওয়া সম্পূর্ণ বিনামূল্যে করা যায়। সফলভাবে ক্রেতা চূড়ান্ত হয়ে ডিল সম্পন্ন হলেই কেবল স্বচ্ছ মার্কেটপ্লেস সার্ভিস শর্তাবলি প্রযোজ্য হয়।',
                                     ],
                                 ],
                                 [
                                     '@type' => 'Question',
-                                    'name' => 'আমার হোয়াটসঅ্যাপ নাম্বার ও দলিলের ছবি কি পাবলিকলি শেয়ার করা হবে?',
+                                    'name' => 'আমার ব্যক্তিগত মোবাইল নম্বর ও দলিলের তথ্য কি সুরক্ষিত থাকবে?',
                                     'acceptedAnswer' => [
                                         '@type' => 'Answer',
-                                        'text' => 'কখনোই না। আপনার ফোন নাম্বার, দলিলের ছবি ও ব্যক্তিগত ভয়েস রেকর্ড কেবল প্রপার্টি কই ডেস্কে সুরক্ষিত থাকে। অনুমতি ছাড়া কোনো দালাল বা অপরিচিত কারও সাথে নাম্বার শেয়ার করা হয় না।',
+                                        'text' => 'হ্যাঁ, শতভাগ সুরক্ষিত থাকবে। আপনার হোয়াটসঅ্যাপ নম্বর, দলিলের ছবি ও অডিও ফাইল কেবল প্রপার্টি কই-এর ভেরিফিকেশন ডেস্কে সংরক্ষিত থাকে এবং পাবলিক সাইটে কখনোই প্রকাশ করা হয় না।',
                                     ],
                                 ],
                                 [
                                     '@type' => 'Question',
-                                    'name' => 'ভয়েসে প্রপার্টি বিক্রির সুবিধা কোন কোন এলাকার জন্য প্রযোজ্য?',
+                                    'name' => 'বাংলাদেশের কোন কোন এলাকার প্রপার্টি এখানে বিক্রয়ের জন্য দেওয়া যাবে?',
                                     'acceptedAnswer' => [
                                         '@type' => 'Answer',
-                                        'text' => 'প্রধানত ঢাকা ও আশেপাশের প্রাইম এলাকা (বসুন্ধরা, আফতাবনগর, পূর্বাচল, গুলশান, বনানী, উত্তরা, মিরপুর, ধানমন্ডি, কেরানীগঞ্জ) সহ বাংলাদেশের যেকোনো প্রপার্টির জন্য তথ্য জমা দেওয়া যায়।',
+                                        'text' => 'ঢাকার বসুন্ধরা, আফতাবনগর, পূর্বাচল, গুলশান, বনানী, উত্তরা, মিরপুর, ধানমন্ডি, বনশ্রী ও কেরানীগঞ্জসহ বাংলাদেশের যেকোনো গুরুত্বপূর্ণ আবাসিক ও বাণিজ্যিক এলাকার প্রপার্টি জমা দেওয়া যাবে।',
                                     ],
                                 ],
                                 [
                                     '@type' => 'Question',
-                                    'name' => 'কাগজপত্র সম্পূর্ণ রেডি না থাকলে বা প্রবাসী (NRB) হলে কি আবেদন করা যাবে?',
+                                    'name' => 'প্রবাসী (NRB) মালিকরা কি বিদেশ থেকেই প্রপার্টি বিক্রয়ের আবেদন করতে পারবেন?',
                                     'acceptedAnswer' => [
                                         '@type' => 'Answer',
-                                        'text' => 'হ্যাঁ, কাগজপত্রে কোনো ঘাটতি থাকলে তা ভয়েসে খুলে বলুন—আমাদের টিম সমাধানের পথ দেখিয়ে দেবে। প্রবাসীরাও যেকোনো দেশ থেকে ভয়েস বা ইংরেজি ফর্মে প্রপার্টির তথ্য জমা দিতে পারবেন।',
+                                        'text' => 'অবশ্যই। বিদেশে অবস্থানরত প্রবাসী মালিকরা +কান্ট্রি কোডসহ নিজের হোয়াটসঅ্যাপ নম্বর দিয়ে ইংরেজি বা বাংলায় তথ্য ও অডিও পাঠাতে পারবেন। কাগজপত্র অসম্পূর্ণ থাকলেও আমাদের টিম প্রয়োজনীয় গাইডলাইন দেবে।',
                                     ],
                                 ],
                                 [
                                     '@type' => 'Question',
-                                    'name' => 'ফোনের মাইক্রোফোন কাজ না করলে কী করবো?',
+                                    'name' => 'ব্রাউজারে মাইক্রোফোন কাজ না করলে বিকল্প কীভাবে তথ্য পাঠাবো?',
                                     'acceptedAnswer' => [
                                         '@type' => 'Answer',
-                                        'text' => 'ব্রাউজার মাইক কাজ না করলে আগে রেকর্ড করা অডিও ফাইল আপলোড করতে পারবেন, নিচে টেক্সট বক্সে সংক্ষেপে লিখে দিতে পারবেন অথবা সরাসরি ১-ক্লিকে হোয়াটসঅ্যাপে ভয়েস মেসেজ পাঠাতে পারবেন।',
+                                        'text' => 'রেকর্ড করতে অসুবিধা হলে ফোনে আগে রেকর্ড করা অডিও ফাইল আপলোড করতে পারেন, নিচের বক্সে সংক্ষেপে লিখে দিতে পারেন, শুধু ছবি/দলিল যুক্ত করতে পারেন অথবা সরাসরি হোয়াটসঅ্যাপ বাটনে ক্লিক করে পাঠাতে পারেন।',
                                     ],
                                 ],
                             ],

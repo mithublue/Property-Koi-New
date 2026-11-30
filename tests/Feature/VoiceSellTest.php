@@ -19,7 +19,7 @@ class VoiceSellTest extends TestCase
         // Bengali default
         $bnResponse = $this->get(route('voice-sell.index'));
         $bnResponse->assertStatus(200);
-        $bnResponse->assertSee('ভয়েসে বলেন');
+        $bnResponse->assertSee('সহজে প্রপার্টি বিক্রয় করুন');
         $bnResponse->assertSee('value="land"', false);
         $bnResponse->assertSee('value="flat"', false);
         $bnResponse->assertSee('value="building"', false);
@@ -31,8 +31,8 @@ class VoiceSellTest extends TestCase
         $enResponse = $this->withUnencryptedCookie('propertykoi_locale', 'en')
             ->get(route('voice-sell.index'));
         $enResponse->assertStatus(200);
-        $enResponse->assertSee('Just say it in voice');
-        $enResponse->assertSee('PropertyKoi USP Preview');
+        $enResponse->assertSee('Without Long Forms');
+        $enResponse->assertSee('PropertyKoi Listing Preview');
     }
 
     public function test_navigation_menu_has_calculators_submenu_voice_sell_single_login_and_no_standalone_valuation()
@@ -40,9 +40,9 @@ class VoiceSellTest extends TestCase
         $response = $this->get(route('home'));
         $response->assertStatus(200);
 
-        // New Voice Sell menu item present
+        // New Property Bikroy menu item present
         $response->assertSee(route('voice-sell.index'));
-        $response->assertSeeText('ভয়েসে বিক্রি');
+        $response->assertSeeText('প্রপার্টি বিক্রয়');
 
         // Calculators dropdown includes all 4 tools
         $response->assertSee(route('calculators.registration'));

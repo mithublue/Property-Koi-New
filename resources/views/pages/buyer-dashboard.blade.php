@@ -82,7 +82,7 @@
                 <!-- Quick Action Buttons -->
                 <div class="flex flex-wrap items-center gap-2.5">
                     <a href="{{ route('voice-sell.index') }}" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 ring-2 ring-amber-400/40">
-                        <span>🎙️ ভয়েসে প্রপার্টি বিক্রি করুন</span>
+                        <span>🏠 প্রপার্টি বিক্রয়</span>
                     </a>
                     <a href="{{ route('properties.land') }}" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5">
                         <span>🏞️ জমি খুঁজুন</span>
@@ -729,22 +729,22 @@
                             প্রদর্শিত: <strong x-text="filteredMyProperties().length"></strong>/<span x-text="myPropertiesList.length"></span>টি
                         </span>
                         <a href="{{ route('voice-sell.index') }}" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 ring-2 ring-amber-400/40">
-                            <span>🎙️ ভয়েসে বিক্রির তথ্য দিন</span>
+                            <span>🏠 প্রপার্টি বিক্রয়ের তথ্য দিন</span>
                         </a>
                     </div>
                 </div>
 
                 <div x-show="myPropertiesList.length === 0" class="py-12 text-center max-w-md mx-auto space-y-4">
                     <div class="w-16 h-16 bg-amber-50 rounded-2xl flex items-center justify-center text-3xl mx-auto border border-amber-200 text-amber-600">
-                        🎙️
+                        🏠
                     </div>
                     <h3 class="text-lg font-extrabold text-slate-900 m-0">আপনার কি কোনো জমি বা ফ্ল্যাট বিক্রি করতে চান?</h3>
                     <p class="text-xs text-slate-500 leading-relaxed m-0">
-                        বড় ফর্ম পূরণ না করেই মাত্র ২ মিনিটের ভয়েসে আপনার প্রপার্টির তথ্য দিন—আমাদের টিম যাচাই করে প্রোফাইল তৈরি ও বায়ার ম্যাচিং করে দেবে।
+                        বড় ফর্ম পূরণের ঝামেলা ছাড়াই মাত্র ২ মিনিটে আপনার প্রপার্টির প্রাথমিক তথ্য ও ছবি দিন—আমাদের টিম যাচাই করে প্রোফাইল তৈরি ও বায়ার ম্যাচিং করে দেবে।
                     </p>
                     <div class="pt-2">
                         <a href="{{ route('voice-sell.index') }}" class="inline-block px-5 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-extrabold text-xs rounded-xl shadow-md transition">
-                            🎙️ ভয়েসে প্রপার্টির তথ্য দিন &rarr;
+                            🏠 প্রপার্টি বিক্রয় পেজে যান &rarr;
                         </a>
                     </div>
                 </div>

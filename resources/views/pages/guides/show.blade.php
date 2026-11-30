@@ -278,7 +278,7 @@
                         &larr; <span>সকল গাইডে ফিরে যান</span>
                     </a>
                     <a href="{{ route('voice-sell.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs">
-                        <span>🎙️ ভয়েসে আপনার প্রপার্টি বিক্রি করুন</span> &rarr;
+                        <span>🏠 আপনার প্রপার্টি বিক্রয় করুন</span> &rarr;
                     </a>
                 </div>
 

@@ -16,6 +16,7 @@ class BuyerDemand extends Model
         'buyer_phone',
         'buyer_email',
         'property_type',
+        'country',
         'preferred_areas',
         'preferred_blocks',
         'min_road_width_ft',

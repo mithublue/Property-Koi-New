@@ -27,7 +27,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/guides/{identifier}', [GuideApiController::class, 'show'])->name('api.v1.guides.show');
 
     // Protected API Endpoints (API Key / Admin Token Required)
-    Route::middleware('api.auth')->group(function () {
+    Route::middleware(['api.auth', 'all.countries'])->group(function () {
         // 1. Guides Management
         Route::post('/guides/check-uniqueness', [GuideApiController::class, 'checkUniqueness'])->name('api.v1.guides.check-uniqueness');
         Route::post('/guides', [GuideApiController::class, 'store'])->name('api.v1.guides.store');

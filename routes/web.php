@@ -82,7 +82,7 @@ Route::post('/sell-by-voice/media', [VoiceSellController::class, 'uploadMedia'])
 Route::post('/sell-by-voice/finish', [VoiceSellController::class, 'finalize'])->name('voice-sell.finish');
 
 // Property Creation / Editing Form - Strictly Restricted to Admin
-Route::middleware(['auth', 'admin.access'])->group(function () {
+Route::middleware(['auth', 'admin.access', 'all.countries'])->group(function () {
     Route::get('/sell-property', [PropertyController::class, 'create'])->name('property.create');
     Route::post('/sell-property', [PropertyController::class, 'store'])->name('property.store');
     Route::get('/sell-property/{property}/edit', [PropertyController::class, 'edit'])->name('property.edit');
@@ -233,7 +233,7 @@ Route::get('/api/cron/sync-sheets', function (Request $request) {
 // ==========================================
 // 10. ADMIN DASHBOARD & MANAGEMENT (PREFIX: backend)
 // ==========================================
-Route::prefix('backend')->name('admin.')->middleware('admin.access')->group(function () {
+Route::prefix('backend')->name('admin.')->middleware(['admin.access', 'all.countries'])->group(function () {
     // 1. Dashboard
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
@@ -371,7 +371,7 @@ Route::prefix('backend')->name('admin.')->middleware('admin.access')->group(func
 });
 
 // Backward-compatibility alias for legacy /admin endpoints
-Route::prefix('admin')->middleware('admin.access')->group(function () {
+Route::prefix('admin')->middleware(['admin.access', 'all.countries'])->group(function () {
     Route::delete('/properties/{property}', [AdminPropertyController::class, 'destroy']);
     Route::match(['get', 'post'], '/properties/{property}/status', [AdminPropertyController::class, 'updateStatus']);
     Route::post('/properties/{property}/fb-post', [AdminPropertyController::class, 'postToFacebook']);

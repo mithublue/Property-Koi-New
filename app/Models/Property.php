@@ -2,17 +2,22 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\CountryScope;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
+#[ScopedBy([CountryScope::class])]
 class Property extends Model
 {
     protected $fillable = [
         'property_code',
         'type',
+        'country',
+        'currency',
         'title',
         'slug',
         'description',
@@ -144,6 +149,15 @@ class Property extends Model
     }
 
     // Accessors
+    /**
+     * True for Bangladesh listings. BD-only side effects (demand matching, Facebook auto-post,
+     * Telegram publish alerts, Sheets sync, valuation) must check this first.
+     */
+    public function isBangladesh(): bool
+    {
+        return strtoupper((string) ($this->country ?: CountryScope::DEFAULT_COUNTRY)) === CountryScope::DEFAULT_COUNTRY;
+    }
+
     public function getTypeLabelAttribute(): string
     {
         $isEn = app()->getLocale() === 'en';

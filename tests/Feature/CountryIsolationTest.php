@@ -72,4 +72,51 @@ class CountryIsolationTest extends TestCase
         $this->get('/land-search')->assertOk();
         $this->get('/sitemap.xml')->assertOk()->assertSee('/property/' . $property->slug, false);
     }
+
+    public function test_existing_rows_default_to_bangladesh(): void
+    {
+        $property = $this->makeLandProperty();
+
+        $this->assertSame('BD', $property->country);
+        $this->assertSame('BDT', $property->currency);
+        $this->assertTrue($property->isBangladesh());
+    }
+
+    public function test_foreign_property_is_hidden_from_default_queries(): void
+    {
+        $this->makeLandProperty();
+        $this->makeLandProperty(['country' => 'TR', 'currency' => 'USD', 'title' => 'Istanbul 2+1 Flat']);
+
+        $this->assertSame(1, Property::count());
+        $this->assertSame(2, Property::withoutCountryScope()->count());
+        $this->assertSame(1, Property::inCountry('tr')->count());
+    }
+
+    public function test_foreign_property_never_leaks_to_public_pages_or_sitemap(): void
+    {
+        $foreign = $this->makeLandProperty([
+            'country' => 'TR',
+            'currency' => 'USD',
+            'title' => 'Istanbul Leak Check Listing',
+            'slug' => 'istanbul-leak-check-listing',
+        ]);
+
+        $this->get(route('property.show', $foreign->slug))->assertNotFound();
+        $this->get('/')->assertOk()->assertDontSee('Istanbul Leak Check Listing');
+        $this->get('/properties')->assertOk()->assertDontSee('Istanbul Leak Check Listing');
+        $this->get('/land-search')->assertOk()->assertDontSee('Istanbul Leak Check Listing');
+        $this->get('/sitemap.xml')->assertOk()->assertDontSee('istanbul-leak-check-listing', false);
+    }
+
+    public function test_admin_can_open_foreign_property_and_scope_resets_after_request(): void
+    {
+        $foreign = $this->makeLandProperty(['country' => 'MY', 'currency' => 'MYR', 'title' => 'KLCC Condo Admin Check']);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.properties.edit', $foreign))
+            ->assertOk();
+
+        $this->get('/properties')->assertOk()->assertDontSee('KLCC Condo Admin Check');
+        $this->assertSame(0, Property::count());
+    }
 }

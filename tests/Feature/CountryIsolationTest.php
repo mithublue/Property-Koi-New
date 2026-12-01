@@ -79,6 +79,28 @@ class CountryIsolationTest extends TestCase
         $this->assertSame('≈ ৳5.40 কোটি', $usd->approx_bdt_price);
     }
 
+    public function test_market_fact_lookup_and_staleness(): void
+    {
+        $fresh = \App\Models\MarketFact::create([
+            'country' => 'TR',
+            'key' => 'example_threshold',
+            'value' => '123',
+            'verified_at' => now()->subDays(10),
+        ]);
+        $old = \App\Models\MarketFact::create([
+            'country' => 'MY',
+            'key' => 'example_rate',
+            'value' => '4',
+            'value_type' => 'percent',
+            'verified_at' => now()->subDays(200),
+        ]);
+
+        $this->assertSame('123', \App\Models\MarketFact::valueFor('tr', 'example_threshold'));
+        $this->assertSame('n/a', \App\Models\MarketFact::valueFor('TR', 'missing_key', 'n/a'));
+        $this->assertFalse($fresh->isStale());
+        $this->assertTrue($old->isStale());
+    }
+
     public function test_bd_live_property_is_visible_on_public_pages_and_sitemap(): void
     {
         $property = $this->makeLandProperty();

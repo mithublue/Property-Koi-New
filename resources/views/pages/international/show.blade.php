@@ -56,11 +56,12 @@
         </nav>
 
         {{-- Gallery --}}
-        <div x-data="{ active: 0, images: @js($images) }" class="grid grid-cols-1 md:grid-cols-4 gap-2">
-            <div class="md:col-span-3 relative aspect-[16/10] rounded-2xl overflow-hidden bg-slate-200">
+        <div x-data="{ active: 0, images: @js($images) }" class="grid grid-cols-1 {{ count($images) > 1 ? 'md:grid-cols-4' : '' }} gap-2">
+            <div class="{{ count($images) > 1 ? 'md:col-span-3' : '' }} relative aspect-[16/10] md:aspect-[21/9] rounded-2xl overflow-hidden bg-slate-200">
                 <img :src="images[active]" src="{{ $images[0] }}" alt="{{ $property->title }}" class="w-full h-full object-cover" fetchpriority="high">
                 <span class="absolute bottom-3 right-3 px-2 py-1 rounded-lg bg-slate-900/75 text-white text-xs font-semibold" x-text="(active + 1) + ' / ' + images.length"></span>
             </div>
+            @if(count($images) > 1)
             <div class="flex md:flex-col gap-2 overflow-x-auto md:overflow-visible">
                 @foreach(array_slice($images, 0, 4) as $index => $image)
                     <button type="button" @click="active = {{ $index }}" :class="active === {{ $index }} ? 'ring-2 ring-rose-500' : ''"
@@ -69,6 +70,7 @@
                     </button>
                 @endforeach
             </div>
+            @endif
         </div>
     </div>
 
@@ -192,7 +194,7 @@
 
     @if($similar->count())
         <section class="max-w-6xl mx-auto px-4 mt-10" aria-labelledby="similar-heading">
-            <h2 id="similar-heading" class="text-lg font-extrabold text-slate-900 mb-3">{{ $isEnglish ? "More in {$cityName}" : "{$cityName}-এ আরও প্রপার্টি" }}</h2>
+            <h2 id="similar-heading" class="text-lg font-extrabold text-slate-900 mb-3">{{ $isEnglish ? "More in {$cityName}" : "{$cityNameOf} আরও প্রপার্টি" }}</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 @foreach($similar as $similarProperty)
                     <x-intl-property-card :property="$similarProperty" />
@@ -202,10 +204,8 @@
     @endif
 </div>
 
-{{-- Mobile sticky CTA --}}
-<div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 p-2 flex gap-2">
-    <a href="https://wa.me/{{ $whatsappNumber }}?text={{ $whatsappText }}" target="_blank" rel="noopener"
-       class="flex-1 min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 text-white font-bold text-sm">💬 WhatsApp</a>
-    <a href="#inquiry" class="flex-1 min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 text-white font-bold text-sm">🎥 {{ $t('ভিডিও ট্যুর', 'Video tour') }}</a>
-</div>
+{{-- Mobile: one floating "video tour" pill, left side, above the site's bottom nav (WhatsApp float stays on the right) --}}
+<a href="#inquiry" class="lg:hidden fixed left-3 bottom-[76px] z-40 min-h-12 inline-flex items-center gap-2 px-5 rounded-full bg-rose-600 text-white font-bold text-sm shadow-lg shadow-rose-600/30">
+    🎥 {{ $t('ফ্রি ভিডিও ট্যুর', 'Free video tour') }}
+</a>
 @endsection

@@ -387,7 +387,7 @@
                         @php $navMarket = \App\Services\MarketService::find($navMarketCode); @endphp
                         <a href="{{ \App\Services\InternationalSeoService::localizedUrl($navMarket['slug'], app()->getLocale() === 'en' ? 'en' : 'bn') }}"
                            class="px-3 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5 {{ request()->routeIs('intl.*') ? 'bg-rose-50 text-rose-700 font-bold' : 'text-slate-700 hover:text-rose-700 hover:bg-slate-100' }}">
-                            <span aria-hidden="true">{{ $navMarket['flag'] }}</span>{{ $navMarket['name'][app()->getLocale() === 'en' ? 'en' : 'bn'] }}
+                            <x-market-flag :code="$navMarketCode" class="w-5 h-3.5" />{{ $navMarket['name'][app()->getLocale() === 'en' ? 'en' : 'bn'] }}
                         </a>
                     @endif
                 @endforeach
@@ -654,7 +654,7 @@
                 @if(\App\Services\MarketService::isLive($navMarketCode))
                     @php $navMarket = \App\Services\MarketService::find($navMarketCode); @endphp
                     <a href="{{ \App\Services\InternationalSeoService::localizedUrl($navMarket['slug'], app()->getLocale() === 'en' ? 'en' : 'bn') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('intl.*') ? 'bg-rose-50 text-rose-700 font-bold' : 'text-slate-800 bg-slate-50' }}">
-                        {{ $navMarket['flag'] }} {{ app()->getLocale() === 'en' ? 'Property in ' . $navMarket['name']['en'] : $navMarket['name']['bn'] . 'তে প্রপার্টি' }}
+                        <span class="inline-flex items-center gap-2"><x-market-flag :code="$navMarketCode" class="w-5 h-3.5" /> {{ app()->getLocale() === 'en' ? 'Property in ' . $navMarket['name']['en'] : $navMarket['name']['bn_in'] . ' প্রপার্টি' }}</span>
                     </a>
                 @endif
             @endforeach

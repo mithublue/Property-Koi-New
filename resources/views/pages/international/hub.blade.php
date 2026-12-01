@@ -8,7 +8,7 @@
     $place = $cityName ?: $marketName;
     $whatsappText = rawurlencode($isEnglish
         ? "Hi PropertyKoi, I'm interested in property in {$place}."
-        : "আসসালামু আলাইকুম, {$place}-এ প্রপার্টি নিয়ে জানতে চাই।");
+        : "আসসালামু আলাইকুম, {$placeIn} প্রপার্টি নিয়ে জানতে চাই।");
     $completionOptions = [
         'ready' => $t('রেডি', 'Ready'),
         'under_construction' => $t('নির্মাণাধীন', 'Under construction'),
@@ -54,7 +54,7 @@
             </nav>
 
             <div class="flex flex-wrap items-center gap-2 mb-3">
-                <span class="text-3xl" aria-hidden="true">{{ $market['flag'] }}</span>
+                <x-market-flag :code="$market['code']" class="w-9 h-6" />
                 <a href="{{ $isEnglish ? \App\Services\InternationalSeoService::localizedUrl($market['slug'] . ($citySlug ? '/' . $citySlug : ''), 'bn') : \App\Services\InternationalSeoService::localizedUrl($market['slug'] . ($citySlug ? '/' . $citySlug : ''), 'en') }}"
                    class="ml-auto text-xs font-semibold px-3 py-1.5 rounded-full border border-slate-300 bg-white hover:border-rose-400 text-slate-700" hreflang="{{ $isEnglish ? 'bn' : 'en' }}">
                     {{ $isEnglish ? 'বাংলায় দেখুন' : 'Read in English' }}
@@ -62,7 +62,7 @@
             </div>
 
             <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
-                {{ $isEnglish ? "Property in {$place} for Bangladeshi & NRB buyers" : "{$place}-এ ফ্ল্যাট ও প্রপার্টি — বাংলাদেশি ও প্রবাসীদের জন্য" }}
+                {{ $isEnglish ? "Property {$placeIn} for Bangladeshi & NRB buyers" : "{$placeIn} ফ্ল্যাট ও প্রপার্টি — বাংলাদেশি ও প্রবাসীদের জন্য" }}
             </h1>
 
             <p class="mt-3 max-w-3xl text-base sm:text-lg text-slate-700 leading-relaxed">
@@ -161,15 +161,15 @@
 
         <div class="flex items-baseline justify-between mt-5 mb-3">
             <h2 id="listings-heading" class="text-lg sm:text-xl font-extrabold text-slate-900">
-                {{ $isEnglish ? "Listings in {$place}" : "{$place}-এর লিস্টিং" }}
+                {{ $isEnglish ? "Listings {$placeIn}" : "{$placeOf} লিস্টিং" }}
             </h2>
             <p class="text-xs text-slate-500">{{ $properties->total() }} {{ $t('টি', 'found') }}</p>
         </div>
 
         @if($properties->count())
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                @foreach($properties as $property)
-                    <x-intl-property-card :property="$property" />
+                @foreach($properties as $listing)
+                    <x-intl-property-card :property="$listing" />
                 @endforeach
             </div>
             <div class="mt-6">{{ $properties->links() }}</div>
@@ -187,7 +187,7 @@
     {{-- How buying works --}}
     <section class="max-w-6xl mx-auto px-4 mt-10" aria-labelledby="steps-heading">
         <h2 id="steps-heading" class="text-lg sm:text-xl font-extrabold text-slate-900 mb-3">
-            {{ $isEnglish ? "How to buy property in {$marketName} from Bangladesh or abroad" : "বাংলাদেশ বা প্রবাস থেকে {$marketName}-এ প্রপার্টি কেনার ধাপ" }}
+            {{ $isEnglish ? "How to buy property in {$marketName} from Bangladesh or abroad" : "বাংলাদেশ বা প্রবাস থেকে {$market['name']['bn_in']} প্রপার্টি কেনার ধাপ" }}
         </h2>
         <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             @foreach($steps as [$title, $text])
@@ -236,10 +236,4 @@
     </div>
 </div>
 
-{{-- Mobile sticky CTA --}}
-<div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 p-2 flex gap-2">
-    <a href="https://wa.me/{{ $whatsappNumber }}?text={{ $whatsappText }}" target="_blank" rel="noopener"
-       class="flex-1 min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 text-white font-bold text-sm">💬 WhatsApp</a>
-    <a href="#listings" class="flex-1 min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 text-white font-bold text-sm">🏠 {{ $t('লিস্টিং', 'Listings') }}</a>
-</div>
 @endsection

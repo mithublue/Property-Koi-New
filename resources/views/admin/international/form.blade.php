@@ -10,7 +10,7 @@
 @endphp
 
 @section('title', $isNew ? 'নতুন ' . $market['name']['bn'] . ' লিস্টিং' : 'এডিট: ' . $property->title)
-@section('page_title', $market['flag'] . ' ' . ($isNew ? 'নতুন ' . $market['name']['bn'] . ' লিস্টিং' : 'লিস্টিং এডিট #' . $property->property_code))
+@section('page_title', ($isNew ? 'নতুন ' . $market['name']['bn'] . ' লিস্টিং' : 'লিস্টিং এডিট #' . $property->property_code))
 
 @section('content')
 <form method="POST" enctype="multipart/form-data"

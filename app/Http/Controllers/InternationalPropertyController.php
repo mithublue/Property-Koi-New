@@ -57,6 +57,7 @@ class InternationalPropertyController extends Controller
         $detail = $property->internationalDetail ?? new PropertyInternationalDetail();
         $citySlug = Str::slug((string) $detail->city);
         $cityName = $marketData['cities'][$citySlug][$isEn ? 'en' : 'bn'] ?? $detail->city;
+        $cityNameOf = $isEn ? $cityName : ($marketData['cities'][$citySlug]['bn_of'] ?? $cityName);
         $marketName = $marketData['name'][$isEn ? 'en' : 'bn'];
         $path = $marketData['slug'] . '/property/' . $property->slug;
         $canonical = InternationalSeoService::localizedUrl($path, app()->getLocale());
@@ -114,6 +115,7 @@ class InternationalPropertyController extends Controller
             'property' => $property,
             'detail' => $detail,
             'cityName' => $cityName,
+            'cityNameOf' => $cityNameOf,
             'citySlug' => $citySlug,
             'marketName' => $marketName,
             'breadcrumbs' => $breadcrumbs,
@@ -286,14 +288,20 @@ class InternationalPropertyController extends Controller
             $citySlug ? ['name' => $cityName, 'url' => $canonical] : null,
         ]));
 
+        $placeSource = $citySlug ? $cities[$citySlug] : $marketData['name'];
         $place = $cityName ? $cityName . ', ' . $marketName : $marketName;
+        $placeIn = $isEn ? 'in ' . $place : $placeSource['bn_in'] . ($citySlug ? ' (' . $marketName . ')' : '');
+        $placeOf = $isEn ? $place : $placeSource['bn_of'];
         $seo = [
             'title' => $isEn
-                ? "Property for Sale in {$place} for Bangladeshis & NRBs | PropertyKoi"
-                : "{$place}-এ ফ্ল্যাট ও প্রপার্টি কিনুন — বাংলাদেশি ও প্রবাসীদের জন্য | PropertyKoi",
+                ? "Property for Sale {$placeIn} for Bangladeshis & NRBs | PropertyKoi"
+                : "{$placeIn} ফ্ল্যাট ও প্রপার্টি কিনুন — বাংলাদেশি ও প্রবাসীদের জন্য | PropertyKoi",
             'description' => $isEn
-                ? "Apartments and villas in {$place} with prices in USD and approximate BDT, citizenship and installment options, live video tours and Bangla support for Bangladeshi and NRB buyers."
-                : "{$place}-এ অ্যাপার্টমেন্ট ও ভিলা — ডলারে দাম ও আনুমানিক টাকায় হিসাব, নাগরিকত্ব ও কিস্তি সুবিধার তথ্য, লাইভ ভিডিও ট্যুর এবং বাংলায় সহায়তা।",
+                ? "Apartments and villas {$placeIn} with prices in USD and approximate BDT, citizenship and installment options, live video tours and Bangla support for Bangladeshi and NRB buyers."
+                : "{$placeIn} অ্যাপার্টমেন্ট ও ভিলা — ডলারে দাম ও আনুমানিক টাকায় হিসাব, নাগরিকত্ব ও কিস্তি সুবিধার তথ্য, লাইভ ভিডিও ট্যুর এবং বাংলায় সহায়তা।",
+            'keywords' => $isEn
+                ? "property {$placeIn}, buy flat in {$marketData['name']['en']} from Bangladesh, {$marketData['name']['en']} citizenship by investment, NRB property {$marketData['name']['en']}"
+                : "{$placeIn} ফ্ল্যাট, {$marketData['name']['bn_in']} প্রপার্টি কেনা, {$marketData['name']['bn_of']} নাগরিকত্ব, প্রবাসী বিনিয়োগ, property in {$marketData['name']['en']}",
             'url' => $canonical,
             'robots' => $indexable && MarketService::isLive($code)
                 ? 'index, follow, max-image-preview:large, max-snippet:-1'
@@ -305,7 +313,7 @@ class InternationalPropertyController extends Controller
                 '@graph' => [
                     [
                         '@type' => 'CollectionPage',
-                        'name' => $isEn ? "Property in {$place}" : "{$place}-এ প্রপার্টি",
+                        'name' => $isEn ? "Property {$placeIn}" : "{$placeIn} প্রপার্টি",
                         'url' => $canonical,
                         'inLanguage' => $isEn ? 'en' : 'bn',
                         'about' => ['@type' => 'Place', 'name' => $place],
@@ -324,6 +332,8 @@ class InternationalPropertyController extends Controller
             'cities' => $cities,
             'citySlug' => $citySlug,
             'cityName' => $cityName,
+            'placeIn' => $placeIn,
+            'placeOf' => $placeOf,
             'cityCounts' => $cityCounts,
             'properties' => $properties,
             'filters' => $filters,

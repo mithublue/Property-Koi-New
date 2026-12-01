@@ -26,7 +26,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end p-3 rounded-xl border border-slate-200">
                     <label class="flex items-center gap-3 text-sm font-bold">
                         <input type="checkbox" name="live[{{ $code }}]" value="1" @checked($market['is_live_now']) class="w-5 h-5 accent-emerald-600">
-                        {{ $market['flag'] }} {{ $market['name']['bn'] }} লাইভ
+                        <x-market-flag :code="$code" class="w-6 h-4" /> {{ $market['name']['bn'] }} লাইভ
                     </label>
                     <div>
                         <label class="{{ $label }}">এই মার্কেটের WhatsApp (খালি = সাইটের ডিফল্ট)</label>

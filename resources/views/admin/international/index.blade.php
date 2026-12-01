@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', $market['name']['bn'] . ' লিস্টিং')
-@section('page_title', $market['flag'] . ' ' . $market['name']['bn'] . ' লিস্টিং (International)')
+@section('page_title', $market['name']['bn'] . ' লিস্টিং (International)')
 
 @section('content')
 <div class="space-y-5">

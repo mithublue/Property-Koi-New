@@ -206,6 +206,6 @@ class InternationalTurkeyPagesTest extends TestCase
 
         $this->get('/properties')->assertOk()->assertDontSee($listing->title);
         $this->get('/property/' . $listing->slug)->assertNotFound();
-        $this->get('/')->assertOk()->assertSee('🇹🇷', false);
+        $this->get('/')->assertOk()->assertSee('aria-label="Turkey"', false)->assertSee(url('turkey'), false);
     }
 }

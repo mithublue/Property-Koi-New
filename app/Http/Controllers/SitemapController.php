@@ -125,7 +125,14 @@ class SitemapController extends Controller
                 ->get();
 
             $lastmod = optional($listings->first()?->updated_at)->toAtomString() ?? now()->toAtomString();
-            $paths = [[$market['slug'], $lastmod, '0.9']];
+            $paths = [
+                [$market['slug'], $lastmod, '0.9'],
+                [$market['slug'] . '/chahida', $lastmod, '0.7'],
+                [$market['slug'] . '/rental-yield-calculator', $lastmod, '0.7'],
+            ];
+            if ($code === 'TR') {
+                $paths[] = [$market['slug'] . '/cost-calculator', $lastmod, '0.8'];
+            }
 
             $citiesWithListings = $listings->pluck('internationalDetail.city')->filter()->unique();
             foreach ($market['cities'] ?? [] as $citySlug => $names) {

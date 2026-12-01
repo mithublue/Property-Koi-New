@@ -27,6 +27,7 @@ use App\Http\Controllers\CompareController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InteractionController;
+use App\Http\Controllers\InternationalCalculatorController;
 use App\Http\Controllers\InternationalDemandController;
 use App\Http\Controllers\InternationalPropertyController;
 use App\Http\Controllers\LocaleController;
@@ -135,6 +136,10 @@ foreach (['bn' => '', 'en' => 'en'] as $urlLocale => $urlPrefix) {
                 ->whereIn('market', $internationalMarkets)->name('hub');
             Route::get('/{market}/property/{slug}', [InternationalPropertyController::class, 'show'])
                 ->whereIn('market', $internationalMarkets)->name('show');
+            Route::get('/{market}/cost-calculator', [InternationalCalculatorController::class, 'cost'])
+                ->whereIn('market', $internationalMarkets)->name('calculator.cost');
+            Route::get('/{market}/rental-yield-calculator', [InternationalCalculatorController::class, 'rentalYield'])
+                ->whereIn('market', $internationalMarkets)->name('calculator.yield');
             Route::get('/{market}/chahida', [InternationalDemandController::class, 'create'])
                 ->whereIn('market', $internationalMarkets)->name('chahida');
             Route::get('/{market}/{city}', [InternationalPropertyController::class, 'city'])

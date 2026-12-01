@@ -174,6 +174,19 @@
                 @endif
             </section>
 
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                @if($market['code'] === 'TR')
+                    <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/cost-calculator', $isEnglish ? 'en' : 'bn') }}?price={{ (int) $property->raw_price }}" class="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 hover:border-rose-300">
+                        <span class="text-2xl" aria-hidden="true">🧮</span>
+                        <span><span class="block font-bold text-slate-900">{{ $t('এই দামে মোট খরচ কত?', 'Total cost at this price?') }}</span><span class="text-xs text-slate-600">{{ $t('দলিল ফি, ভ্যালুয়েশন, আইনজীবী সহ', 'Incl. title deed, valuation, lawyer') }}</span></span>
+                    </a>
+                @endif
+                <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/rental-yield-calculator', $isEnglish ? 'en' : 'bn') }}?price={{ (int) $property->raw_price }}" class="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 hover:border-rose-300">
+                    <span class="text-2xl" aria-hidden="true">📈</span>
+                    <span><span class="block font-bold text-slate-900">{{ $t('ভাড়া দিলে কত আয়?', 'Rental income?') }}</span><span class="text-xs text-slate-600">{{ $t('রিটার্ন ও টাকা ওঠার সময়', 'Yield and payback') }}</span></span>
+                </a>
+            </div>
+
             <x-intl-legal-disclaimer />
         </div>
 

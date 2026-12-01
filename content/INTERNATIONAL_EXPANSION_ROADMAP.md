@@ -24,7 +24,7 @@ children's study, USD/MYR rental income), **without breaking the Bangladesh (BD)
 | 0 | Foundation: country column, BD guard, money formatting, market facts, SEO infra. **No visible change for BD users.** | Done (branch `feature/intl-phase-0`, not merged) |
 | 1 | **Turkey** first (owner decision 2026-12-01): hub `/turkey`, city pages, listing pages, inquiry + video-tour request (timezone aware), admin | Built, NOT live (branch `feature/intl-phase-1-turkey`) |
 | 2 | Chahida: country + purpose (citizenship / MM2H / study / rental income); country-aware matching | Built (same branch), not live |
-| 3 | Calculators (TR cost + citizenship, MY foreign-buyer + stamp duty, rental yield) reading `market_facts` | Not started |
+| 3 | Calculators (TR cost + citizenship, MY foreign-buyer + stamp duty, rental yield) reading `market_facts` | TR cost + rental yield built (same branch); MY foreign-buyer calculator not started |
 | 4 | Guide series, live currency rates, second country | Not started |
 
 ## 3. Decisions taken (do not change without owner approval)
@@ -44,7 +44,8 @@ children's study, USD/MYR rental income), **without breaking the Bangladesh (BD)
    stamp duty, tapu fee…) They live in the `market_facts` table with `source_url` + `verified_at`.
    Calculators, FAQs, guides and schema read from there.
 6. **URLs: subfolders, not subdomains.** `/turkey`, `/turkey/istanbul`, `/turkey/property/{slug}`,
-   `/turkey/guides/{slug}`, `/calculators/turkey-property-cost`. Same for `/malaysia`.
+   `/turkey/chahida`, `/turkey/cost-calculator`, `/turkey/rental-yield-calculator` (all also under `/en/`),
+   later `/turkey/guides/{slug}`. Same pattern for `/malaysia`. (Calculators moved under the market so they get hreflang.)
 7. **International section uses URL-based language**: Bangla default (`/turkey/...`), English `/en/turkey/...`,
    with `hreflang` bn / en / x-default. (Rest of site keeps cookie locale for now — separate project.)
    The localStorage redirect script in `layouts/app.blade.php` must not run on URL-locale pages.
@@ -141,7 +142,7 @@ What exists (all on `feature/intl-phase-1-turkey`):
 6. Run migrations on production **after a DB backup**, merge branches, `npm run build` is already committed.
 7. Then add the Markets section to `public/llms.txt` and submit the sitemap again in Search Console.
 
-**Not done yet (next):** calculators (Phase 3), Turkey guide series and
+**Not done yet (next):** Malaysia foreign-buyer / stamp-duty calculator (Phase 3, when MY starts), Turkey guide series and
 `/turkey/guides` URL (Phase 4), Malaysia hub text (hub hero/FAQ are Turkey-specific today), admin visual check of the
 international form in a browser (covered by tests only), the site chat widget popup can cover the mobile
 "video tour" pill until dismissed (existing widget behaviour).
@@ -162,6 +163,21 @@ international form in a browser (covered by tests only), the site chat widget po
 - Admin demands page shows a country + purpose badge and USD budgets.
 - Tests: `InternationalChahidaTest` (8). Suite: 181 green. Browser-checked on mobile (form, chips, submit → success page with matches).
 - Local MySQL migrated (backup in `D:\laragon\www\projects\real-estate\db-backups\`).
+
+## 5e. Phase 3 — Calculators (built 2026-12-03, same branch)
+
+- `InternationalCalculatorController`: `/turkey/cost-calculator` (Turkey only) and `/{market}/rental-yield-calculator`,
+  bn + en, `WebApplication` + `FAQPage` schema, noindex until the market is live, listed in the sitemap when live.
+- Cost calculator adds to the price: `tapu_fee_percent`, `valuation_report_fee_usd`, `legal_fee_percent`,
+  `agency_commission_percent`, `notary_translation_fee_usd` — **all from `market_facts`**, each line shows source + verified
+  date (amber when stale). Missing fact → empty editable field + "no verified rate yet" note; total warns that costs may be
+  higher. Citizenship box appears only if `citizenship_min_investment_usd` exists. Totals in USD, ≈ ₺ and ≈ ৳.
+- Rental yield: price, monthly rent, Aidat, management %, empty months, `annual_property_tax_percent` (fact or user input)
+  → gross / net yield, yearly & monthly net (USD + ≈ ৳), payback years. Defaults are labelled as examples.
+- Linked from hub ("হিসাব করুন" tools row), each listing (`?price=` prefilled), BD `/calculators` (when TR live).
+- Mobile: label above input, floating "মোট" / "নেট রিটার্ন" pill (left) above the bottom nav.
+- Admin markets page lists all fact keys the site reads.
+- Tests: `InternationalCalculatorTest` (6). Suite: 187 green. Browser-checked; maths verified (4% of $420,000 = $16,800).
 
 ## 5b. UI / UX rules (owner priority: maximum comfort)
 
@@ -194,6 +210,7 @@ Buyers are used to different conventions per country. Meet them where they are, 
 
 | Date | Agent | Step | Notes |
 |---|---|---|---|
+| 2026-12-03 | Claude Code | Phase 3 built | Turkey cost + rental yield calculators from market_facts. 187 tests green. Next: Phase 4 guides + live FX, then owner go-live checklist. |
 | 2026-12-03 | Claude Code | Phase 2 built | International Chahida + country-aware matching on `feature/intl-phase-1-turkey`. 181 tests green. Next: Phase 3 calculators. |
 | 2026-12-02 | Claude Code | Phase 1 Turkey built | On `feature/intl-phase-1-turkey`: data model, admin, public hub/city/listing (bn+en), inquiry/video tour, SEO/AEO, sitemap. 173 tests green, browser-checked on scratch DB. Turkey NOT live; see 5c owner checklist. Not merged. |
 | 2026-12-01 | Claude Code | Phase 0 complete | Steps 0.1–0.9 done on `feature/intl-phase-0`, 158 tests green. Migrations NOT yet run on any real DB (checked with `migrate --pretend` on MySQL). Not merged to `develop`. Next: owner picks first country → Phase 1. |

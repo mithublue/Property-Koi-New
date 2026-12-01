@@ -205,6 +205,30 @@
         </ol>
     </section>
 
+    {{-- Tools: calculators + Chahida (no dead ends) --}}
+    <section class="max-w-6xl mx-auto px-4 mt-10" aria-labelledby="tools-heading">
+        <h2 id="tools-heading" class="text-lg sm:text-xl font-extrabold text-slate-900 mb-3">{{ $t('হিসাব করুন', 'Plan your numbers') }}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            @if($market['code'] === 'TR')
+                <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/cost-calculator', $localePrefix) }}" class="block bg-white border border-slate-200 rounded-2xl p-4 hover:border-rose-300">
+                    <p class="text-2xl" aria-hidden="true">🧮</p>
+                    <p class="font-bold text-slate-900 mt-1">{{ $t('মোট খরচ ও নাগরিকত্ব ক্যালকুলেটর', 'Total cost & citizenship calculator') }}</p>
+                    <p class="text-sm text-slate-600 mt-1">{{ $t('দলিল ফি, ভ্যালুয়েশন, আইনজীবী — সব মিলিয়ে কত?', 'Title deed, valuation, lawyer — what is the total?') }}</p>
+                </a>
+            @endif
+            <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/rental-yield-calculator', $localePrefix) }}" class="block bg-white border border-slate-200 rounded-2xl p-4 hover:border-rose-300">
+                <p class="text-2xl" aria-hidden="true">📈</p>
+                <p class="font-bold text-slate-900 mt-1">{{ $t('ভাড়া আয় ক্যালকুলেটর', 'Rental yield calculator') }}</p>
+                <p class="text-sm text-slate-600 mt-1">{{ $t('বছরে কত আয়, কত বছরে টাকা উঠবে?', 'Yearly income and payback years') }}</p>
+            </a>
+            <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/chahida', $localePrefix) }}" class="block bg-white border border-slate-200 rounded-2xl p-4 hover:border-rose-300">
+                <p class="text-2xl" aria-hidden="true">📝</p>
+                <p class="font-bold text-slate-900 mt-1">{{ $t('চাহিদা জানান', 'Tell us what you need') }}</p>
+                <p class="text-sm text-slate-600 mt-1">{{ $t('মিলে গেলে আমরা লিস্টিং পাঠাব', 'We send matching listings') }}</p>
+            </a>
+        </div>
+    </section>
+
     {{-- FAQ (AEO) --}}
     @if(count($faqs))
         <section class="max-w-3xl mx-auto px-4 mt-10" aria-labelledby="faq-heading">

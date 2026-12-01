@@ -57,7 +57,11 @@
         <div class="border-b border-slate-100 pb-2">
             <h3 class="text-sm font-bold text-slate-800">আইনি ও মার্কেট তথ্য (Market facts)</h3>
             <p class="text-xs text-slate-600 mt-1">নাগরিকত্বের সীমা, ট্যাক্স, ফি — সব সংখ্যা এখানে, অফিসিয়াল সোর্স লিংক ও যাচাইয়ের তারিখসহ। ৯০ দিনের পুরোনো হলে লাল দেখাবে।
-                সাইট এখন এই key ব্যবহার করে: <code class="bg-slate-100 px-1 rounded">citizenship_min_investment_usd</code> (TR)।</p>
+                সাইট এখন এই key গুলো ব্যবহার করে (TR):
+                @foreach(['citizenship_min_investment_usd', 'tapu_fee_percent', 'valuation_report_fee_usd', 'legal_fee_percent', 'agency_commission_percent', 'notary_translation_fee_usd', 'annual_property_tax_percent'] as $usedKey)
+                    <code class="bg-slate-100 px-1 rounded">{{ $usedKey }}</code>
+                @endforeach
+                — % এর জন্য শুধু সংখ্যা লিখুন (যেমন 4 মানে 4%)।</p>
         </div>
 
         <div class="overflow-x-auto">

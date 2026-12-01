@@ -110,7 +110,7 @@ What exists (all on `feature/intl-phase-1-turkey`):
   installment, partner, documents seen, video tour, amenities, nearby). `leads` got `purpose`, `buyer_country`,
   `buyer_timezone`, `contact_channel`, `preferred_call_at` (UTC). `properties.type` for intl = `flat` or `commercial`
   (BD enum stays valid). `Property::publicUrl()`, `market_slug`, `raw_price`/`size` read the intl detail for non-BD.
-- **Go-live switch**: `AppServicesMarketService::isLive('TR')` = setting `market_live_tr` (admin page).
+- **Go-live switch**: `App\Services\MarketService::isLive('TR')` = setting `market_live_tr` (admin page).
   Not live → pages 404 for the public, admins see a preview banner, always `noindex`.
 - **Public routes** (`routes/web.php` section 5.0, controller `InternationalPropertyController`):
   `/turkey`, `/turkey/{city}`, `/turkey/property/{slug}` and the same under `/en/...` (`url.locale` middleware =

@@ -64,6 +64,21 @@ class CountryIsolationTest extends TestCase
         $this->assertSame('৳45.00 Lac', $this->makeLandProperty([], 4500000)->formatted_price);
     }
 
+    public function test_foreign_price_uses_own_currency_and_optional_bdt_helper(): void
+    {
+        app()->setLocale('bn');
+        $usd = $this->makeLandProperty(['country' => 'TR', 'currency' => 'USD'], 450000);
+        $myr = $this->makeLandProperty(['country' => 'MY', 'currency' => 'MYR'], 1200000);
+
+        $this->assertSame('$450,000', $usd->formatted_price);
+        $this->assertSame('RM 1,200,000', $myr->formatted_price);
+        $this->assertNull($usd->approx_bdt_price, 'No rate set → no approximation');
+        $this->assertNull($this->makeLandProperty()->approx_bdt_price, 'BD listing → no approximation');
+
+        \App\Models\Setting::set('fx_rate_usd_bdt', 120);
+        $this->assertSame('≈ ৳5.40 কোটি', $usd->approx_bdt_price);
+    }
+
     public function test_bd_live_property_is_visible_on_public_pages_and_sitemap(): void
     {
         $property = $this->makeLandProperty();

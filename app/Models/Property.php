@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Scopes\CountryScope;
+use App\Services\MoneyFormatter;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -202,21 +203,15 @@ class Property extends Model
 
     public function getFormattedPriceAttribute(): string
     {
-        $amount = $this->raw_price;
-        $isEn = app()->getLocale() === 'en';
-        if ($amount <= 0) {
-            return $isEn ? 'Negotiable' : 'আলোচনা সাপেক্ষ';
-        }
+        return MoneyFormatter::format($this->raw_price, $this->currency ?: 'BDT');
+    }
 
-        if ($amount >= 10000000) {
-            $crore = $amount / 10000000;
-            return '৳' . number_format($crore, 2, '.', ',') . ' ' . ($isEn ? 'Crore' : 'কোটি');
-        } elseif ($amount >= 100000) {
-            $lakh = $amount / 100000;
-            return '৳' . number_format($lakh, 2, '.', ',') . ' ' . ($isEn ? 'Lac' : 'লাখ');
-        } else {
-            return '৳' . number_format($amount, 0, '.', ',');
-        }
+    /**
+     * "≈ ৳…" helper for foreign-currency listings; null for BD listings or when no FX rate is set.
+     */
+    public function getApproxBdtPriceAttribute(): ?string
+    {
+        return MoneyFormatter::approximateBdt($this->raw_price, $this->currency ?: 'BDT');
     }
 
     public function getAskingPriceAttribute(): ?float

@@ -46,6 +46,15 @@ return [
             'area_unit' => 'sqm', // show Net vs Gross m²
             'room_format' => 'plus_one', // 1+1, 2+1, 3+1
             'timezone' => 'Europe/Istanbul',
+            'whatsapp_setting' => 'market_tr_whatsapp', // admin-set; falls back to site WhatsApp
+            'cities' => [
+                'istanbul' => ['bn' => 'ইস্তাম্বুল', 'en' => 'Istanbul'],
+                'antalya' => ['bn' => 'আন্তালিয়া', 'en' => 'Antalya'],
+                'alanya' => ['bn' => 'আলানিয়া', 'en' => 'Alanya'],
+                'bodrum' => ['bn' => 'বোদরুম', 'en' => 'Bodrum'],
+                'ankara' => ['bn' => 'আঙ্কারা', 'en' => 'Ankara'],
+                'izmir' => ['bn' => 'ইজমির', 'en' => 'Izmir'],
+            ],
         ],
 
         'MY' => [
@@ -58,6 +67,13 @@ return [
             'area_unit' => 'sqft',
             'room_format' => 'bedrooms',
             'timezone' => 'Asia/Kuala_Lumpur',
+            'whatsapp_setting' => 'market_my_whatsapp',
+            'cities' => [
+                'kuala-lumpur' => ['bn' => 'কুয়ালালামপুর', 'en' => 'Kuala Lumpur'],
+                'selangor' => ['bn' => 'সেলাঙ্গর', 'en' => 'Selangor'],
+                'penang' => ['bn' => 'পেনাং', 'en' => 'Penang'],
+                'johor' => ['bn' => 'জোহর', 'en' => 'Johor'],
+            ],
         ],
 
     ],

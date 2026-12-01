@@ -25,6 +25,7 @@ use App\Http\Controllers\CompareController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InteractionController;
+use App\Http\Controllers\InternationalPropertyController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\InstallController;
@@ -35,6 +36,7 @@ use App\Http\Controllers\UploadController;
 use App\Http\Controllers\ValuationController;
 use App\Http\Controllers\VoiceSellController;
 use App\Services\BuyerDemandMatchService;
+use App\Services\MarketService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -115,6 +117,29 @@ Route::match(['get', 'post'], '/compare/data', [CompareController::class, 'data'
 Route::get('/map-view', [PortalController::class, 'mapView'])->name('map.view');
 Route::get('/shortlist', [PortalController::class, 'shortlist'])->name('shortlist');
 Route::match(['get', 'post'], '/shortlist/data', [PortalController::class, 'shortlistData'])->name('shortlist.data');
+
+// ==========================================
+// 5.0 INTERNATIONAL MARKETS (Turkey / Malaysia) — content/INTERNATIONAL_EXPANSION_ROADMAP.md
+// Bangla: /turkey/...  English: /en/turkey/...  (URL decides language for SEO / hreflang)
+// ==========================================
+$internationalMarkets = MarketService::internationalSlugs();
+foreach (['bn' => '', 'en' => 'en'] as $urlLocale => $urlPrefix) {
+    Route::prefix($urlPrefix)
+        ->name($urlLocale === 'bn' ? 'intl.' : 'intl.en.')
+        ->middleware('url.locale:' . $urlLocale)
+        ->group(function () use ($internationalMarkets) {
+            Route::get('/{market}', [InternationalPropertyController::class, 'hub'])
+                ->whereIn('market', $internationalMarkets)->name('hub');
+            Route::get('/{market}/property/{slug}', [InternationalPropertyController::class, 'show'])
+                ->whereIn('market', $internationalMarkets)->name('show');
+            Route::get('/{market}/{city}', [InternationalPropertyController::class, 'city'])
+                ->whereIn('market', $internationalMarkets)->where('city', '[a-z0-9-]+')->name('city');
+        });
+}
+Route::post('/{market}/property/{slug}/inquiry', [InternationalPropertyController::class, 'inquiry'])
+    ->whereIn('market', $internationalMarkets)
+    ->middleware('throttle:10,1')
+    ->name('intl.inquiry');
 
 // ==========================================
 // 5.1 KNOWLEDGE HUB / GUIDES, CALCULATORS & VALUATION

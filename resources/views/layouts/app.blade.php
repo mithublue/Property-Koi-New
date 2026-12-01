@@ -48,6 +48,11 @@
     <meta name="robots" content="{{ $seoRobots }}">
     <meta name="author" content="{{ $siteName }}">
     <link rel="canonical" href="{{ $seoUrl }}">
+    @if(!empty($seoData['alternates']) && is_array($seoData['alternates']))
+        @foreach($seoData['alternates'] as $hreflang => $alternateUrl)
+            <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $alternateUrl }}">
+        @endforeach
+    @endif
 
     <!-- Bilingual Content-Language & AI Search Discovery -->
     <meta http-equiv="content-language" content="bn-BD, en-US">
@@ -63,14 +68,24 @@
     @endif
 
     <!-- Local & Geo SEO Meta Tags (Dhaka / Aftabnagar) -->
+    @if(!empty($seoData['geo']))
+    <meta name="geo.region" content="{{ $seoData['geo']['region'] }}">
+    <meta name="geo.placename" content="{{ $seoData['geo']['placename'] }}">
+    @else
     <meta name="geo.region" content="BD-13">
     <meta name="geo.placename" content="Aftabnagar, Dhaka, Bangladesh">
     <meta name="geo.position" content="23.7650;90.4350">
     <meta name="ICBM" content="23.7650, 90.4350">
+    @endif
 
     <!-- Open Graph (Facebook, WhatsApp, Telegram, LinkedIn) -->
+    @if(!empty($url_locale_mode) && app()->getLocale() === 'en')
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="bn_BD">
+    @else
     <meta property="og:locale" content="bn_BD">
     <meta property="og:locale:alternate" content="en_US">
+    @endif
     <meta property="og:site_name" content="{{ $siteName }}">
     <meta property="og:type" content="{{ $seoType }}">
     <meta property="og:title" content="{{ $seoTitle }}">
@@ -367,6 +382,16 @@
                     {{ __('গাইডস') }}
                 </a>
 
+                @foreach(['TR'] as $navMarketCode)
+                    @if(\App\Services\MarketService::isLive($navMarketCode))
+                        @php $navMarket = \App\Services\MarketService::find($navMarketCode); @endphp
+                        <a href="{{ \App\Services\InternationalSeoService::localizedUrl($navMarket['slug'], app()->getLocale() === 'en' ? 'en' : 'bn') }}"
+                           class="px-3 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5 {{ request()->routeIs('intl.*') ? 'bg-rose-50 text-rose-700 font-bold' : 'text-slate-700 hover:text-rose-700 hover:bg-slate-100' }}">
+                            <span aria-hidden="true">{{ $navMarket['flag'] }}</span>{{ $navMarket['name'][app()->getLocale() === 'en' ? 'en' : 'bn'] }}
+                        </a>
+                    @endif
+                @endforeach
+
                     <!-- Calculators Submenu Dropdown (4 Tools) -->
                     <div class="relative"
                          x-data="{
@@ -625,6 +650,14 @@
             <a href="{{ route('guides.index') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('guides.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
                 📚 {{ __('প্রপার্টি গাইড ও নলেজ হাব') }}
             </a>
+            @foreach(['TR'] as $navMarketCode)
+                @if(\App\Services\MarketService::isLive($navMarketCode))
+                    @php $navMarket = \App\Services\MarketService::find($navMarketCode); @endphp
+                    <a href="{{ \App\Services\InternationalSeoService::localizedUrl($navMarket['slug'], app()->getLocale() === 'en' ? 'en' : 'bn') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('intl.*') ? 'bg-rose-50 text-rose-700 font-bold' : 'text-slate-800 bg-slate-50' }}">
+                        {{ $navMarket['flag'] }} {{ app()->getLocale() === 'en' ? 'Property in ' . $navMarket['name']['en'] : $navMarket['name']['bn'] . 'তে প্রপার্টি' }}
+                    </a>
+                @endif
+            @endforeach
             <!-- Mobile Calculators Accordion Group (4 Tools) -->
             <div x-data="{ calcOpen: {{ request()->routeIs('calculators.*', 'valuation.*') ? 'true' : 'false' }} }" class="space-y-1">
                 <button type="button" @click="calcOpen = !calcOpen"
@@ -981,6 +1014,15 @@
     <script src="{{ asset('assets/js/adm-fcm-client.js') }}?v=1.0.5" defer></script>
 
     <!-- Language Switcher & LocalStorage / Cookie Persistence -->
+    @if(!empty($url_locale_mode) && !empty($seoData['alternates']))
+    {{-- International pages: the URL decides the language (SEO). Switching goes to the other URL, no cookie redirect. --}}
+    <script>
+        window.switchLanguage = function(locale) {
+            const alternates = @js($seoData['alternates']);
+            if (alternates[locale]) { window.location.href = alternates[locale]; }
+        };
+    </script>
+    @else
     <script>
         (function() {
             try {
@@ -1006,6 +1048,7 @@
             window.location.href = "{{ route('locale.switch', ':loc') }}".replace(':loc', locale) + '?return_to=' + encodeURIComponent(window.location.href);
         };
     </script>
+    @endif
 
     @stack('scripts')
 </body>

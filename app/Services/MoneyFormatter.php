@@ -72,6 +72,21 @@ class MoneyFormatter
     }
 
     /**
+     * Convert between two currencies through BDT rates. Null when a rate is missing.
+     */
+    public static function convert(float $amount, string $from, string $to): ?float
+    {
+        $fromRate = static::rateToBdt($from);
+        $toRate = static::rateToBdt($to);
+
+        if ($fromRate === null || $toRate === null) {
+            return null;
+        }
+
+        return $amount * $fromRate / $toRate;
+    }
+
+    /**
      * "≈ ৳5.40 কোটি" helper for foreign prices; null for BDT or when no rate is set.
      * Display only — never put this into JSON-LD.
      */

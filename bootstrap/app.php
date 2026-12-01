@@ -27,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.guide.auth' => \App\Http\Middleware\VerifyGuideApiKey::class,
             'api.auth'       => \App\Http\Middleware\VerifyGuideApiKey::class,
             'all.countries'  => \App\Http\Middleware\IncludeAllCountries::class,
+            'url.locale'     => \App\Http\Middleware\ForceUrlLocale::class,
         ]);
         // Admin/API must see every country before {property} route model binding runs.
         $middleware->prependToPriorityList(

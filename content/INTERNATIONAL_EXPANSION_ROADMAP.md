@@ -21,7 +21,7 @@ children's study, USD/MYR rental income), **without breaking the Bangladesh (BD)
 
 | Phase | What | Status |
 |---|---|---|
-| 0 | Foundation: country column, BD guard, money formatting, market facts, SEO infra. **No visible change for BD users.** | In progress |
+| 0 | Foundation: country column, BD guard, money formatting, market facts, SEO infra. **No visible change for BD users.** | Done (branch `feature/intl-phase-0`, not merged) |
 | 1 | First country live (pick the one with a partner developer): hub `/turkey` or `/malaysia`, project/listing pages, inquiry, video-tour booking (timezone aware) | Not started |
 | 2 | Chahida: country + purpose (citizenship / MM2H / study / rental income); country-aware matching | Not started |
 | 3 | Calculators (TR cost + citizenship, MY foreign-buyer + stamp duty, rental yield) reading `market_facts` | Not started |
@@ -71,18 +71,55 @@ children's study, USD/MYR rental income), **without breaking the Bangladesh (BD)
 
 ## 5. Phase 0 task list
 
-- [ ] 0.1 Characterization tests that lock current BD behaviour (search, formatted price, sitemap, home)
-- [ ] 0.2 Migration: `properties.country`, `properties.currency`, `buyer_demands.country`
-- [ ] 0.3 `CountryScope` global scope + `isBangladesh()` + admin opt-out + admin route binding
-- [ ] 0.4 Side-effect gates (matching, FB post, Telegram publish alert, Sheets sync, valuation)
-- [ ] 0.5 `MoneyFormatter` service (BDT output unchanged; USD/TRY/MYR + ≈৳)
-- [ ] 0.6 `config/markets.php` + `market_facts` table/model
-- [ ] 0.7 Sitemap index split + `robots.txt` duplicate sitemap fix
-- [ ] 0.8 SEO infra: hreflang/URL-locale helper, `InternationalSeoService` schema builders (not wired publicly)
-- [ ] 0.9 Leak tests (a TR property appears nowhere public, triggers no notifications) + full suite green
+- [x] 0.1 Characterization tests that lock current BD behaviour → `tests/Feature/CountryIsolationTest.php`
+- [x] 0.2 Migration `2026_12_01_000001_...`: `properties.country` (BD), `properties.currency` (BDT), `buyer_demands.country` (BD)
+- [x] 0.3 `App\Models\Scopes\CountryScope` on `Property` (`#[ScopedBy]`), `Property::withoutCountryScope()`,
+      `Property::inCountry('TR')`, `$property->isBangladesh()`. Middleware `all.countries`
+      (`App\Http\Middleware\IncludeAllCountries`) on `/backend`, `/admin`, `/sell-property` and API `api.auth`
+      groups; it runs before route-model binding (priority list in `bootstrap/app.php`) and resets after the request.
+- [x] 0.4 Side-effect gates: `BuyerDemandMatchService::matchNewProperty`, `FacebookAutoPostService::postProperty`,
+      `TelegramService::sendPropertyPublishedAlert` skip non-BD. (Sheets sync / WP import only create BD rows and
+      query through the scope → BD only. No raw `DB::table('properties')` queries exist; keep it that way.)
+- [x] 0.5 `App\Services\MoneyFormatter` + `Property::formatted_price` (BDT unchanged) + `Property::approx_bdt_price`.
+      FX rates are settings `fx_rate_usd_bdt`, `fx_rate_try_bdt`, `fx_rate_myr_bdt` (BDT per 1 unit). No rate → no "≈ ৳".
+- [x] 0.6 `config/markets.php` (BD live; TR, MY `is_live=false`) + `market_facts` table / `App\Models\MarketFact`
+      (`valueFor()`, `isStale()` after 90 days)
+- [x] 0.7 `/property-sitemap.xml` → 301 `/sitemap.xml`; duplicate removed from `robots.txt`.
+      Sitemap index split deferred to Phase 1 (add `sitemap-international.xml` when first country goes live).
+- [x] 0.8 `App\Services\InternationalSeoService`: `localizedUrl`, `hreflangAlternates`, `listingSchema`
+      (real currency, never ৳), `breadcrumbSchema`, `faqSchema`, `shouldIndexHub` (thin-content guard). Not wired publicly yet.
+- [x] 0.9 Leak tests: TR/MY property → 404 on `/property/{slug}`, absent from `/`, `/properties`, `/land-search`,
+      sitemap; no matching / FB / Telegram; admin can still edit it. Full suite: 158 tests green.
 
-Done = all old + new tests pass, BD pages unchanged, TR test property invisible publicly.
-Before running migrations on production: **back up the database**.
+### Deferred to Phase 1 (not done in Phase 0)
+
+- Admin property form: country + currency selector, international detail table (`property_international_details`:
+  room format 2+1, net/gross m², tenure freehold/leasehold, bumi lot, tapu status, installment, citizenship/MM2H flags).
+- Admin UI for FX rates and `market_facts` (with "stale" warning).
+- `<x-intl-legal-disclaimer>` component — **waiting for owner/lawyer-approved text**.
+- Exclude URL-locale pages from the localStorage language redirect in `layouts/app.blade.php` (~line 987).
+- Routes `/turkey…`, `/en/turkey…`, international sitemap, `llms.txt` Markets section.
+- Visit booking `visit_mode` (physical / video) + timezone-aware slots.
+
+## 5b. UI / UX rules (owner priority: maximum comfort)
+
+Buyers are used to different conventions per country. Meet them where they are, then translate for BD buyers.
+
+- **Show each market the way its local portals do**, with a Bangla helper beside it:
+  - Turkey: room format `2+1` → "২+১ (২ বেডরুম + ১ লিভিং)"; size `Net / Gross m²` with sqft in small text;
+    price USD first, TRY secondary; badges: Tapu ready, installment, citizenship-eligible (from `market_facts`).
+  - Malaysia: `3 bed / 2 bath`, size in sqft; price `RM` first; Freehold / Leasehold (99 yrs) tag;
+    foreigner-eligible minimum price for that state (from `market_facts`); furnishing.
+  - Always the "≈ ৳" line under foreign prices (small, grey, with "approx. rate of <date>").
+- **Mobile first, WhatsApp first**: most NRB buyers are on phones in the Gulf/Europe/Malaysia. Sticky
+  WhatsApp + "Video tour" CTA; forms with minimum fields; phone input with country code picker (not BD-only).
+- **Time zones**: show visit/video-tour slots in the buyer's own time zone and the property's time zone.
+- **No dead ends**: every listing/hub page links to the relevant cost calculator, guide and Chahida form.
+- **Trust UI**: "Partner Developer" / "Documents Seen" badges, visible "Last verified" dates, legal disclaimer
+  near price and payment info. Never "Verified" on international listings.
+- **Country switcher**: BD | Turkey | Malaysia in header/search; remember last choice per viewer; BD stays default.
+- **Language**: bn default, English one tap away (separate URL `/en/...`), same content structure in both.
+- Accessibility: tap targets ≥ 44px, contrast AA, Bangla font size not smaller than English.
 
 ## 6. Open questions for the owner
 
@@ -95,4 +132,5 @@ Before running migrations on production: **back up the database**.
 
 | Date | Agent | Step | Notes |
 |---|---|---|---|
+| 2026-12-01 | Claude Code | Phase 0 complete | Steps 0.1–0.9 done on `feature/intl-phase-0`, 158 tests green. Migrations NOT yet run on any real DB (checked with `migrate --pretend` on MySQL). Not merged to `develop`. Next: owner picks first country → Phase 1. |
 | 2026-12-01 | Claude Code | Setup | Branch `feature/intl-phase-0` created, baseline 147 tests green, this roadmap written. |

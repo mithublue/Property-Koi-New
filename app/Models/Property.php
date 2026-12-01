@@ -124,6 +124,14 @@ class Property extends Model
         return $this->hasOne(PropertyBuildingDetail::class);
     }
 
+    /**
+     * Turkey / Malaysia listing details (see PropertyInternationalDetail).
+     */
+    public function internationalDetail(): HasOne
+    {
+        return $this->hasOne(PropertyInternationalDetail::class);
+    }
+
     public function directSources(): HasMany
     {
         return $this->hasMany(PropertyDirectSource::class);
@@ -159,6 +167,29 @@ class Property extends Model
         return strtoupper((string) ($this->country ?: CountryScope::DEFAULT_COUNTRY)) === CountryScope::DEFAULT_COUNTRY;
     }
 
+    /**
+     * URL slug of this listing's market ("turkey"), or null for Bangladesh.
+     */
+    public function getMarketSlugAttribute(): ?string
+    {
+        return $this->isBangladesh() ? null : config('markets.countries.' . strtoupper((string) $this->country) . '.slug');
+    }
+
+    /**
+     * Public URL of the listing: /property/{slug} for BD, /{market}/property/{slug} (+ /en prefix) for TR / MY.
+     */
+    public function publicUrl(?string $locale = null): string
+    {
+        if ($this->isBangladesh() || !$this->market_slug) {
+            return route('property.show', $this->slug ?: $this->id);
+        }
+
+        return \App\Services\InternationalSeoService::localizedUrl(
+            $this->market_slug . '/property/' . $this->slug,
+            $locale ?? \App\Services\InternationalSeoService::DEFAULT_LOCALE
+        );
+    }
+
     public function getTypeLabelAttribute(): string
     {
         $isEn = app()->getLocale() === 'en';
@@ -187,6 +218,10 @@ class Property extends Model
 
     public function getRawPriceAttribute(): float
     {
+        if (!$this->isBangladesh() && $this->internationalDetail) {
+            return (float) $this->internationalDetail->price;
+        }
+
         if ($this->type === 'land' && $this->land) {
             return (float) $this->land->price_total;
         } elseif ($this->type === 'flat' && $this->flat) {
@@ -221,6 +256,10 @@ class Property extends Model
 
     public function getSizeAttribute(): ?float
     {
+        if (!$this->isBangladesh() && $this->internationalDetail) {
+            return $this->internationalDetail->size_net_sqm ?: ($this->internationalDetail->size_sqft ?: null);
+        }
+
         if ($this->type === 'land' && $this->landDetail) {
             return (float) $this->landDetail->katha_size;
         } elseif ($this->type === 'flat' && $this->flatDetail) {

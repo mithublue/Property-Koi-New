@@ -17,6 +17,11 @@ class Lead extends Model
         'buyer_phone',
         'buyer_email',
         'enquiry_type',
+        'purpose',
+        'buyer_country',
+        'buyer_timezone',
+        'contact_channel',
+        'preferred_call_at',
         'stage',
         'offered_price',
         'message',
@@ -32,6 +37,7 @@ class Lead extends Model
     protected $casts = [
         'offered_price' => 'decimal:2',
         'assigned_at' => 'datetime',
+        'preferred_call_at' => 'datetime',
     ];
 
     protected static function booted(): void

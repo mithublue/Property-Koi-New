@@ -2017,7 +2017,7 @@ class SeoService
             }
 
             $host = parse_url(config('app.url'), PHP_URL_HOST) ?: 'propertykoi.com';
-            $propertyUrl = route('property.show', $property->slug ?: $property->id);
+            $propertyUrl = $property->publicUrl();
 
             // If running on local development (localhost), map to the canonical production domain
             if (in_array(strtolower($host), ['localhost', '127.0.0.1', '::1'], true)) {

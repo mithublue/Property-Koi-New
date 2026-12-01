@@ -17,6 +17,7 @@ class Guide extends Model
         'title',
         'slug',
         'category',
+        'market',
         'excerpt',
         'content',
         'cover_image',

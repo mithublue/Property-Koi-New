@@ -25,7 +25,7 @@ children's study, USD/MYR rental income), **without breaking the Bangladesh (BD)
 | 1 | **Turkey** first (owner decision 2026-12-01): hub `/turkey`, city pages, listing pages, inquiry + video-tour request (timezone aware), admin | Built, NOT live (branch `feature/intl-phase-1-turkey`) |
 | 2 | Chahida: country + purpose (citizenship / MM2H / study / rental income); country-aware matching | Built (same branch), not live |
 | 3 | Calculators (TR cost + citizenship, MY foreign-buyer + stamp duty, rental yield) reading `market_facts` | TR cost + rental yield built (same branch); MY foreign-buyer calculator not started |
-| 4 | Guide series, live currency rates, second country | Not started |
+| 4 | Guide series, live currency rates, second country | Guides hub + 3 Turkey guide drafts + FX auto-sync built (same branch); second country not started |
 
 ## 3. Decisions taken (do not change without owner approval)
 
@@ -179,6 +179,25 @@ international form in a browser (covered by tests only), the site chat widget po
 - Admin markets page lists all fact keys the site reads.
 - Tests: `InternationalCalculatorTest` (6). Suite: 187 green. Browser-checked; maths verified (4% of $420,000 = $16,800).
 
+## 5f. Phase 4 — Guides + live FX (built 2026-12-04, same branch)
+
+- `guides.market` (TR / MY / null, migration `2026_12_04_000001`). Admin guide form has a "দেশ / মার্কেট" select;
+  `guide:publish` reads `"market"` from the JSON. `/turkey/guides` (+ `/en/`) lists published guides with
+  `market = TR` (ItemList + Breadcrumb schema, noindex while empty or market not live). Hub "Guides" block uses the
+  market column. Guide pages themselves stay at `/guides/{slug}`.
+- **3 Turkey guide drafts (`is_published: false`) — owner must review before publishing:**
+  `content/guides/turkey-property-buying-guide-bangladeshi-nrb-2026.json`,
+  `content/guides/turkey-tapu-title-deed-verification-checklist-bangladeshi-buyers.json`,
+  `content/guides/turkey-room-format-net-gross-sqm-city-guide-istanbul-antalya-alanya.json`.
+  Answer-first intro, question FAQs, tables; no legal numbers (they point to the calculators / market_facts).
+  Load with `php artisan guide:publish --file=content/guides/<file>.json`, then publish in admin after review.
+- **FX auto-sync**: `App\Services\ExchangeRateSyncService` (open.er-api.com, USD base, no key, no user data sent)
+  → `fx_rate_usd_bdt`, `fx_rate_try_bdt`, `fx_rate_myr_bdt`, `fx_rates_updated_at`, `fx_rates_source`.
+  Command `php artisan fx:sync`; scheduled daily 06:00 **only if** admin ticks "অটো আপডেট" (`fx_auto_sync`).
+  For hosts without a scheduler: `GET /api/cron/sync-fx?key=CRON_SECRET`. Admin has "এখনই রেট আপডেট করুন".
+  A failed fetch keeps the old rates. Manual edits mark the source as `manual`.
+- Tests: `InternationalGuidesAndFxTest` (8). Suite: 195 green. Local MySQL migrated (backup in db-backups).
+
 ## 5b. UI / UX rules (owner priority: maximum comfort)
 
 Buyers are used to different conventions per country. Meet them where they are, then translate for BD buyers.
@@ -210,6 +229,7 @@ Buyers are used to different conventions per country. Meet them where they are, 
 
 | Date | Agent | Step | Notes |
 |---|---|---|---|
+| 2026-12-04 | Claude Code | Phase 4 built | /turkey/guides, guide market tag, 3 unpublished Turkey guide drafts, FX auto-sync (command + schedule + cron URL + admin). 195 tests green. Remaining: owner go-live checklist (5c), Malaysia. |
 | 2026-12-03 | Claude Code | Phase 3 built | Turkey cost + rental yield calculators from market_facts. 187 tests green. Next: Phase 4 guides + live FX, then owner go-live checklist. |
 | 2026-12-03 | Claude Code | Phase 2 built | International Chahida + country-aware matching on `feature/intl-phase-1-turkey`. 181 tests green. Next: Phase 3 calculators. |
 | 2026-12-02 | Claude Code | Phase 1 Turkey built | On `feature/intl-phase-1-turkey`: data model, admin, public hub/city/listing (bn+en), inquiry/video tour, SEO/AEO, sitemap. 173 tests green, browser-checked on scratch DB. Turkey NOT live; see 5c owner checklist. Not merged. |

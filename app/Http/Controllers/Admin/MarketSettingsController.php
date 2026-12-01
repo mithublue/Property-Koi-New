@@ -35,6 +35,8 @@ class MarketSettingsController extends Controller
             'markets' => $markets,
             'rates' => $rates,
             'ratesUpdatedAt' => Setting::get('fx_rates_updated_at'),
+            'ratesSource' => Setting::get('fx_rates_source', 'manual'),
+            'fxAutoSync' => \App\Services\ExchangeRateSyncService::isEnabled(),
             'facts' => MarketFact::orderBy('country')->orderBy('key')->get(),
         ]);
     }
@@ -47,7 +49,10 @@ class MarketSettingsController extends Controller
             'whatsapp.*' => 'nullable|string|max:30',
             'rates' => 'nullable|array',
             'rates.*' => 'nullable|numeric|min:0',
+            'fx_auto_sync' => 'nullable|boolean',
         ]);
+
+        Setting::set('fx_auto_sync', $request->boolean('fx_auto_sync') ? '1' : '0');
 
         foreach (collect(config('markets.countries'))->except('BD') as $code => $market) {
             Setting::set('market_live_' . strtolower($code), !empty($validated['live'][$code]) ? '1' : '0');
@@ -67,9 +72,20 @@ class MarketSettingsController extends Controller
         }
         if ($ratesChanged) {
             Setting::set('fx_rates_updated_at', now()->format('d M Y'));
+            Setting::set('fx_rates_source', 'manual');
         }
 
         return back()->with('success', 'মার্কেট সেটিংস সংরক্ষণ হয়েছে।');
+    }
+
+    public function syncRates(): RedirectResponse
+    {
+        $result = \App\Services\ExchangeRateSyncService::sync();
+
+        return back()->with(
+            $result['success'] ? 'success' : 'error',
+            $result['success'] ? 'রেট আপডেট হয়েছে: ' . json_encode($result['rates']) : 'রেট আপডেট হয়নি: ' . ($result['error'] ?? '')
+        );
     }
 
     public function storeFact(Request $request): RedirectResponse

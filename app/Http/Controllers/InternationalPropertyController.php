@@ -43,6 +43,64 @@ class InternationalPropertyController extends Controller
         return $this->renderListing($request, $marketData, $city);
     }
 
+    /**
+     * Guide hub for a market: /turkey/guides (guides with market = TR, published only).
+     */
+    public function guides(string $market): View
+    {
+        $marketData = $this->resolveMarket($market);
+        $isEn = app()->getLocale() === 'en';
+        $path = $marketData['slug'] . '/guides';
+
+        $guides = Guide::published()
+            ->where('market', $marketData['code'])
+            ->orderByDesc('is_featured')
+            ->latest('updated_at')
+            ->get();
+
+        $breadcrumbs = [
+            ['name' => $isEn ? 'Home' : 'হোম', 'url' => url('/')],
+            ['name' => $marketData['name'][$isEn ? 'en' : 'bn'], 'url' => InternationalSeoService::localizedUrl($marketData['slug'], app()->getLocale())],
+            ['name' => $isEn ? 'Guides' : 'গাইড', 'url' => InternationalSeoService::localizedUrl($path, app()->getLocale())],
+        ];
+
+        $itemList = [
+            '@type' => 'ItemList',
+            'itemListElement' => $guides->values()->map(fn (Guide $guide, int $index) => [
+                '@type' => 'ListItem',
+                'position' => $index + 1,
+                'url' => route('guides.show', $guide->slug),
+                'name' => $guide->title,
+            ])->all(),
+        ];
+
+        return view('pages.international.guides', [
+            'market' => $marketData,
+            'guides' => $guides,
+            'breadcrumbs' => $breadcrumbs,
+            'seo' => [
+                'title' => $isEn
+                    ? 'Buying Property in ' . $marketData['name']['en'] . ': Guides for Bangladeshis & NRBs | PropertyKoi'
+                    : $marketData['name']['bn_in'] . ' প্রপার্টি কেনার গাইড — বাংলাদেশি ও প্রবাসীদের জন্য | PropertyKoi',
+                'description' => $isEn
+                    ? 'Step-by-step guides on buying property in ' . $marketData['name']['en'] . ': process, title deed checks, room formats, cities, costs and safe payments.'
+                    : $marketData['name']['bn_in'] . ' প্রপার্টি কেনার ধাপ, দলিল যাচাই, রুম ফরম্যাট, শহর বাছাই, খরচ ও নিরাপদ পেমেন্ট নিয়ে বাংলায় গাইড।',
+                'url' => InternationalSeoService::localizedUrl($path, app()->getLocale()),
+                'alternates' => InternationalSeoService::hreflangAlternates($path),
+                'robots' => MarketService::isLive($marketData['code']) && $guides->isNotEmpty() ? 'index, follow' : 'noindex, follow',
+                'geo' => ['region' => $marketData['code'], 'placename' => $marketData['name']['en']],
+                'schema' => [
+                    '@context' => 'https://schema.org',
+                    '@graph' => [
+                        $this->withoutContext(InternationalSeoService::breadcrumbSchema($breadcrumbs)),
+                        $itemList,
+                    ],
+                ],
+            ],
+            'isPreview' => !MarketService::isLive($marketData['code']),
+        ]);
+    }
+
     public function show(string $market, string $slug): View
     {
         $marketData = $this->resolveMarket($market);
@@ -266,7 +324,8 @@ class InternationalPropertyController extends Controller
 
         $guides = Guide::published()
             ->where(function (Builder $q) use ($marketData) {
-                $q->where('title', 'like', '%' . $marketData['name']['en'] . '%')
+                $q->where('market', $marketData['code'])
+                    ->orWhere('title', 'like', '%' . $marketData['name']['en'] . '%')
                     ->orWhere('title', 'like', '%' . $marketData['name']['bn'] . '%');
             })
             ->latest('updated_at')

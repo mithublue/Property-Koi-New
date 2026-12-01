@@ -249,7 +249,10 @@
 
     @if($guides->count())
         <section class="max-w-6xl mx-auto px-4 mt-10" aria-labelledby="guides-heading">
-            <h2 id="guides-heading" class="text-lg sm:text-xl font-extrabold text-slate-900 mb-3">{{ $t('গাইড', 'Guides') }}</h2>
+            <div class="flex items-baseline justify-between mb-3">
+                <h2 id="guides-heading" class="text-lg sm:text-xl font-extrabold text-slate-900">{{ $t('গাইড', 'Guides') }}</h2>
+                <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/guides', $localePrefix) }}" class="text-sm font-semibold text-rose-700 hover:underline">{{ $t('সব গাইড', 'All guides') }} →</a>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 @foreach($guides as $guide)
                     <a href="{{ route('guides.show', $guide->slug) }}" class="block bg-white border border-slate-200 rounded-2xl p-4 hover:border-rose-300">

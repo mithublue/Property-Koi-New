@@ -128,6 +128,7 @@ class SitemapController extends Controller
             $paths = [
                 [$market['slug'], $lastmod, '0.9'],
                 [$market['slug'] . '/chahida', $lastmod, '0.7'],
+                [$market['slug'] . '/guides', $lastmod, '0.7'],
                 [$market['slug'] . '/rental-yield-calculator', $lastmod, '0.7'],
             ];
             if ($code === 'TR') {

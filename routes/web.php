@@ -136,6 +136,8 @@ foreach (['bn' => '', 'en' => 'en'] as $urlLocale => $urlPrefix) {
                 ->whereIn('market', $internationalMarkets)->name('hub');
             Route::get('/{market}/property/{slug}', [InternationalPropertyController::class, 'show'])
                 ->whereIn('market', $internationalMarkets)->name('show');
+            Route::get('/{market}/guides', [InternationalPropertyController::class, 'guides'])
+                ->whereIn('market', $internationalMarkets)->name('guides');
             Route::get('/{market}/cost-calculator', [InternationalCalculatorController::class, 'cost'])
                 ->whereIn('market', $internationalMarkets)->name('calculator.cost');
             Route::get('/{market}/rental-yield-calculator', [InternationalCalculatorController::class, 'rentalYield'])
@@ -270,6 +272,23 @@ Route::get('/api/cron/sync-sheets', function (Request $request) {
     ]);
 });
 
+// International FX rates (for hosts without a scheduler). Runs only when admin enabled auto sync.
+Route::get('/api/cron/sync-fx', function (Request $request) {
+    $secret = env('CRON_SECRET', 'propertykoi_cron_secret_2026');
+    if ($request->query('key') !== $secret) {
+        abort(403, 'Unauthorized cron key.');
+    }
+    if (!\App\Services\ExchangeRateSyncService::isEnabled()) {
+        return response()->json(['status' => 'skipped', 'reason' => 'fx_auto_sync disabled']);
+    }
+    $result = \App\Services\ExchangeRateSyncService::sync();
+    return response()->json([
+        'status' => $result['success'] ? 'success' : 'error',
+        'result' => $result,
+        'timestamp' => now()->toIso8601String(),
+    ]);
+});
+
 // ==========================================
 // 10. ADMIN DASHBOARD & MANAGEMENT (PREFIX: backend)
 // ==========================================
@@ -283,6 +302,7 @@ Route::prefix('backend')->name('admin.')->middleware(['admin.access', 'all.count
     Route::post('/international', [AdminInternationalPropertyController::class, 'store'])->name('international.store');
     Route::get('/international/markets', [AdminMarketSettingsController::class, 'index'])->name('international.markets');
     Route::post('/international/markets', [AdminMarketSettingsController::class, 'updateSettings'])->name('international.markets.update');
+    Route::post('/international/rates/sync', [AdminMarketSettingsController::class, 'syncRates'])->name('international.rates.sync');
     Route::post('/international/facts', [AdminMarketSettingsController::class, 'storeFact'])->name('international.facts.store');
     Route::put('/international/facts/{fact}', [AdminMarketSettingsController::class, 'updateFact'])->name('international.facts.update');
     Route::delete('/international/facts/{fact}', [AdminMarketSettingsController::class, 'destroyFact'])->name('international.facts.destroy');

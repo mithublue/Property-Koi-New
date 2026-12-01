@@ -13,6 +13,9 @@
     @if(session('success'))
         <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold">{{ session('success') }}</div>
     @endif
+    @if(session('error'))
+        <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm font-semibold">{{ session('error') }}</div>
+    @endif
     @if($errors->any())
         <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm"><ul class="list-disc pl-5">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
     @endif
@@ -39,7 +42,11 @@
 
         <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">এক্সচেঞ্জ রেট (১ ইউনিট = কত টাকা)</h3>
-            <p class="text-xs text-slate-600">শুধু "≈ ৳" আনুমানিক হিসাব দেখাতে ব্যবহার হয়। খালি রাখলে টাকার হিসাব দেখাবে না। সর্বশেষ আপডেট: <strong>{{ $ratesUpdatedAt ?: 'কখনো না' }}</strong></p>
+            <p class="text-xs text-slate-600">শুধু "≈ ৳" আনুমানিক হিসাব দেখাতে ব্যবহার হয়। খালি রাখলে টাকার হিসাব দেখাবে না। সর্বশেষ আপডেট: <strong>{{ $ratesUpdatedAt ?: 'কখনো না' }}</strong> ({{ $ratesSource }})</p>
+            <label class="flex items-center gap-2 text-sm font-semibold">
+                <input type="checkbox" name="fx_auto_sync" value="1" @checked($fxAutoSync) class="w-4 h-4 accent-emerald-600">
+                প্রতিদিন সকাল ৬টায় অটো আপডেট (open.er-api.com থেকে)
+            </label>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 @foreach($rates as $currency => $rate)
                     <div>
@@ -51,6 +58,11 @@
         </section>
 
         <button class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">💾 মার্কেট সেটিংস সংরক্ষণ</button>
+    </form>
+
+    <form method="POST" action="{{ route('admin.international.rates.sync') }}">
+        @csrf
+        <button class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50">🔄 এখনই রেট আপডেট করুন</button>
     </form>
 
     <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">

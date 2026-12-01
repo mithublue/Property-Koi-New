@@ -197,7 +197,8 @@ Route::get('/firebase-messaging-sw.js', function () {
     ]);
 });
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
-Route::get('/property-sitemap.xml', [SitemapController::class, 'sitemap']);
+// Duplicate of /sitemap.xml — consolidated (international roadmap Phase 0).
+Route::redirect('/property-sitemap.xml', '/sitemap.xml', 301);
 Route::get('/{key}.txt', [SitemapController::class, 'indexnow'])->where('key', '[a-zA-Z0-9_-]{16,64}');
 
 // ==========================================

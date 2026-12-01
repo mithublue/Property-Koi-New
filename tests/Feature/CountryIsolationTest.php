@@ -101,6 +101,31 @@ class CountryIsolationTest extends TestCase
         $this->assertTrue($old->isStale());
     }
 
+    public function test_international_seo_helpers(): void
+    {
+        $usd = $this->makeLandProperty(['country' => 'TR', 'currency' => 'USD', 'area' => 'Istanbul'], 450000);
+        \App\Models\Setting::set('fx_rate_usd_bdt', 120);
+
+        $schema = \App\Services\InternationalSeoService::listingSchema($usd, 'https://example.test/turkey/property/x');
+        $this->assertSame('USD', $schema['offers']['priceCurrency']);
+        $this->assertEquals(450000, $schema['offers']['price']);
+        $this->assertSame('TR', $schema['contentLocation']['address']['addressCountry']);
+        $this->assertStringNotContainsString('৳', json_encode($schema, JSON_UNESCAPED_UNICODE));
+
+        $alternates = \App\Services\InternationalSeoService::hreflangAlternates('turkey/istanbul');
+        $this->assertSame(url('turkey/istanbul'), $alternates['bn']);
+        $this->assertSame(url('en/turkey/istanbul'), $alternates['en']);
+        $this->assertSame($alternates['bn'], $alternates['x-default']);
+
+        $this->assertFalse(\App\Services\InternationalSeoService::shouldIndexHub(2, 0));
+        $this->assertTrue(\App\Services\InternationalSeoService::shouldIndexHub(6, 0));
+    }
+
+    public function test_duplicate_property_sitemap_redirects_to_main_sitemap(): void
+    {
+        $this->get('/property-sitemap.xml')->assertStatus(301)->assertRedirect('/sitemap.xml');
+    }
+
     public function test_bd_live_property_is_visible_on_public_pages_and_sitemap(): void
     {
         $property = $this->makeLandProperty();

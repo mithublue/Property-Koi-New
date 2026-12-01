@@ -525,7 +525,7 @@
                              x-transition:leave-end="opacity-0 scale-95"
                              class="absolute right-0 mt-1.5 w-36 bg-white rounded-xl shadow-lg border border-slate-200 py-1 z-50 divide-y divide-slate-100"
                              style="display: none;">
-                            @foreach($supported_locales as $code => $locale)
+                            @foreach(($supported_locales ?? \App\Services\LocalizationService::getSupportedLocales()) as $code => $locale)
                                 <button type="button" 
                                         onclick="switchLanguage('{{ $code }}')"
                                         class="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold transition hover:bg-emerald-50 hover:text-emerald-700 text-left cursor-pointer {{ app()->getLocale() === $code ? 'text-emerald-600 bg-emerald-50/50 font-bold' : 'text-slate-700' }}">
@@ -596,7 +596,7 @@
                     <span>Language / ভাষা</span>
                 </span>
                 <div class="inline-flex rounded-lg bg-white p-0.5 border border-slate-200">
-                    @foreach($supported_locales as $code => $locale)
+                    @foreach(($supported_locales ?? \App\Services\LocalizationService::getSupportedLocales()) as $code => $locale)
                         <button type="button"
                                 onclick="switchLanguage('{{ $code }}')"
                                 class="px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer {{ app()->getLocale() === $code ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">

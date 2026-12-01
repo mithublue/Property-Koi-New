@@ -223,6 +223,9 @@
                                         <span class="text-xs font-semibold text-slate-800">
                                             {{ $typeIcon }} {{ ucfirst($ld->property_type) }}
                                         </span>
+                                        @if(($ld->country ?? 'BD') !== 'BD')
+                                            <span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 inline-flex items-center gap-1"><x-market-flag :code="$ld->country" class="w-4 h-3" />{{ $ld->country }} · {{ $ld->purpose }}</span>
+                                        @endif
                                     </div>
                                     <div class="text-[11px] text-slate-500 mt-0.5">
                                         📍 {{ $areaStr }}
@@ -389,6 +392,10 @@
                                     <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-800"
                                           x-text="getPropertyTypeLabel(demand.property_type)">
                                     </span>
+                                    <template x-if="demand.country && demand.country !== 'BD'">
+                                        <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200"
+                                              x-text="'🌍 ' + demand.country + ' · ' + (demand.purpose || '')"></span>
+                                    </template>
 
                                     <!-- Match Count Badge -->
                                     <template x-if="demand.matches_count > 0">
@@ -445,7 +452,7 @@
 
                                         <div>
                                             <span class="text-slate-400 text-[10px] block">বাজেট পরিসীমা:</span>
-                                            <span class="font-bold text-slate-800" x-text="formatBudget(demand.min_budget, demand.max_budget)"></span>
+                                            <span class="font-bold text-slate-800" x-text="formatBudget(demand.min_budget, demand.max_budget, demand.budget_currency)"></span>
                                         </div>
 
                                         <div>
@@ -741,8 +748,12 @@ function demandManager() {
             return blocks;
         },
 
-        formatBudget(min, max) {
+        formatBudget(min, max, currency) {
             if (!min && !max) return 'আলোচনা সাপেক্ষ';
+            if (currency && currency !== 'BDT') {
+                const fmt = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });
+                return currency + ' ' + (min ? fmt(min) : '0') + ' - ' + (max ? fmt(max) : 'max');
+            }
             const fMin = min ? (min / 100000).toFixed(1) + ' লাখ' : '০';
             const fMax = max ? (max / 100000).toFixed(1) + ' লাখ' : 'সর্বোচ্চ';
             return `৳ ${fMin} - ${fMax}`;

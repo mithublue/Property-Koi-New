@@ -88,8 +88,7 @@ class BuyerDemandMatchService
      */
     public static function matchNewProperty(Property $property): array
     {
-        // BD demands only. Foreign (TR/MY) matching comes in roadmap Phase 2.
-        if ($property->status !== 'live' || !$property->isBangladesh()) {
+        if ($property->status !== 'live') {
             return [
                 'matched_demands' => 0,
                 'push_sent'       => 0,
@@ -100,9 +99,14 @@ class BuyerDemandMatchService
             ];
         }
 
-        $property->loadMissing(['land', 'flat', 'share', 'commercial', 'media']);
+        $property->loadMissing($property->isBangladesh()
+            ? ['land', 'flat', 'share', 'commercial', 'media']
+            : ['internationalDetail', 'media']);
 
-        $demands = BuyerDemand::where('status', 'active')->get();
+        // Only demands for the listing's own country (BD demands never see TR/MY listings and vice versa).
+        $demands = BuyerDemand::where('status', 'active')
+            ->where('country', strtoupper($property->country ?: 'BD'))
+            ->get();
         $matchedCount = 0;
         $pushSent = 0;
         $emailSent = 0;
@@ -170,6 +174,10 @@ class BuyerDemandMatchService
 
     public static function findMatchingPropertiesForRequirement(BuyerDemand $demand): array
     {
+        if (strtoupper((string) ($demand->country ?: 'BD')) !== 'BD') {
+            return InternationalDemandMatchService::findMatches($demand);
+        }
+
         $query = Property::with(['land', 'flat', 'share', 'commercial', 'media'])
             ->where('status', 'live');
 
@@ -403,7 +411,7 @@ class BuyerDemandMatchService
         $topProp = $topMatch['property'];
         $matchCount = count($matches);
         $siteName = config('app.name', 'PropertyKoi');
-        $detailUrl = url('/property/' . $topProp->slug);
+        $detailUrl = $topProp->publicUrl();
 
         // 1. Web Push Notification via FCM
         if (in_array('push', $channels, true)) {

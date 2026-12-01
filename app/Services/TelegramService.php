@@ -219,7 +219,7 @@ class TelegramService
             $priceStr = $p->formatted_price ?: 'আলোচনা সাপেক্ষ';
             $locStr = ($p->area ?: 'আফতাবনগর') . ($p->block ? ' • ব্লক ' . $p->block : ($p->sub_area ? ' • ' . $p->sub_area : ''));
             $score = $match['score'] ?? 100;
-            $detailUrl = url('/property/' . $p->slug);
+            $detailUrl = $p->publicUrl();
 
             $text .= "<b>{$i}. {$p->title}</b>\n";
             $text .= "📍 অবস্থান: {$locStr}\n";

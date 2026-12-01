@@ -182,7 +182,11 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($matches as $m)
-                    <x-property-card :property="$m['property']" />
+                    @if($m['property']->isBangladesh())
+                        <x-property-card :property="$m['property']" />
+                    @else
+                        <x-intl-property-card :property="$m['property']" />
+                    @endif
                 @endforeach
             </div>
         </div>
@@ -302,7 +306,7 @@
             const firstPropTitle = @json($matches[0]['property']->title ?? '');
             const title2 = '🎯 ' + matchCount + 'টি নতুন প্রপার্টি ম্যাচ অ্যালার্ট!';
             const body2 = 'আপনার চাহিদার সাথে মিলে এমন ' + matchCount + 'টি প্রপার্টি পাওয়া গেছে।' + (firstPropTitle ? ' প্রথমটি: ' + firstPropTitle : '');
-            const url2 = @json(url('/property/' . ($matches[0]['property']->slug ?? '')));
+            const url2 = @json(isset($matches[0]['property']) ? $matches[0]['property']->publicUrl() : url('/'));
             showSelfContainedToast(title2, body2, url2);
             triggerNativeNotification(title2, body2, url2);
         }, 2200);

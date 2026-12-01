@@ -10,6 +10,14 @@
     $defaultMode = $errors->any() ? 'form' : 'prompt';
 @endphp
 
+@if(\App\Services\MarketService::isLive('TR'))
+    <a href="{{ \App\Services\InternationalSeoService::localizedUrl('turkey/chahida', $en ? 'en' : 'bn') }}"
+       class="flex items-center justify-center gap-2 px-4 py-2.5 bg-rose-50 border-b border-rose-100 text-rose-800 text-sm font-semibold hover:bg-rose-100">
+        <x-market-flag code="TR" class="w-5 h-3.5" />
+        {{ $en ? 'Looking for property in Turkey? Tell us here →' : 'তুরস্কে প্রপার্টি খুঁজছেন? এখানে জানান →' }}
+    </a>
+@endif
+
 <div class="w-full bg-[#fdfbf7] min-h-[calc(100vh-80px)] flex flex-col justify-between"
      x-data="{
         intakeMode: '{{ $defaultMode }}',

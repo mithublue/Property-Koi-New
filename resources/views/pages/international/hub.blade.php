@@ -89,6 +89,9 @@
                    class="min-h-12 inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">
                     <span aria-hidden="true">💬</span>{{ $t('WhatsApp-এ কথা বলুন', 'Chat on WhatsApp') }}
                 </a>
+                <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/chahida', $localePrefix) }}" class="min-h-12 inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm">
+                    📝 {{ $t('আপনার চাহিদা জানান', 'Tell us what you need') }}
+                </a>
                 <a href="#listings" class="min-h-12 inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-white border border-slate-300 hover:border-rose-400 text-slate-800 font-bold text-sm">
                     {{ $t('লিস্টিং দেখুন', 'See listings') }} <span aria-hidden="true">↓</span>
                 </a>
@@ -180,6 +183,8 @@
                 <p class="text-sm text-slate-600 mt-1">{{ $t('আপনার বাজেট ও পছন্দ জানান — পার্টনার ডেভেলপারদের কাছ থেকে অপশন এনে দেব।', 'Tell us your budget and needs — we will bring options from partner developers.') }}</p>
                 <a href="https://wa.me/{{ $whatsappNumber }}?text={{ $whatsappText }}" target="_blank" rel="noopener"
                    class="mt-4 min-h-11 inline-flex items-center gap-2 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">💬 {{ $t('WhatsApp-এ জানান', 'Tell us on WhatsApp') }}</a>
+                <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/chahida', $localePrefix) }}"
+                   class="mt-2 sm:mt-4 sm:ml-2 min-h-11 inline-flex items-center gap-2 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">📝 {{ $t('চাহিদা ফর্ম পূরণ করুন', 'Fill the request form') }}</a>
             </div>
         @endif
     </section>

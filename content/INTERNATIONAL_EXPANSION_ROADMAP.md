@@ -23,7 +23,7 @@ children's study, USD/MYR rental income), **without breaking the Bangladesh (BD)
 |---|---|---|
 | 0 | Foundation: country column, BD guard, money formatting, market facts, SEO infra. **No visible change for BD users.** | Done (branch `feature/intl-phase-0`, not merged) |
 | 1 | **Turkey** first (owner decision 2026-12-01): hub `/turkey`, city pages, listing pages, inquiry + video-tour request (timezone aware), admin | Built, NOT live (branch `feature/intl-phase-1-turkey`) |
-| 2 | Chahida: country + purpose (citizenship / MM2H / study / rental income); country-aware matching | Not started |
+| 2 | Chahida: country + purpose (citizenship / MM2H / study / rental income); country-aware matching | Built (same branch), not live |
 | 3 | Calculators (TR cost + citizenship, MY foreign-buyer + stamp duty, rental yield) reading `market_facts` | Not started |
 | 4 | Guide series, live currency rates, second country | Not started |
 
@@ -141,10 +141,27 @@ What exists (all on `feature/intl-phase-1-turkey`):
 6. Run migrations on production **after a DB backup**, merge branches, `npm run build` is already committed.
 7. Then add the Markets section to `public/llms.txt` and submit the sitemap again in Search Console.
 
-**Not done yet (next):** Chahida country + purpose (Phase 2), calculators (Phase 3), Turkey guide series and
+**Not done yet (next):** calculators (Phase 3), Turkey guide series and
 `/turkey/guides` URL (Phase 4), Malaysia hub text (hub hero/FAQ are Turkey-specific today), admin visual check of the
 international form in a browser (covered by tests only), the site chat widget popup can cover the mobile
 "video tour" pill until dismissed (existing widget behaviour).
+
+## 5d. Phase 2 — International Chahida (built 2026-12-03, same branch)
+
+- Separate short form per market: `/turkey/chahida`, `/en/turkey/chahida` (`InternationalDemandController`,
+  view `pages/international/chahida`). The BD Chahida wizard is untouched except a "Turkey?" banner shown only when TR is live.
+- Saves `BuyerDemand` with `country = TR`, `budget_currency = USD` (new column, migration `2026_12_03_000001`),
+  `purpose`, `preferred_areas` = cities, and `criteria_details`: `room_formats`, `completion`, `citizenship_required`,
+  `installment_required`, `buyer_country`, `buyer_timezone`, `contact_channel`, `locale`. Redirects to the normal
+  `/chahida/{code}` success page (now shows `intl-property-card` for foreign matches).
+- Matching: `BuyerDemandMatchService::findMatchingPropertiesForRequirement` delegates non-BD demands to
+  `InternationalDemandMatchService` (city, budget with FX conversion, rooms, completion; hard filters citizenship /
+  installment). `matchNewProperty` now runs for TR/MY listings but only against demands of the same country.
+  BD demands can never match TR listings and vice versa (tested).
+- Notification links use `Property::publicUrl()` (push, WhatsApp text, Telegram, both demand emails) — BD URLs unchanged.
+- Admin demands page shows a country + purpose badge and USD budgets.
+- Tests: `InternationalChahidaTest` (8). Suite: 181 green. Browser-checked on mobile (form, chips, submit → success page with matches).
+- Local MySQL migrated (backup in `D:\laragon\www\projects\real-estate\db-backups\`).
 
 ## 5b. UI / UX rules (owner priority: maximum comfort)
 
@@ -177,6 +194,7 @@ Buyers are used to different conventions per country. Meet them where they are, 
 
 | Date | Agent | Step | Notes |
 |---|---|---|---|
+| 2026-12-03 | Claude Code | Phase 2 built | International Chahida + country-aware matching on `feature/intl-phase-1-turkey`. 181 tests green. Next: Phase 3 calculators. |
 | 2026-12-02 | Claude Code | Phase 1 Turkey built | On `feature/intl-phase-1-turkey`: data model, admin, public hub/city/listing (bn+en), inquiry/video tour, SEO/AEO, sitemap. 173 tests green, browser-checked on scratch DB. Turkey NOT live; see 5c owner checklist. Not merged. |
 | 2026-12-01 | Claude Code | Phase 0 complete | Steps 0.1–0.9 done on `feature/intl-phase-0`, 158 tests green. Migrations NOT yet run on any real DB (checked with `migrate --pretend` on MySQL). Not merged to `develop`. Next: owner picks first country → Phase 1. |
 | 2026-12-01 | Claude Code | Setup | Branch `feature/intl-phase-0` created, baseline 147 tests green, this roadmap written. |

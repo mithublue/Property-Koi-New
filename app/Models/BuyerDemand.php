@@ -25,6 +25,7 @@ class BuyerDemand extends Model
         'max_size',
         'min_budget',
         'max_budget',
+        'budget_currency',
         'purpose',
         'purchase_timeline',
         'status',

@@ -27,6 +27,7 @@ use App\Http\Controllers\CompareController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InteractionController;
+use App\Http\Controllers\InternationalDemandController;
 use App\Http\Controllers\InternationalPropertyController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PortalController;
@@ -134,10 +135,16 @@ foreach (['bn' => '', 'en' => 'en'] as $urlLocale => $urlPrefix) {
                 ->whereIn('market', $internationalMarkets)->name('hub');
             Route::get('/{market}/property/{slug}', [InternationalPropertyController::class, 'show'])
                 ->whereIn('market', $internationalMarkets)->name('show');
+            Route::get('/{market}/chahida', [InternationalDemandController::class, 'create'])
+                ->whereIn('market', $internationalMarkets)->name('chahida');
             Route::get('/{market}/{city}', [InternationalPropertyController::class, 'city'])
                 ->whereIn('market', $internationalMarkets)->where('city', '[a-z0-9-]+')->name('city');
         });
 }
+Route::post('/{market}/chahida', [InternationalDemandController::class, 'store'])
+    ->whereIn('market', $internationalMarkets)
+    ->middleware('throttle:10,1')
+    ->name('intl.chahida.store');
 Route::post('/{market}/property/{slug}/inquiry', [InternationalPropertyController::class, 'inquiry'])
     ->whereIn('market', $internationalMarkets)
     ->middleware('throttle:10,1')

@@ -108,6 +108,22 @@ class CountryIsolationTest extends TestCase
         $this->get('/sitemap.xml')->assertOk()->assertDontSee('istanbul-leak-check-listing', false);
     }
 
+    public function test_foreign_property_triggers_no_bd_side_effects(): void
+    {
+        $foreign = $this->makeLandProperty(['country' => 'TR', 'currency' => 'USD']);
+
+        $match = \App\Services\BuyerDemandMatchService::matchNewProperty($foreign);
+        $this->assertSame(0, $match['matched_demands']);
+
+        $facebook = \App\Services\FacebookAutoPostService::postProperty($foreign);
+        $this->assertFalse($facebook['success']);
+        $this->assertStringContainsString('non-BD', $facebook['error']);
+
+        $telegram = \App\Services\TelegramService::sendPropertyPublishedAlert($foreign);
+        $this->assertFalse($telegram['success']);
+        $this->assertStringContainsString('non-BD', $telegram['error']);
+    }
+
     public function test_admin_can_open_foreign_property_and_scope_resets_after_request(): void
     {
         $foreign = $this->makeLandProperty(['country' => 'MY', 'currency' => 'MYR', 'title' => 'KLCC Condo Admin Check']);

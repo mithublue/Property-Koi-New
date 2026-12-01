@@ -88,7 +88,8 @@ class BuyerDemandMatchService
      */
     public static function matchNewProperty(Property $property): array
     {
-        if ($property->status !== 'live') {
+        // BD demands only. Foreign (TR/MY) matching comes in roadmap Phase 2.
+        if ($property->status !== 'live' || !$property->isBangladesh()) {
             return [
                 'matched_demands' => 0,
                 'push_sent'       => 0,

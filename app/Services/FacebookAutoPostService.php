@@ -27,6 +27,13 @@ class FacebookAutoPostService
      */
     public static function postProperty(Property $property, ?string $customCaption = null, ?string $customImageUrl = null): array
     {
+        if (!$property->isBangladesh()) {
+            return [
+                'success' => false,
+                'error'   => 'International (non-BD) property Facebook-এ অটো পোস্ট হয় না।',
+            ];
+        }
+
         if (!self::isConfigured()) {
             return [
                 'success' => false,

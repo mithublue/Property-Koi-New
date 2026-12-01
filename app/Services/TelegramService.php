@@ -317,6 +317,10 @@ class TelegramService
      */
     public static function sendPropertyPublishedAlert(Property $property, ?SellerVoiceSubmission $fromVoice = null, string $sourceLabel = 'API / Automation'): array
     {
+        if (!$property->isBangladesh()) {
+            return ['success' => false, 'error' => 'Skipped: international (non-BD) property.'];
+        }
+
         $publicUrl = route('property.show', $property->slug);
         $adminEditUrl = route('admin.properties.edit', $property->id);
         $title = e($property->title);

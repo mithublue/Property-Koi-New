@@ -6,7 +6,7 @@
 
 - Owner: Property Koi
 - Started: 2026-12-01
-- Working branch: `feature/intl-phase-0` (from `develop`)
+- Branches: `feature/intl-phase-0` (from `develop`) → `feature/intl-phase-1-turkey` (from phase-0). Neither merged yet.
 - Baseline before Phase 0: 147 tests passing (`php artisan test`)
 
 ---
@@ -22,7 +22,7 @@ children's study, USD/MYR rental income), **without breaking the Bangladesh (BD)
 | Phase | What | Status |
 |---|---|---|
 | 0 | Foundation: country column, BD guard, money formatting, market facts, SEO infra. **No visible change for BD users.** | Done (branch `feature/intl-phase-0`, not merged) |
-| 1 | First country live (pick the one with a partner developer): hub `/turkey` or `/malaysia`, project/listing pages, inquiry, video-tour booking (timezone aware) | Not started |
+| 1 | **Turkey** first (owner decision 2026-12-01): hub `/turkey`, city pages, listing pages, inquiry + video-tour request (timezone aware), admin | Built, NOT live (branch `feature/intl-phase-1-turkey`) |
 | 2 | Chahida: country + purpose (citizenship / MM2H / study / rental income); country-aware matching | Not started |
 | 3 | Calculators (TR cost + citizenship, MY foreign-buyer + stamp duty, rental yield) reading `market_facts` | Not started |
 | 4 | Guide series, live currency rates, second country | Not started |
@@ -91,7 +91,7 @@ children's study, USD/MYR rental income), **without breaking the Bangladesh (BD)
 - [x] 0.9 Leak tests: TR/MY property → 404 on `/property/{slug}`, absent from `/`, `/properties`, `/land-search`,
       sitemap; no matching / FB / Telegram; admin can still edit it. Full suite: 158 tests green.
 
-### Deferred to Phase 1 (not done in Phase 0)
+### Deferred from Phase 0 → done in Phase 1 (see section 5c)
 
 - Admin property form: country + currency selector, international detail table (`property_international_details`:
   room format 2+1, net/gross m², tenure freehold/leasehold, bumi lot, tapu status, installment, citizenship/MM2H flags).
@@ -100,6 +100,51 @@ children's study, USD/MYR rental income), **without breaking the Bangladesh (BD)
 - Exclude URL-locale pages from the localStorage language redirect in `layouts/app.blade.php` (~line 987).
 - Routes `/turkey…`, `/en/turkey…`, international sitemap, `llms.txt` Markets section.
 - Visit booking `visit_mode` (physical / video) + timezone-aware slots.
+
+## 5c. Phase 1 — Turkey (built 2026-12-01/02, not live)
+
+What exists (all on `feature/intl-phase-1-turkey`):
+
+- **Data**: `property_international_details` (listing kind, city/district/side, room format, net/gross m², sqft,
+  floor, price, starting-from, completion, tapu, citizenship/residence flags, tenure/lease (MY), furnishing,
+  installment, partner, documents seen, video tour, amenities, nearby). `leads` got `purpose`, `buyer_country`,
+  `buyer_timezone`, `contact_channel`, `preferred_call_at` (UTC). `properties.type` for intl = `flat` or `commercial`
+  (BD enum stays valid). `Property::publicUrl()`, `market_slug`, `raw_price`/`size` read the intl detail for non-BD.
+- **Go-live switch**: `App\Services\MarketService::isLive('TR')` = setting `market_live_tr` (admin page).
+  Not live → pages 404 for the public, admins see a preview banner, always `noindex`.
+- **Public routes** (`routes/web.php` section 5.0, controller `InternationalPropertyController`):
+  `/turkey`, `/turkey/{city}`, `/turkey/property/{slug}` and the same under `/en/...` (`url.locale` middleware =
+  `ForceUrlLocale`; does not change the visitor's saved language). `POST /turkey/property/{slug}/inquiry`
+  (throttle 10/min) → `Lead` with `source_channel = intl_tr` + Telegram admin alert with buyer/Dhaka/Turkey times.
+- **Views**: `pages/international/hub|show`, partials `inquiry-form`, `price-block`; components
+  `intl-property-card`, `intl-legal-disclaimer` (DRAFT text), `market-flag` (inline SVG — Windows shows flag emoji as "TR").
+- **SEO/AEO**: canonical per language, hreflang bn/en/x-default (layout reads `$seo['alternates']`), geo meta per
+  market, JSON-LD `@graph` (RealEstateListing + Offer in USD, BreadcrumbList, FAQPage, CollectionPage),
+  answer-first hero, question H2s, filtered/paginated/thin pages `noindex`, sitemap adds hub/city/listing URLs in
+  bn+en with `xhtml:link` alternates **only when the market is live**. Header nav shows Turkey link only when live.
+- **Admin** (`/backend/international…`, sidebar group "ইন্টারন্যাশনাল"): list / create / edit / delete listings
+  (photos → WebP + watermark + Cloudinary like BD), and "মার্কেট, রেট ও আইনি তথ্য": live toggle, WhatsApp per market,
+  FX rates (`fx_rate_usd_bdt`, `fx_rate_try_bdt`, `fx_rate_myr_bdt`, date auto-saved), market facts CRUD with stale warning.
+  BD admin catalog/directory now query `inCountry('BD')`; BD edit of a TR listing redirects to the intl editor.
+- **Bangla grammar**: use `bn_in` / `bn_of` from `config/markets.php` ("তুরস্কে", "ইস্তাম্বুলের"), never "তুরস্ক-এ".
+- Tests: `CountryIsolationTest`, `InternationalTurkeyPagesTest`, `AdminInternationalPropertyTest`. Suite: 173 green.
+- Checked in a browser (desktop + 375px mobile) on a scratch SQLite DB: hub, listing, inquiry submit, bn→en switch.
+
+**Owner must do before switching Turkey live:**
+
+1. Approve / rewrite the disclaimer text (`resources/views/components/intl-legal-disclaimer.blade.php`).
+2. Review hub hero + FAQ wording (`InternationalPropertyController::hubFaqs`, `pages/international/hub.blade.php`),
+   especially the legal sentences about foreign ownership and Bangladesh Bank rules.
+3. Add market fact `TR / citizenship_min_investment_usd` with the official source URL (FAQ shows the number only then).
+4. Set FX rates and the Turkey WhatsApp number in admin.
+5. Add at least 6 real listings (or 2 guides) so the hub becomes indexable.
+6. Run migrations on production **after a DB backup**, merge branches, `npm run build` is already committed.
+7. Then add the Markets section to `public/llms.txt` and submit the sitemap again in Search Console.
+
+**Not done yet (next):** Chahida country + purpose (Phase 2), calculators (Phase 3), Turkey guide series and
+`/turkey/guides` URL (Phase 4), Malaysia hub text (hub hero/FAQ are Turkey-specific today), admin visual check of the
+international form in a browser (covered by tests only), the site chat widget popup can cover the mobile
+"video tour" pill until dismissed (existing widget behaviour).
 
 ## 5b. UI / UX rules (owner priority: maximum comfort)
 
@@ -123,7 +168,7 @@ Buyers are used to different conventions per country. Meet them where they are, 
 
 ## 6. Open questions for the owner
 
-- Which country first (TR or MY)? Depends on partner developer availability.
+- ~~Which country first?~~ → **Turkey** (owner, 2026-12-01).
 - Legal disclaimer text: to be approved by owner / lawyer.
 
 ---
@@ -132,5 +177,6 @@ Buyers are used to different conventions per country. Meet them where they are, 
 
 | Date | Agent | Step | Notes |
 |---|---|---|---|
+| 2026-12-02 | Claude Code | Phase 1 Turkey built | On `feature/intl-phase-1-turkey`: data model, admin, public hub/city/listing (bn+en), inquiry/video tour, SEO/AEO, sitemap. 173 tests green, browser-checked on scratch DB. Turkey NOT live; see 5c owner checklist. Not merged. |
 | 2026-12-01 | Claude Code | Phase 0 complete | Steps 0.1–0.9 done on `feature/intl-phase-0`, 158 tests green. Migrations NOT yet run on any real DB (checked with `migrate --pretend` on MySQL). Not merged to `develop`. Next: owner picks first country → Phase 1. |
 | 2026-12-01 | Claude Code | Setup | Branch `feature/intl-phase-0` created, baseline 147 tests green, this roadmap written. |

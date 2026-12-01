@@ -272,6 +272,7 @@ class InternationalPropertyController extends Controller
 
         $filters = $request->validate([
             'rooms' => 'nullable|string|max:10',
+            'beds' => 'nullable|integer|min:1|max:10',
             'max_price' => 'nullable|numeric|min:0',
             'status' => 'nullable|in:' . implode(',', PropertyInternationalDetail::COMPLETION_STATUSES),
             'citizenship' => 'nullable|boolean',
@@ -289,6 +290,9 @@ class InternationalPropertyController extends Controller
                 }
                 if (!empty($filters['rooms'])) {
                     $q->where('room_format', $filters['rooms']);
+                }
+                if (!empty($filters['beds'])) {
+                    $filters['beds'] >= 4 ? $q->where('bedrooms', '>=', 4) : $q->where('bedrooms', $filters['beds']);
                 }
                 if (!empty($filters['max_price'])) {
                     $q->where('price', '<=', $filters['max_price']);
@@ -356,8 +360,8 @@ class InternationalPropertyController extends Controller
                 ? "Property for Sale {$placeIn} for Bangladeshis & NRBs | PropertyKoi"
                 : "{$placeIn} ফ্ল্যাট ও প্রপার্টি কিনুন — বাংলাদেশি ও প্রবাসীদের জন্য | PropertyKoi",
             'description' => $isEn
-                ? "Apartments and villas {$placeIn} with prices in USD and approximate BDT, citizenship and installment options, live video tours and Bangla support for Bangladeshi and NRB buyers."
-                : "{$placeIn} অ্যাপার্টমেন্ট ও ভিলা — ডলারে দাম ও আনুমানিক টাকায় হিসাব, নাগরিকত্ব ও কিস্তি সুবিধার তথ্য, লাইভ ভিডিও ট্যুর এবং বাংলায় সহায়তা।",
+                ? "Apartments and condos {$placeIn} with prices in {$marketData['currency']} and approximate BDT, eligibility and payment options, live video tours and Bangla support for Bangladeshi and NRB buyers."
+                : "{$placeIn} অ্যাপার্টমেন্ট ও কন্ডো — {$marketData['currency']}-তে দাম ও আনুমানিক টাকায় হিসাব, যোগ্যতা ও পেমেন্ট সুবিধার তথ্য, লাইভ ভিডিও ট্যুর এবং বাংলায় সহায়তা।",
             'keywords' => $isEn
                 ? "property {$placeIn}, buy flat in {$marketData['name']['en']} from Bangladesh, {$marketData['name']['en']} citizenship by investment, NRB property {$marketData['name']['en']}"
                 : "{$placeIn} ফ্ল্যাট, {$marketData['name']['bn_in']} প্রপার্টি কেনা, {$marketData['name']['bn_of']} নাগরিকত্ব, প্রবাসী বিনিয়োগ, property in {$marketData['name']['en']}",
@@ -400,6 +404,7 @@ class InternationalPropertyController extends Controller
             'faqs' => $faqs,
             'breadcrumbs' => $breadcrumbs,
             'whatsappNumber' => $this->whatsappNumber($marketData),
+            'copy' => \App\Services\MarketCopy::hub($code, $isEn),
             'isPreview' => !MarketService::isLive($code),
         ]);
     }
@@ -477,55 +482,7 @@ class InternationalPropertyController extends Controller
      */
     protected function hubFaqs(array $marketData, bool $isEn): array
     {
-        $code = $marketData['code'];
-        $citizenshipMin = MarketFact::valueFor($code, 'citizenship_min_investment_usd');
-        $citizenshipLine = $citizenshipMin
-            ? ($isEn
-                ? 'The current minimum for citizenship by property investment is USD ' . number_format((float) $citizenshipMin) . ', plus other conditions such as a holding period and an official valuation.'
-                : 'বর্তমানে প্রপার্টি বিনিয়োগে নাগরিকত্বের ন্যূনতম সীমা USD ' . number_format((float) $citizenshipMin) . ', সাথে নির্দিষ্ট সময় ধরে রাখা ও সরকারি ভ্যালুয়েশনের মতো শর্ত প্রযোজ্য।')
-            : ($isEn
-                ? 'Citizenship requires a minimum investment amount set by the Turkish government plus conditions such as a holding period; ask us for the latest figure.'
-                : 'নাগরিকত্বের জন্য তুরস্ক সরকার নির্ধারিত ন্যূনতম বিনিয়োগ ও নির্দিষ্ট সময় ধরে রাখার মতো শর্ত আছে; সর্বশেষ অঙ্ক জানতে আমাদের জিজ্ঞেস করুন।');
-
-        if ($code !== 'TR') {
-            return [];
-        }
-
-        return $isEn ? [
-            [
-                'question' => 'Can a Bangladeshi buy property in Turkey?',
-                'answer' => 'Yes. Foreign nationals, including Bangladeshis, can buy apartments and villas in most parts of Turkey in their own name; military and security zones are excluded. Ownership is registered on a title deed (Tapu). Payment must come through legal banking channels.',
-            ],
-            [
-                'question' => 'Can I get Turkish citizenship by buying a flat?',
-                'answer' => $citizenshipLine . ' Not every listing qualifies; listings marked "Citizenship eligible" meet the price requirement, but final approval is decided by Turkish authorities.',
-            ],
-            [
-                'question' => 'Can I see the property without travelling?',
-                'answer' => 'Yes. Book a live video tour on WhatsApp, IMO, Zoom or Google Meet at a time that suits your time zone. Our partner walks through the apartment and answers questions live.',
-            ],
-            [
-                'question' => 'How do I send money from Bangladesh?',
-                'answer' => 'Bangladesh residents face Bangladesh Bank limits on sending money abroad for property. Most buyers are NRBs paying from their foreign income. Always confirm the legal route with your bank and a lawyer before paying.',
-            ],
-        ] : [
-            [
-                'question' => 'বাংলাদেশি হিসেবে কি তুরস্কে প্রপার্টি কেনা যায়?',
-                'answer' => 'হ্যাঁ। বাংলাদেশিসহ বিদেশি নাগরিকরা তুরস্কের বেশিরভাগ এলাকায় নিজের নামে ফ্ল্যাট ও ভিলা কিনতে পারেন; সামরিক ও নিরাপত্তা এলাকা বাদে। মালিকানা টাপু (Tapu) দলিলে রেজিস্ট্রি হয়। টাকা অবশ্যই বৈধ ব্যাংকিং চ্যানেলে পাঠাতে হবে।',
-            ],
-            [
-                'question' => 'ফ্ল্যাট কিনলে কি তুরস্কের নাগরিকত্ব পাওয়া যায়?',
-                'answer' => $citizenshipLine . ' সব লিস্টিং যোগ্য নয়; "নাগরিকত্ব যোগ্য" চিহ্নিত লিস্টিং দামের শর্ত পূরণ করে, তবে চূড়ান্ত অনুমোদন তুরস্ক সরকারের।',
-            ],
-            [
-                'question' => 'না গিয়েই কি প্রপার্টি দেখা যায়?',
-                'answer' => 'হ্যাঁ। আপনার সুবিধামতো সময়ে WhatsApp, IMO, Zoom বা Google Meet-এ লাইভ ভিডিও ট্যুর বুক করুন। আমাদের পার্টনার সরাসরি ফ্ল্যাট ঘুরিয়ে দেখাবেন ও প্রশ্নের উত্তর দেবেন।',
-            ],
-            [
-                'question' => 'বাংলাদেশ থেকে টাকা কীভাবে পাঠাবো?',
-                'answer' => 'বাংলাদেশে বসবাসকারীদের জন্য বিদেশে প্রপার্টি কিনতে টাকা পাঠানোয় বাংলাদেশ ব্যাংকের সীমাবদ্ধতা আছে। বেশিরভাগ ক্রেতা প্রবাসী, যারা বিদেশের আয় থেকে পেমেন্ট করেন। পেমেন্টের আগে অবশ্যই ব্যাংক ও আইনজীবীর কাছে বৈধ পদ্ধতি নিশ্চিত করুন।',
-            ],
-        ];
+        return \App\Services\MarketCopy::hubFaqs($marketData['code'], $isEn);
     }
 
     /**
@@ -536,19 +493,28 @@ class InternationalPropertyController extends Controller
     {
         $faqs = [];
 
-        $faqs[] = $isEn
-            ? [
-                'question' => 'Does this property qualify for citizenship?',
-                'answer' => $detail->citizenship_eligible
-                    ? 'This listing is marked citizenship eligible because its price meets the current investment threshold. Final approval depends on Turkish authorities, the official valuation and the holding conditions.'
-                    : 'This listing is not marked citizenship eligible. You can still buy it for living, rental income or a residence permit application, or combine purchases; ask us for options.',
-            ]
-            : [
-                'question' => 'এই প্রপার্টি কিনলে কি নাগরিকত্বের আবেদন করা যাবে?',
-                'answer' => $detail->citizenship_eligible
-                    ? 'এই লিস্টিং "নাগরিকত্ব যোগ্য" চিহ্নিত, কারণ এর দাম বর্তমান বিনিয়োগ সীমা পূরণ করে। চূড়ান্ত অনুমোদন তুরস্ক সরকার, সরকারি ভ্যালুয়েশন ও ধরে রাখার শর্তের উপর নির্ভর করে।'
-                    : 'এই লিস্টিং নাগরিকত্ব যোগ্য হিসেবে চিহ্নিত নয়। বসবাস, ভাড়া আয় বা রেসিডেন্স পারমিটের জন্য কিনতে পারেন, অথবা একাধিক প্রপার্টি মিলিয়ে কেনার উপায় জানতে আমাদের জিজ্ঞেস করুন।',
-            ];
+        if ($marketData['code'] === 'TR') {
+            $faqs[] = $isEn
+                ? [
+                    'question' => 'Does this property qualify for citizenship?',
+                    'answer' => $detail->citizenship_eligible
+                        ? 'This listing is marked citizenship eligible because its price meets the current investment threshold. Final approval depends on Turkish authorities, the official valuation and the holding conditions.'
+                        : 'This listing is not marked citizenship eligible. You can still buy it for living, rental income or a residence permit application, or combine purchases; ask us for options.',
+                ]
+                : [
+                    'question' => 'এই প্রপার্টি কিনলে কি নাগরিকত্বের আবেদন করা যাবে?',
+                    'answer' => $detail->citizenship_eligible
+                        ? 'এই লিস্টিং "নাগরিকত্ব যোগ্য" চিহ্নিত, কারণ এর দাম বর্তমান বিনিয়োগ সীমা পূরণ করে। চূড়ান্ত অনুমোদন তুরস্ক সরকার, সরকারি ভ্যালুয়েশন ও ধরে রাখার শর্তের উপর নির্ভর করে।'
+                        : 'এই লিস্টিং নাগরিকত্ব যোগ্য হিসেবে চিহ্নিত নয়। বসবাস, ভাড়া আয় বা রেসিডেন্স পারমিটের জন্য কিনতে পারেন, অথবা একাধিক প্রপার্টি মিলিয়ে কেনার উপায় জানতে আমাদের জিজ্ঞেস করুন।',
+                ];
+        } else {
+            $tenure = $detail->tenure === 'leasehold'
+                ? ($isEn ? 'leasehold' . ($detail->lease_years ? " ({$detail->lease_years} years)" : '') : 'লিজহোল্ড' . ($detail->lease_years ? " ({$detail->lease_years} বছর)" : ''))
+                : ($detail->tenure === 'freehold' ? ($isEn ? 'freehold' : 'ফ্রিহোল্ড') : null);
+            $faqs[] = $isEn
+                ? ['question' => 'Can a foreigner buy this property?', 'answer' => ($detail->foreigner_eligible ? 'This listing is marked open to foreign buyers. ' : 'This listing is not marked open to foreign buyers. ') . 'Foreign purchases need a price above the state minimum and state authority consent; your lawyer confirms both before you pay.' . ($tenure ? " Tenure: {$tenure}." : '')]
+                : ['question' => 'বিদেশি হিসেবে কি এই প্রপার্টি কেনা যাবে?', 'answer' => ($detail->foreigner_eligible ? 'এই লিস্টিং বিদেশি ক্রেতার জন্য খোলা হিসেবে চিহ্নিত। ' : 'এই লিস্টিং বিদেশি ক্রেতার জন্য চিহ্নিত নয়। ') . 'বিদেশি ক্রয়ে দাম স্টেটের ন্যূনতম সীমার উপরে হতে হবে এবং স্টেট কর্তৃপক্ষের অনুমতি লাগবে; পেমেন্টের আগে আইনজীবী দুটোই নিশ্চিত করবেন।' . ($tenure ? " মালিকানা: {$tenure}।" : '')];
+        }
 
         if ($detail->room_format) {
             $faqs[] = $isEn

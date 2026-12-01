@@ -23,7 +23,10 @@
     $facts = array_filter([
         [$t('ধরন', 'Type'), $kindLabels[$detail->listing_kind] ?? $detail->listing_kind, null],
         $detail->room_format ? [$t('রুম', 'Rooms'), $detail->room_format, $detail->roomFormatExplained($isEnglish)] : null,
+        !$detail->room_format && $detail->bedrooms ? [$t('বেডরুম', 'Bedrooms'), (string) $detail->bedrooms, null] : null,
         $detail->bathrooms ? [$t('বাথরুম', 'Bathrooms'), (string) $detail->bathrooms, null] : null,
+        $detail->size_sqft && !$detail->size_net_sqm ? [$t('সাইজ', 'Size'), number_format($detail->size_sqft) . ' sqft', '≈ ' . number_format($detail->size_sqft / 10.7639) . ' m²'] : null,
+        $detail->tenure ? [$t('মালিকানা', 'Tenure'), $detail->tenure === 'freehold' ? $t('ফ্রিহোল্ড', 'Freehold') : $t('লিজহোল্ড', 'Leasehold'), $detail->lease_years ? $detail->lease_years . ' ' . $t('বছর', 'years') : null] : null,
         $detail->size_net_sqm ? [$t('নেট সাইজ', 'Net size'), rtrim(rtrim(number_format($detail->size_net_sqm, 1), '0'), '.') . ' m²', '≈ ' . number_format(\App\Models\PropertyInternationalDetail::sqmToSqft($detail->size_net_sqm)) . ' sqft'] : null,
         $detail->size_gross_sqm ? [$t('গ্রস সাইজ', 'Gross size'), rtrim(rtrim(number_format($detail->size_gross_sqm, 1), '0'), '.') . ' m²', $t('কমন এরিয়াসহ', 'incl. common areas')] : null,
         $detail->floor_number !== null && $detail->floor_number !== '' ? [$t('ফ্লোর', 'Floor'), $detail->floor_number . ($detail->total_floors ? ' / ' . $detail->total_floors : ''), null] : null,
@@ -175,12 +178,10 @@
             </section>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                @if($market['code'] === 'TR')
-                    <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/cost-calculator', $isEnglish ? 'en' : 'bn') }}?price={{ (int) $property->raw_price }}" class="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 hover:border-rose-300">
+                                    <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/cost-calculator', $isEnglish ? 'en' : 'bn') }}?price={{ (int) $property->raw_price }}" class="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 hover:border-rose-300">
                         <span class="text-2xl" aria-hidden="true">🧮</span>
-                        <span><span class="block font-bold text-slate-900">{{ $t('এই দামে মোট খরচ কত?', 'Total cost at this price?') }}</span><span class="text-xs text-slate-600">{{ $t('দলিল ফি, ভ্যালুয়েশন, আইনজীবী সহ', 'Incl. title deed, valuation, lawyer') }}</span></span>
+                        <span><span class="block font-bold text-slate-900">{{ $t('এই দামে মোট খরচ কত?', 'Total cost at this price?') }}</span><span class="text-xs text-slate-600">{{ $t('সরকারি ফি ও আইনজীবী সহ', 'Incl. government fees and lawyer') }}</span></span>
                     </a>
-                @endif
                 <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/rental-yield-calculator', $isEnglish ? 'en' : 'bn') }}?price={{ (int) $property->raw_price }}" class="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 hover:border-rose-300">
                     <span class="text-2xl" aria-hidden="true">📈</span>
                     <span><span class="block font-bold text-slate-900">{{ $t('ভাড়া দিলে কত আয়?', 'Rental income?') }}</span><span class="text-xs text-slate-600">{{ $t('রিটার্ন ও টাকা ওঠার সময়', 'Yield and payback') }}</span></span>
@@ -198,7 +199,7 @@
                 </div>
                 <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
                     <h2 class="text-base font-extrabold text-slate-900 mb-1">{{ $t('ফ্রি ভিডিও ট্যুর বা প্রশ্ন', 'Free video tour or question') }}</h2>
-                    <p class="text-xs text-slate-600 mb-3">{{ $t('আপনার দেশের সময় অনুযায়ী সময় বেছে নিন — আমরা ঢাকা ও তুরস্কের সময় মিলিয়ে নেব।', 'Pick a time in your own time zone — we match it to Dhaka and Turkey time.') }}</p>
+                    <p class="text-xs text-slate-600 mb-3">{{ $isEnglish ? 'Pick a time in your own time zone — we match it to Dhaka and ' . $market['name']['en'] . ' time.' : 'আপনার দেশের সময় অনুযায়ী সময় বেছে নিন — আমরা ঢাকা ও ' . $market['name']['bn_of'] . ' সময় মিলিয়ে নেব।' }}</p>
                     @include('pages.international.partials.inquiry-form')
                 </div>
             </div>

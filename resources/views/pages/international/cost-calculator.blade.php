@@ -4,7 +4,10 @@
 @php
     $isEnglish = app()->getLocale() === 'en';
     $t = fn (string $bn, string $en): string => $isEnglish ? $en : $bn;
-    $citizenship = $facts['citizenship_min_investment_usd'] ?? null;
+    $currency = $market['currency'];
+    $symbol = config("markets.currencies.{$currency}.symbol", $currency);
+    $secondary = collect($market['display_currencies'] ?? [])->first(fn ($c) => $c !== $currency);
+    $isTurkey = $market['code'] === 'TR';
     $lines = collect($costFacts)->map(fn ($meta, $key) => [
         'key' => $key,
         'label' => $meta[$isEnglish ? 'en' : 'bn'],
@@ -27,16 +30,21 @@
          x-data="{
             price: {{ $prefillPrice }},
             lines: @js($lines),
-            usdBdt: @js($rates['USD']),
-            usdTry: (@js($rates['USD']) && @js($rates['TRY'])) ? @js($rates['USD']) / @js($rates['TRY']) : null,
-            citizenshipMin: @js($citizenship ? (float) $citizenship['value'] : null),
+            rateBdt: @js($rates[$currency] ?? null),
+            rateSecondary: (@js($rates[$currency] ?? null) && @js($secondary ? ($rates[$secondary] ?? null) : null)) ? @js($rates[$currency] ?? null) / @js($secondary ? ($rates[$secondary] ?? null) : null) : null,
+            secondarySymbol: @js($secondary ? config('markets.currencies.' . $secondary . '.symbol', $secondary) : ''),
+            sym: @js($symbol),
+            thresholds: @js($thresholds),
+            state: @js(array_key_first($thresholds) ?? ''),
+            get threshold() { return this.thresholds[this.state] || null; },
+            get citizenshipMin() { return this.threshold ? Number(this.threshold.value) : null; },
             isEn: @js($isEnglish),
             amount(line) { if (line.value === null || line.value === '' || isNaN(line.value)) return 0; return line.kind === 'percent' ? this.price * Number(line.value) / 100 : Number(line.value); },
             get extras() { return this.lines.reduce((sum, l) => sum + this.amount(l), 0); },
             get total() { return Number(this.price || 0) + this.extras; },
-            usd(v) { return '$' + Math.round(v).toLocaleString('en-US'); },
-            bdt(v) { if (!this.usdBdt) return ''; const b = v * this.usdBdt; return '≈ ৳' + (b >= 1e7 ? (b / 1e7).toFixed(2) + (this.isEn ? ' Crore' : ' কোটি') : (b / 1e5).toFixed(2) + (this.isEn ? ' Lac' : ' লাখ')); },
-            tl(v) { return this.usdTry ? '≈ ₺' + Math.round(v * this.usdTry).toLocaleString('en-US') : ''; },
+            usd(v) { return this.sym + (this.sym.length > 1 ? ' ' : '') + Math.round(v).toLocaleString('en-US'); },
+            bdt(v) { if (!this.rateBdt) return ''; const b = v * this.rateBdt; return '≈ ৳' + (b >= 1e7 ? (b / 1e7).toFixed(2) + (this.isEn ? ' Crore' : ' কোটি') : (b / 1e5).toFixed(2) + (this.isEn ? ' Lac' : ' লাখ')); },
+            tl(v) { return this.rateSecondary ? '≈ ' + this.secondarySymbol + Math.round(v * this.rateSecondary).toLocaleString('en-US') : ''; },
             get missing() { return this.lines.filter(l => l.value === null).length; },
          }">
 
@@ -48,8 +56,8 @@
         <div class="flex items-start gap-3">
             <x-market-flag :code="$market['code']" class="w-9 h-6 mt-1" />
             <div class="flex-1">
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">{{ $t('তুরস্কে প্রপার্টি কেনার মোট খরচ ক্যালকুলেটর', 'Turkey property buying cost calculator') }}</h1>
-                <p class="mt-2 text-slate-600">{{ $t('দামের সাথে দলিল, ভ্যালুয়েশন, আইনজীবী ও অন্যান্য খরচ যোগ করে ডলার ও আনুমানিক টাকায় মোট খরচ দেখুন। প্রতিটি হারের পাশে সোর্স ও যাচাইয়ের তারিখ আছে।', 'Add title deed, valuation, lawyer and other costs to the price and see the total in USD and approximate BDT. Every rate shows its source and verified date.') }}</p>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">{{ $isEnglish ? $market['name']['en'] . ' property buying cost calculator' : $market['name']['bn_in'] . ' প্রপার্টি কেনার মোট খরচ ক্যালকুলেটর' }}</h1>
+                <p class="mt-2 text-slate-600">{{ $isEnglish ? 'Add government fees, lawyer and other costs to the price and see the total in ' . $currency . ' and approximate BDT. Every rate shows its source and verified date.' : 'দামের সাথে সরকারি ফি, আইনজীবী ও অন্যান্য খরচ যোগ করে ' . $currency . ' ও আনুমানিক টাকায় মোট খরচ দেখুন। প্রতিটি হারের পাশে সোর্স ও যাচাইয়ের তারিখ আছে।' }}</p>
             </div>
             <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/cost-calculator', $isEnglish ? 'bn' : 'en') }}" class="text-xs font-semibold px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700 shrink-0">{{ $isEnglish ? 'বাংলায়' : 'English' }}</a>
         </div>
@@ -58,7 +66,7 @@
             <section class="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4" aria-labelledby="inputs-heading">
                 <h2 id="inputs-heading" class="text-base font-extrabold text-slate-900">{{ $t('আপনার হিসাব', 'Your numbers') }}</h2>
                 <div>
-                    <label for="price" class="block text-xs font-semibold text-slate-700 mb-1">{{ $t('প্রপার্টির দাম (USD)', 'Property price (USD)') }}</label>
+                    <label for="price" class="block text-xs font-semibold text-slate-700 mb-1">{{ $t('প্রপার্টির দাম', 'Property price') }} ({{ $currency }})</label>
                     <input id="price" type="number" min="0" step="1000" x-model.number="price" inputmode="numeric"
                            class="w-full min-h-12 px-3 rounded-xl border border-slate-300 text-lg font-bold focus:ring-2 focus:ring-rose-500 focus:outline-none">
                     <input type="range" min="50000" max="1500000" step="5000" x-model.number="price" class="w-full mt-2 accent-rose-600" aria-label="{{ $t('দাম স্লাইডার', 'Price slider') }}">
@@ -70,7 +78,7 @@
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
                                 <label :for="'f-' + line.key" class="w-full sm:w-auto sm:flex-1 text-sm font-semibold text-slate-800" x-text="line.label"></label>
                                 <div class="flex items-center gap-1">
-                                    <span x-show="line.kind === 'money'" class="text-sm text-slate-500">$</span>
+                                    <span x-show="line.kind === 'money'" class="text-sm text-slate-500">{{ $symbol }}</span>
                                     <input :id="'f-' + line.key" type="number" min="0" step="0.01" x-model.number="line.value"
                                            :placeholder="isEn ? 'enter' : 'লিখুন'"
                                            class="w-24 min-h-10 px-2 rounded-lg border border-slate-300 text-sm text-right focus:ring-2 focus:ring-rose-500 focus:outline-none">
@@ -102,13 +110,21 @@
                     </dl>
                     <p x-show="missing > 0" class="mt-3 text-[11px] text-amber-300" x-text="(isEn ? missing + ' cost line(s) have no rate yet — total may be higher.' : missing + 'টি খরচের হার এখনো নেই — মোট খরচ বেশি হতে পারে।')"></p>
 
-                    @if($citizenship)
-                        <div class="mt-4 rounded-xl p-3" :class="price >= citizenshipMin ? 'bg-emerald-500/20 border border-emerald-400/40' : 'bg-white/10 border border-white/10'">
-                            <p class="text-sm font-bold">🛂 {{ $t('নাগরিকত্বের দামের শর্ত', 'Citizenship price condition') }}</p>
-                            <p class="text-sm mt-1" x-show="price >= citizenshipMin">{{ $t('দাম বর্তমান সীমা পূরণ করে', 'Price meets the current threshold') }} (USD <span x-text="citizenshipMin.toLocaleString('en-US')"></span>)</p>
-                            <p class="text-sm mt-1" x-show="price < citizenshipMin">{{ $t('সীমা থেকে কম:', 'Short of the threshold by') }} <span class="font-bold" x-text="usd(citizenshipMin - price)"></span></p>
+                    @if(count($thresholds))
+                        @if(!$isTurkey)
+                            <label for="state" class="block mt-4 text-xs font-semibold text-slate-300">{{ $t('স্টেট', 'State') }}</label>
+                            <select id="state" x-model="state" class="mt-1 w-full min-h-10 px-2 rounded-lg bg-white/10 border border-white/20 text-sm text-white">
+                                @foreach($thresholds as $slug => $threshold)
+                                    <option value="{{ $slug }}" class="text-slate-900">{{ $market['cities'][$slug][$isEnglish ? 'en' : 'bn'] ?? $slug }}</option>
+                                @endforeach
+                            </select>
+                        @endif
+                        <div class="mt-3 rounded-xl p-3" x-show="threshold" :class="price >= citizenshipMin ? 'bg-emerald-500/20 border border-emerald-400/40' : 'bg-white/10 border border-white/10'">
+                            <p class="text-sm font-bold">{{ $isTurkey ? '🛂' : '🏷' }} <span x-text="threshold && threshold.label"></span></p>
+                            <p class="text-sm mt-1" x-show="price >= citizenshipMin">{{ $t('দাম বর্তমান সীমা পূরণ করে', 'Price meets the current minimum') }} (<span x-text="usd(citizenshipMin || 0)"></span>)</p>
+                            <p class="text-sm mt-1" x-show="price < citizenshipMin">{{ $t('সীমা থেকে কম:', 'Below the minimum by') }} <span class="font-bold" x-text="usd((citizenshipMin || 0) - price)"></span></p>
                             <p class="text-[11px] text-slate-300 mt-1">{{ $t('অন্যান্য শর্ত ও সরকারি অনুমোদন প্রযোজ্য।', 'Other conditions and government approval apply.') }}
-                                @if($citizenship['source_url'])<a href="{{ $citizenship['source_url'] }}" target="_blank" rel="noopener" class="underline">{{ $t('সোর্স', 'Source') }}</a> · {{ $citizenship['verified_at'] }}@endif
+                                <template x-if="threshold && threshold.source_url"><span><a :href="threshold.source_url" target="_blank" rel="noopener" class="underline">{{ $t('সোর্স', 'Source') }}</a> · <span x-text="threshold.verified_at"></span></span></template>
                             </p>
                         </div>
                     @endif

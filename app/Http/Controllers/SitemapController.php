@@ -131,9 +131,7 @@ class SitemapController extends Controller
                 [$market['slug'] . '/guides', $lastmod, '0.7'],
                 [$market['slug'] . '/rental-yield-calculator', $lastmod, '0.7'],
             ];
-            if ($code === 'TR') {
-                $paths[] = [$market['slug'] . '/cost-calculator', $lastmod, '0.8'];
-            }
+            $paths[] = [$market['slug'] . '/cost-calculator', $lastmod, '0.8'];
 
             $citiesWithListings = $listings->pluck('internationalDetail.city')->filter()->unique();
             foreach ($market['cities'] ?? [] as $citySlug => $names) {

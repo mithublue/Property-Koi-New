@@ -27,7 +27,7 @@ class InternationalCalculatorTest extends TestCase
             ->assertSee('তুরস্কে প্রপার্টি কেনার মোট খরচ ক্যালকুলেটর')
             ->assertSee('"@type": "WebApplication"', false)
             ->assertSee('hreflang="en"', false)
-            ->assertSee('citizenshipMin: null', false);
+            ->assertSee('thresholds: []', false);
     }
 
     public function test_cost_calculator_uses_facts_with_sources(): void
@@ -59,11 +59,17 @@ class InternationalCalculatorTest extends TestCase
         $this->get('/sitemap.xml')->assertDontSee(url('turkey/cost-calculator'), false);
     }
 
-    public function test_cost_calculator_is_turkey_only(): void
+    public function test_malaysia_cost_calculator_uses_state_minimum(): void
     {
         Setting::set('market_live_my', '1');
-        $this->get('/malaysia/cost-calculator')->assertNotFound();
-        $this->get('/malaysia/rental-yield-calculator')->assertOk();
+        $this->get('/malaysia/cost-calculator')->assertOk()->assertSee('মালয়েশিয়ায় প্রপার্টি কেনার মোট খরচ ক্যালকুলেটর')->assertSee('stamp_duty_percent', false);
+
+        MarketFact::create(['country' => 'MY', 'key' => 'foreign_min_price_myr_kuala_lumpur', 'value' => '1000000', 'value_type' => 'money', 'currency' => 'MYR', 'source_url' => 'https://example.gov.my/kl', 'verified_at' => now()]);
+        $this->get('/en/malaysia/cost-calculator?price=1200000')
+            ->assertOk()
+            ->assertSee('Foreign buyer minimum in Kuala Lumpur')
+            ->assertSee('"priceCurrency": "MYR"', false);
+        $this->get('/malaysia/rental-yield-calculator')->assertOk()->assertSee('মেইনটেন্যান্স');
     }
 
     public function test_bd_calculators_index_links_turkey_tools_when_live(): void

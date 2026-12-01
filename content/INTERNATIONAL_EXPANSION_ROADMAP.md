@@ -198,6 +198,21 @@ international form in a browser (covered by tests only), the site chat widget po
   A failed fetch keeps the old rates. Manual edits mark the source as `manual`.
 - Tests: `InternationalGuidesAndFxTest` (8). Suite: 195 green. Local MySQL migrated (backup in db-backups).
 
+## 5g. Malaysia support (built 2026-12-02, same branch, not live)
+
+- **Work happens in a separate git worktree:** `D:\laragon\www\projectseal-estate\laravel-site-intl`
+  (branch `feature/intl-phase-1-turkey`, own `vendor/`, `node_modules` is a junction). The main folder
+  `laravel-site` is on `develop` (another agent switched it) — do not switch it back without the owner.
+- `App\Services\MarketCopy`: per-market hub hero, chips, buying steps and hub FAQs (TR + MY). DRAFT wording.
+- Hub: MY shows a bedrooms filter (`beds`, 4 = 4+), budget steps in RM (`config/markets.php` `budget_steps`),
+  no citizenship filter. Listing: bedrooms, sqft (+ m²), tenure + lease years, price per sqft, MY FAQ
+  (foreign eligibility, state minimum, state consent). Chahida: RM budget, bedrooms chips, matching on bedrooms.
+- Cost calculator now works for both: MY facts `stamp_duty_percent`, `legal_fee_percent`, `state_consent_fee_myr`,
+  `agency_commission_percent`; threshold per state from `foreign_min_price_myr_<city_slug>`
+  (e.g. `foreign_min_price_myr_kuala_lumpur`) with a state picker. Rental calculator says "maintenance fee" for MY.
+- Tests: `InternationalMalaysiaTest` (3) + updated calculator test. Suite: 198 green. Browser-checked MY listing (mobile).
+- Before MY goes live: owner reviews MarketCopy MY text, adds MY market facts with sources, MY listings.
+
 ## 5b. UI / UX rules (owner priority: maximum comfort)
 
 Buyers are used to different conventions per country. Meet them where they are, then translate for BD buyers.
@@ -229,6 +244,7 @@ Buyers are used to different conventions per country. Meet them where they are, 
 
 | Date | Agent | Step | Notes |
 |---|---|---|---|
+| 2026-12-02 | Claude Code | Malaysia support | MarketCopy, MY filters/listing/Chahida/cost calculator. Worktree `laravel-site-intl`. 198 tests green. Layout 500 fix (supported_locales fallback) also committed on `develop` (f9a852c) and cherry-picked here. |
 | 2026-12-04 | Claude Code | Phase 4 built | /turkey/guides, guide market tag, 3 unpublished Turkey guide drafts, FX auto-sync (command + schedule + cron URL + admin). 195 tests green. Remaining: owner go-live checklist (5c), Malaysia. |
 | 2026-12-03 | Claude Code | Phase 3 built | Turkey cost + rental yield calculators from market_facts. 187 tests green. Next: Phase 4 guides + live FX, then owner go-live checklist. |
 | 2026-12-03 | Claude Code | Phase 2 built | International Chahida + country-aware matching on `feature/intl-phase-1-turkey`. 181 tests green. Next: Phase 3 calculators. |

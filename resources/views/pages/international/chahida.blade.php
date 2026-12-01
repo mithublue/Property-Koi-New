@@ -74,11 +74,11 @@
             <fieldset class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
                 <legend class="px-1 text-sm font-extrabold text-slate-900">৩. {{ $t('বাজেট ও রুম', 'Budget & rooms') }}</legend>
                 <div>
-                    <label for="max_budget" class="block text-xs font-semibold text-slate-700 mb-1">{{ $t('সর্বোচ্চ বাজেট (USD)', 'Max budget (USD)') }}</label>
+                    <label for="max_budget" class="block text-xs font-semibold text-slate-700 mb-1">{{ $t('সর্বোচ্চ বাজেট', 'Max budget') }} ({{ $market['currency'] }})</label>
                     <select id="max_budget" name="max_budget" class="w-full min-h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm">
                         <option value="">{{ $t('এখনো ঠিক করিনি', 'Not decided yet') }}</option>
                         @foreach($budgetSteps as $step)
-                            <option value="{{ $step }}" @selected((int) old('max_budget') === $step)>{{ $t('সর্বোচ্চ', 'Up to') }} ${{ number_format($step) }}</option>
+                            <option value="{{ $step }}" @selected((int) old('max_budget') === $step)>{{ $t('সর্বোচ্চ', 'Up to') }} {{ config('markets.currencies.' . $market['currency'] . '.symbol', $market['currency']) }}{{ number_format($step) }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -88,6 +88,15 @@
                         <div class="flex flex-wrap gap-2">
                             @foreach(['1+1', '2+1', '3+1', '4+1'] as $format)
                                 <label class="{{ $chip }}"><input type="checkbox" name="room_formats[]" value="{{ $format }}" class="sr-only" @checked(in_array($format, old('room_formats', []), true))>{{ $format }}</label>
+                            @endforeach
+                        </div>
+                    </div>
+                @else
+                    <div>
+                        <p class="text-xs font-semibold text-slate-700 mb-1">{{ $t('বেডরুম', 'Bedrooms') }}</p>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach([1, 2, 3, 4] as $beds)
+                                <label class="{{ $chip }}"><input type="checkbox" name="bedrooms[]" value="{{ $beds }}" class="sr-only" @checked(in_array($beds, array_map('intval', old('bedrooms', [])), true))>{{ $beds }}{{ $beds === 4 ? '+' : '' }}</label>
                             @endforeach
                         </div>
                     </div>
@@ -101,7 +110,9 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap gap-2">
+                    @if($market['code'] === 'TR')
                     <label class="{{ $chip }}"><input type="checkbox" name="citizenship_required" value="1" class="sr-only" @checked(old('citizenship_required'))>🛂 {{ $t('শুধু নাগরিকত্ব যোগ্য', 'Citizenship eligible only') }}</label>
+                    @endif
                     <label class="{{ $chip }}"><input type="checkbox" name="installment_required" value="1" class="sr-only" @checked(old('installment_required'))>💳 {{ $t('কিস্তি লাগবে', 'Need installments') }}</label>
                 </div>
                 <div>

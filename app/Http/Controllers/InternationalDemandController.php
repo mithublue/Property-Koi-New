@@ -28,7 +28,7 @@ class InternationalDemandController extends Controller
 
         return view('pages.international.chahida', [
             'market' => $marketData,
-            'budgetSteps' => self::BUDGET_STEPS_USD,
+            'budgetSteps' => $marketData['budget_steps'] ?? self::BUDGET_STEPS_USD,
             'seo' => [
                 'title' => $isEn
                     ? 'Tell us the property you want in ' . $marketData['name']['en'] . ' — free matching | PropertyKoi'
@@ -62,6 +62,8 @@ class InternationalDemandController extends Controller
             'cities.*' => 'in:' . implode(',', $cityNames),
             'room_formats' => 'nullable|array',
             'room_formats.*' => 'in:' . implode(',', PropertyInternationalDetail::TURKEY_ROOM_FORMATS),
+            'bedrooms' => 'nullable|array',
+            'bedrooms.*' => 'integer|min:1|max:4',
             'max_budget' => 'nullable|numeric|min:0',
             'completion' => 'nullable|array',
             'completion.*' => 'in:' . implode(',', PropertyInternationalDetail::COMPLETION_STATUSES),
@@ -99,6 +101,7 @@ class InternationalDemandController extends Controller
             'criteria_details' => [
                 'market' => $marketData['code'],
                 'room_formats' => $validated['room_formats'] ?? [],
+                'bedrooms' => array_map('intval', $validated['bedrooms'] ?? []),
                 'completion' => $validated['completion'] ?? [],
                 'citizenship_required' => $request->boolean('citizenship_required'),
                 'installment_required' => $request->boolean('installment_required'),
@@ -114,7 +117,7 @@ class InternationalDemandController extends Controller
             BuyerDemandMatchService::sendDemandReceivedConfirmation($demand, $matches);
         }
 
-        $budget = $demand->max_budget ? '$' . number_format((float) $demand->max_budget) : 'যেকোনো';
+        $budget = $demand->max_budget ? $demand->budget_currency . ' ' . number_format((float) $demand->max_budget) : 'যেকোনো';
         TelegramService::sendAdminAlert(
             '🌍 <b>নতুন ' . e($marketData['name']['bn']) . ' চাহিদা</b>'
             . "\nনাম: " . e($demand->buyer_name) . ' (' . e($demand->buyer_phone) . ')'

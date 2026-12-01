@@ -60,9 +60,7 @@
 
         <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'], $localePrefix) }}" class="block bg-white border border-slate-200 rounded-2xl p-4 font-bold text-slate-900 hover:border-rose-300">🏠 {{ $t('লিস্টিং দেখুন', 'See listings') }}</a>
-            @if($market['code'] === 'TR')
-                <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/cost-calculator', $localePrefix) }}" class="block bg-white border border-slate-200 rounded-2xl p-4 font-bold text-slate-900 hover:border-rose-300">🧮 {{ $t('মোট খরচ ক্যালকুলেটর', 'Cost calculator') }}</a>
-            @endif
+                            <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/cost-calculator', $localePrefix) }}" class="block bg-white border border-slate-200 rounded-2xl p-4 font-bold text-slate-900 hover:border-rose-300">🧮 {{ $t('মোট খরচ ক্যালকুলেটর', 'Cost calculator') }}</a>
             <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/chahida', $localePrefix) }}" class="block bg-white border border-slate-200 rounded-2xl p-4 font-bold text-slate-900 hover:border-rose-300">📝 {{ $t('চাহিদা জানান', 'Tell us your needs') }}</a>
         </div>
     </div>

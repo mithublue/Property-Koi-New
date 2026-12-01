@@ -49,6 +49,7 @@ return [
             'room_format' => 'plus_one', // 1+1, 2+1, 3+1
             'timezone' => 'Europe/Istanbul',
             'whatsapp_setting' => 'market_tr_whatsapp', // admin-set; falls back to site WhatsApp
+            'budget_steps' => [100000, 150000, 200000, 250000, 300000, 400000, 600000, 1000000],
             'cities' => [
                 'istanbul' => ['bn' => 'ইস্তাম্বুল', 'en' => 'Istanbul', 'bn_in' => 'ইস্তাম্বুলে', 'bn_of' => 'ইস্তাম্বুলের'],
                 'antalya' => ['bn' => 'আন্তালিয়া', 'en' => 'Antalya', 'bn_in' => 'আন্তালিয়ায়', 'bn_of' => 'আন্তালিয়ার'],
@@ -70,6 +71,7 @@ return [
             'room_format' => 'bedrooms',
             'timezone' => 'Asia/Kuala_Lumpur',
             'whatsapp_setting' => 'market_my_whatsapp',
+            'budget_steps' => [500000, 750000, 1000000, 1500000, 2000000, 3000000, 5000000],
             'cities' => [
                 'kuala-lumpur' => ['bn' => 'কুয়ালালামপুর', 'en' => 'Kuala Lumpur', 'bn_in' => 'কুয়ালালামপুরে', 'bn_of' => 'কুয়ালালামপুরের'],
                 'selangor' => ['bn' => 'সেলাঙ্গর', 'en' => 'Selangor', 'bn_in' => 'সেলাঙ্গরে', 'bn_of' => 'সেলাঙ্গরের'],

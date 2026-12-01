@@ -11,6 +11,9 @@
         {{ $t('আনুমানিক রেটে', 'At approx. rate') }}@if($fxDate) ({{ $fxDate }})@endif — {{ $t('চূড়ান্ত দাম মূল মুদ্রায়', 'final price is in the original currency') }}
     </p>
 @endif
+@if(!$detail->size_net_sqm && $detail->size_sqft && $property->raw_price > 0)
+    <p class="text-xs text-slate-500 mt-2">{{ $t('প্রতি sqft:', 'Per sqft:') }} <span class="font-semibold text-slate-700">{{ \App\Services\MoneyFormatter::format($property->raw_price / $detail->size_sqft, $property->currency ?: 'MYR') }}</span></p>
+@endif
 @if($detail->size_net_sqm && $property->raw_price > 0)
     <p class="text-xs text-slate-500 mt-2">{{ $t('প্রতি m² (নেট):', 'Per m² (net):') }} <span class="font-semibold text-slate-700">{{ \App\Services\MoneyFormatter::format($property->raw_price / $detail->size_net_sqm, $property->currency ?: 'USD') }}</span></p>
 @endif

@@ -14,19 +14,10 @@
         'under_construction' => $t('নির্মাণাধীন', 'Under construction'),
         'off_plan' => $t('অফ-প্ল্যান', 'Off-plan'),
     ];
-    $steps = $isEnglish ? [
-        ['Shortlist online', 'Compare listings with prices in USD and approximate BDT.'],
-        ['Live video tour', 'See the flat on WhatsApp / Zoom at a time that suits your time zone.'],
-        ['Check documents', 'An independent lawyer checks the title deed and the developer.'],
-        ['Pay legally', 'Pay through banking channels; get your tax number and bank account in Turkey.'],
-        ['Title deed (Tapu)', 'Ownership is registered in your name; apply for residence or citizenship if eligible.'],
-    ] : [
-        ['অনলাইনে বাছাই', 'ডলারে দাম ও আনুমানিক টাকায় হিসাব দেখে লিস্টিং তুলনা করুন।'],
-        ['লাইভ ভিডিও ট্যুর', 'আপনার দেশের সময় অনুযায়ী WhatsApp / Zoom-এ ফ্ল্যাট দেখুন।'],
-        ['কাগজ যাচাই', 'স্বাধীন আইনজীবী দিয়ে দলিল ও ডেভেলপার যাচাই করুন।'],
-        ['বৈধ পেমেন্ট', 'ব্যাংকিং চ্যানেলে পেমেন্ট; তুরস্কে ট্যাক্স নম্বর ও ব্যাংক অ্যাকাউন্ট খোলা।'],
-        ['টাপু (দলিল)', 'আপনার নামে মালিকানা রেজিস্ট্রি; যোগ্য হলে রেসিডেন্স বা নাগরিকত্বের আবেদন।'],
-    ];
+    $steps = $copy['steps'];
+    $plusOne = ($market['room_format'] ?? '') === 'plus_one';
+    $budgetSteps = $market['budget_steps'] ?? [];
+    $symbol = config('markets.currencies.' . $market['currency'] . '.symbol', $market['currency']);
 @endphp
 
 <div class="bg-slate-50 pb-24 md:pb-12">
@@ -65,23 +56,12 @@
                 {{ $isEnglish ? "Property {$placeIn} for Bangladeshi & NRB buyers" : "{$placeIn} ফ্ল্যাট ও প্রপার্টি — বাংলাদেশি ও প্রবাসীদের জন্য" }}
             </h1>
 
-            <p class="mt-3 max-w-3xl text-base sm:text-lg text-slate-700 leading-relaxed">
-                @if($isEnglish)
-                    Yes — Bangladeshis can buy apartments and villas in most of Turkey in their own name, registered on a title deed (Tapu).
-                    Browse listings with prices in USD and approximate BDT, see which ones are citizenship-eligible or offer installments,
-                    and book a free live video tour with Bangla support at a time that suits your time zone.
-                @else
-                    হ্যাঁ — বাংলাদেশিরা তুরস্কের বেশিরভাগ এলাকায় নিজের নামে ফ্ল্যাট ও ভিলা কিনতে পারেন, মালিকানা রেজিস্ট্রি হয় টাপু (Tapu) দলিলে।
-                    এখানে ডলারে দাম ও আনুমানিক টাকায় হিসাব, কোনগুলো নাগরিকত্ব যোগ্য বা কিস্তিতে পাওয়া যায় তা দেখুন,
-                    এবং আপনার সুবিধামতো সময়ে বাংলায় সহায়তাসহ ফ্রি লাইভ ভিডিও ট্যুর বুক করুন।
-                @endif
-            </p>
+            <p class="mt-3 max-w-3xl text-base sm:text-lg text-slate-700 leading-relaxed">{{ $copy['hero'] }}</p>
 
             <ul class="mt-4 flex flex-wrap gap-2 text-xs sm:text-sm font-semibold text-slate-700">
-                <li class="px-3 py-1.5 rounded-full bg-white border border-slate-200">💵 {{ $t('ডলারে দাম + ≈ টাকা', 'USD price + ≈ BDT') }}</li>
-                <li class="px-3 py-1.5 rounded-full bg-white border border-slate-200">🎥 {{ $t('লাইভ ভিডিও ট্যুর', 'Live video tours') }}</li>
-                <li class="px-3 py-1.5 rounded-full bg-white border border-slate-200">🗣 {{ $t('বাংলায় সহায়তা', 'Bangla support') }}</li>
-                <li class="px-3 py-1.5 rounded-full bg-white border border-slate-200">🤝 {{ $t('পার্টনার ডেভেলপার', 'Partner developers') }}</li>
+                @foreach($copy['chips'] as $chipText)
+                    <li class="px-3 py-1.5 rounded-full bg-white border border-slate-200">{{ $chipText }}</li>
+                @endforeach
             </ul>
 
             <div class="mt-5 flex flex-col sm:flex-row gap-2">
@@ -120,20 +100,30 @@
     <section id="listings" class="max-w-6xl mx-auto px-4 mt-4 scroll-mt-20" aria-labelledby="listings-heading">
         <form method="GET" class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 grid grid-cols-2 md:grid-cols-6 gap-2 items-end" x-data>
             <div>
-                <label for="f-rooms" class="block text-[11px] font-semibold text-slate-600 mb-1">{{ $t('রুম', 'Rooms') }}</label>
-                <select id="f-rooms" name="rooms" class="w-full min-h-11 px-2 rounded-xl border border-slate-300 text-sm bg-white">
-                    <option value="">{{ $t('যেকোনো', 'Any') }}</option>
-                    @foreach(\App\Models\PropertyInternationalDetail::TURKEY_ROOM_FORMATS as $format)
-                        <option value="{{ $format }}" @selected(($filters['rooms'] ?? '') === $format)>{{ $format }}</option>
-                    @endforeach
-                </select>
+                @if($plusOne)
+                    <label for="f-rooms" class="block text-[11px] font-semibold text-slate-600 mb-1">{{ $t('রুম', 'Rooms') }}</label>
+                    <select id="f-rooms" name="rooms" class="w-full min-h-11 px-2 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option value="">{{ $t('যেকোনো', 'Any') }}</option>
+                        @foreach(\App\Models\PropertyInternationalDetail::TURKEY_ROOM_FORMATS as $format)
+                            <option value="{{ $format }}" @selected(($filters['rooms'] ?? '') === $format)>{{ $format }}</option>
+                        @endforeach
+                    </select>
+                @else
+                    <label for="f-beds" class="block text-[11px] font-semibold text-slate-600 mb-1">{{ $t('বেডরুম', 'Bedrooms') }}</label>
+                    <select id="f-beds" name="beds" class="w-full min-h-11 px-2 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option value="">{{ $t('যেকোনো', 'Any') }}</option>
+                        @foreach([1, 2, 3, 4] as $beds)
+                            <option value="{{ $beds }}" @selected((int) ($filters['beds'] ?? 0) === $beds)>{{ $beds }}{{ $beds === 4 ? '+' : '' }}</option>
+                        @endforeach
+                    </select>
+                @endif
             </div>
             <div>
-                <label for="f-budget" class="block text-[11px] font-semibold text-slate-600 mb-1">{{ $t('সর্বোচ্চ বাজেট (USD)', 'Max budget (USD)') }}</label>
+                <label for="f-budget" class="block text-[11px] font-semibold text-slate-600 mb-1">{{ $t('সর্বোচ্চ বাজেট', 'Max budget') }} ({{ $market['currency'] }})</label>
                 <select id="f-budget" name="max_price" class="w-full min-h-11 px-2 rounded-xl border border-slate-300 text-sm bg-white">
                     <option value="">{{ $t('যেকোনো', 'Any') }}</option>
-                    @foreach([100000, 150000, 250000, 400000, 600000, 1000000] as $budget)
-                        <option value="{{ $budget }}" @selected((int) ($filters['max_price'] ?? 0) === $budget)>${{ number_format($budget) }}</option>
+                    @foreach($budgetSteps as $budget)
+                        <option value="{{ $budget }}" @selected((int) ($filters['max_price'] ?? 0) === $budget)>{{ $symbol }}{{ number_format($budget) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -156,7 +146,9 @@
             </div>
             <fieldset class="col-span-2 md:col-span-1 flex md:flex-col gap-3 md:gap-1 text-sm">
                 <legend class="sr-only">{{ $t('সুবিধা', 'Options') }}</legend>
-                <label class="inline-flex items-center gap-2 min-h-8"><input type="checkbox" name="citizenship" value="1" @checked(!empty($filters['citizenship'])) class="w-4 h-4 accent-rose-600"> {{ $t('নাগরিকত্ব যোগ্য', 'Citizenship') }}</label>
+                @if($market['code'] === 'TR')
+                    <label class="inline-flex items-center gap-2 min-h-8"><input type="checkbox" name="citizenship" value="1" @checked(!empty($filters['citizenship'])) class="w-4 h-4 accent-rose-600"> {{ $t('নাগরিকত্ব যোগ্য', 'Citizenship') }}</label>
+                @endif
                 <label class="inline-flex items-center gap-2 min-h-8"><input type="checkbox" name="installment" value="1" @checked(!empty($filters['installment'])) class="w-4 h-4 accent-rose-600"> {{ $t('কিস্তি', 'Installments') }}</label>
             </fieldset>
             <button type="submit" class="col-span-2 md:col-span-1 min-h-11 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">{{ $t('খুঁজুন', 'Search') }}</button>
@@ -209,13 +201,11 @@
     <section class="max-w-6xl mx-auto px-4 mt-10" aria-labelledby="tools-heading">
         <h2 id="tools-heading" class="text-lg sm:text-xl font-extrabold text-slate-900 mb-3">{{ $t('হিসাব করুন', 'Plan your numbers') }}</h2>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            @if($market['code'] === 'TR')
-                <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/cost-calculator', $localePrefix) }}" class="block bg-white border border-slate-200 rounded-2xl p-4 hover:border-rose-300">
+                            <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/cost-calculator', $localePrefix) }}" class="block bg-white border border-slate-200 rounded-2xl p-4 hover:border-rose-300">
                     <p class="text-2xl" aria-hidden="true">🧮</p>
-                    <p class="font-bold text-slate-900 mt-1">{{ $t('মোট খরচ ও নাগরিকত্ব ক্যালকুলেটর', 'Total cost & citizenship calculator') }}</p>
-                    <p class="text-sm text-slate-600 mt-1">{{ $t('দলিল ফি, ভ্যালুয়েশন, আইনজীবী — সব মিলিয়ে কত?', 'Title deed, valuation, lawyer — what is the total?') }}</p>
+                    <p class="font-bold text-slate-900 mt-1">{{ $market['code'] === 'TR' ? $t('মোট খরচ ও নাগরিকত্ব ক্যালকুলেটর', 'Total cost & citizenship calculator') : $t('বিদেশি ক্রেতার মোট খরচ ক্যালকুলেটর', 'Foreign buyer total cost calculator') }}</p>
+                    <p class="text-sm text-slate-600 mt-1">{{ $market['code'] === 'TR' ? $t('দলিল ফি, ভ্যালুয়েশন, আইনজীবী — সব মিলিয়ে কত?', 'Title deed, valuation, lawyer — what is the total?') : $t('স্ট্যাম্প ডিউটি, আইনজীবী, স্টেট অনুমতি — সব মিলিয়ে কত?', 'Stamp duty, lawyer, state consent — what is the total?') }}</p>
                 </a>
-            @endif
             <a href="{{ \App\Services\InternationalSeoService::localizedUrl($market['slug'] . '/rental-yield-calculator', $localePrefix) }}" class="block bg-white border border-slate-200 rounded-2xl p-4 hover:border-rose-300">
                 <p class="text-2xl" aria-hidden="true">📈</p>
                 <p class="font-bold text-slate-900 mt-1">{{ $t('ভাড়া আয় ক্যালকুলেটর', 'Rental yield calculator') }}</p>

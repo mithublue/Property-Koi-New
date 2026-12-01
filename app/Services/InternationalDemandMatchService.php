@@ -32,6 +32,7 @@ class InternationalDemandMatchService
         $cities = array_values(array_filter((array) ($demand->preferred_areas ?? [])));
         $roomFormats = array_values(array_filter((array) ($criteria['room_formats'] ?? [])));
         $completion = array_values(array_filter((array) ($criteria['completion'] ?? [])));
+        $bedrooms = array_map('intval', array_values(array_filter((array) ($criteria['bedrooms'] ?? []))));
 
         $properties = Property::inCountry($country)
             ->with(['internationalDetail', 'media'])
@@ -82,6 +83,15 @@ class InternationalDemandMatchService
             if ($roomFormats && $detail->room_format) {
                 if (in_array($detail->room_format, $roomFormats, true)) {
                     $reasons[] = 'পছন্দের রুম (' . $detail->room_format . ')';
+                } else {
+                    $score -= 20.0;
+                }
+            }
+
+            if ($bedrooms && $detail->bedrooms) {
+                $bedMatch = in_array(min((int) $detail->bedrooms, 4), $bedrooms, true);
+                if ($bedMatch) {
+                    $reasons[] = 'পছন্দের বেডরুম (' . $detail->bedrooms . ')';
                 } else {
                     $score -= 20.0;
                 }

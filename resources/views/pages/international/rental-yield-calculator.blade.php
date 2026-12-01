@@ -56,7 +56,7 @@
                 @foreach([
                     ['price', $t('দাম', 'Price') . " ({$currency})", '1000'],
                     ['rent', $t('মাসিক ভাড়া', 'Monthly rent') . " ({$currency})", '10'],
-                    ['fees', $t('মাসিক বিল্ডিং চার্জ (Aidat)', 'Monthly building fee (Aidat)') . " ({$currency})", '5'],
+                    ['fees', ($market['code'] === 'TR' ? $t('মাসিক বিল্ডিং চার্জ (Aidat)', 'Monthly building fee (Aidat)') : $t('মাসিক মেইনটেন্যান্স ফি', 'Monthly maintenance fee')) . " ({$currency})", '5'],
                     ['mgmtPct', $t('ম্যানেজমেন্ট ফি (% ভাড়ার)', 'Management fee (% of rent)'), '1'],
                     ['emptyMonths', $t('বছরে খালি থাকবে (মাস)', 'Empty months per year'), '1'],
                 ] as [$model, $label, $step])

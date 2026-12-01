@@ -150,6 +150,22 @@ class InternationalTurkeyPagesTest extends TestCase
         $this->get('/turkey?max_price=200000')->assertSee($cheap->title)->assertDontSee($citizenship->title);
     }
 
+    public function test_sitemap_lists_turkey_pages_only_when_live(): void
+    {
+        $listing = $this->makeTurkeyListing();
+
+        $this->get('/sitemap.xml')->assertOk()->assertDontSee('/turkey', false);
+
+        $this->goLive();
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertSee('<loc>' . url('turkey') . '</loc>', false)
+            ->assertSee('<loc>' . url('en/turkey/istanbul') . '</loc>', false)
+            ->assertSee('<loc>' . url('turkey/property/' . $listing->slug) . '</loc>', false)
+            ->assertSee('hreflang="en" href="' . url('en/turkey/property/' . $listing->slug) . '"', false)
+            ->assertDontSee(url('turkey/antalya'), false);
+    }
+
     public function test_inquiry_creates_lead_with_utc_time(): void
     {
         $this->goLive();

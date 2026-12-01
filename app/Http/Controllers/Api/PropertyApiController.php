@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\AgentProfile;
 use App\Models\Property;
+use App\Models\PropertyBuildingDetail;
 use App\Models\PropertyCommercialDetail;
 use App\Models\PropertyDirectSource;
 use App\Models\PropertyFlatDetail;
@@ -12,16 +13,20 @@ use App\Models\PropertyLandDetail;
 use App\Models\PropertyMedia;
 use App\Models\PropertyShareDetail;
 use App\Models\PropertyVerification;
+use App\Models\SellerVoiceSubmission;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\BuyerDemandMatchService;
 use App\Services\GoogleSheetSyncService;
 use App\Services\MagicLoginService;
 use App\Services\PropertySearchService;
+use App\Services\TelegramService;
 use App\Services\WatermarkService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PropertyApiController extends Controller
@@ -38,6 +43,7 @@ class PropertyApiController extends Controller
             'flatDetail',
             'shareDetail',
             'commercialDetail',
+            'buildingDetail',
         ]);
 
         if ($request->filled('type') || $request->filled('property_type')) {
@@ -172,7 +178,7 @@ class PropertyApiController extends Controller
      */
     protected function createPropertyFromPayload(array $payload): Property
     {
-        return DB::transaction(function () use ($payload) {
+        [$property, $voiceSub] = DB::transaction(function () use ($payload) {
             // Normalize incoming keys (lowercase, replace spaces and dashes with underscores)
             $normalized = [];
             foreach ($payload as $k => $v) {
@@ -182,6 +188,15 @@ class PropertyApiController extends Controller
                 }
             }
             $payload = array_merge($normalized, $payload);
+
+            // Optional linked seller voice request
+            $voiceSub = null;
+            $voiceIdOrCode = $payload['from_voice_id'] ?? ($payload['seller_request_id'] ?? ($payload['seller_request_code'] ?? null));
+            if (!empty($voiceIdOrCode)) {
+                $voiceSub = SellerVoiceSubmission::where('id', $voiceIdOrCode)
+                    ->orWhere('reference_code', $voiceIdOrCode)
+                    ->first();
+            }
 
             // 1. Resolve Location & Place
             $area = trim((string) ($payload['area'] ?? ($payload['place'] ?? 'ঢাকা')));
@@ -224,6 +239,7 @@ class PropertyApiController extends Controller
 
             $type = match ($rawType) {
                 'flat', 'apartment', 'ফ্ল্যাট' => 'flat',
+                'building', 'house', 'বাড়ি', 'ভবন' => 'building',
                 'land_share', 'share', 'শেয়ার', 'শেয়ার' => 'land_share',
                 'commercial', 'shop', 'দোকান' => 'commercial',
                 default => 'land',
@@ -273,6 +289,10 @@ class PropertyApiController extends Controller
                 } elseif ($type === 'land_share') {
                     $sizeTitle = $size > 0 ? " {$size} Sqft" : '';
                     $title = "{$areaTitle}{$blockTitle}{$sectorTitle}{$sizeTitle} Land Share Apartment Project For Sale";
+                } elseif ($type === 'building') {
+                    $sizeTitle = $size > 0 ? " {$size} Katha" : '';
+                    $floorsTitle = !empty($payload['total_floors']) ? " {$payload['total_floors']}-Storied" : '';
+                    $title = "{$areaTitle}{$blockTitle}{$sectorTitle}{$sizeTitle}{$floorsTitle} Residential Building / House For Sale";
                 } elseif ($type === 'commercial') {
                     $sizeTitle = $size > 0 ? " {$size} Sqft" : '';
                     $title = "{$areaTitle}{$blockTitle}{$sectorTitle}{$sizeTitle} Commercial Space / Shop For Sale";
@@ -284,10 +304,10 @@ class PropertyApiController extends Controller
 
             $description = $this->buildAggressiveAeoDescription($type, $title, $rawDesc, $payload, $size, $askingPrice, $pricePerUnit);
 
-            // 6. Agent / Owner Resolution
-            $ownerName = trim((string) ($payload['owner_name'] ?? ($payload['agent_name'] ?? ($payload['agent'] ?? ''))));
-            $ownerPhone = trim((string) ($payload['owner_phone'] ?? ($payload['contact'] ?? ($payload['phone'] ?? ($payload['agent_phone'] ?? '')))));
-            $sourceType = trim((string) ($payload['source_type'] ?? 'agent'));
+            // 6. Agent / Owner Resolution (fallback to linked seller voice request if present)
+            $ownerName = trim((string) ($payload['owner_name'] ?? ($payload['agent_name'] ?? ($payload['agent'] ?? ($voiceSub?->seller_name ?? '')))));
+            $ownerPhone = trim((string) ($payload['owner_phone'] ?? ($payload['contact'] ?? ($payload['phone'] ?? ($payload['agent_phone'] ?? ($voiceSub?->whatsapp_number ?? ''))))));
+            $sourceType = trim((string) ($payload['source_type'] ?? ($voiceSub ? 'owner' : 'agent')));
             $rawDeclaration = trim((string) ($payload['relationship_declaration'] ?? ''));
             if (empty($rawDeclaration) || preg_match('/api|google|sheet|sync|bot|script|crawler/i', $rawDeclaration)) {
                 $declaration = ($sourceType === 'owner' || $sourceType === 'direct_owner')
@@ -354,7 +374,9 @@ class PropertyApiController extends Controller
                 'google_map_pin_url', 'latitude', 'longitude', 'is_corner', 'is_lake_facing',
                 'boundary_wall_done', 'soil_filling_status', 'bedrooms', 'bathrooms', 'balconies',
                 'floor_number', 'completion_status', 'has_lift', 'parking_available', 'has_generator',
-                'has_substation', 'has_gas', 'other_features', 'status', 'messenger', 'messanger', 'whatsapp', 'whatsapp_number'
+                'has_substation', 'has_gas', 'other_features', 'status', 'messenger', 'messanger', 'whatsapp', 'whatsapp_number',
+                'from_voice_id', 'seller_request_id', 'seller_request_code', 'ai_summary', 'ai_extracted_data',
+                'attach_voice_photos', 'notify_telegram', 'total_floors', 'building_sub_type', 'monthly_rental_income'
             ];
             $extraColumns = [];
             foreach ($payload as $pKey => $pVal) {
@@ -478,6 +500,24 @@ class PropertyApiController extends Controller
                         ? implode(', ', array_filter($payload['suitable_for']))
                         : (!empty($payload['suitable_for']) ? trim((string)$payload['suitable_for']) : null),
                 ]);
+            } elseif ($type === 'building') {
+                PropertyBuildingDetail::create([
+                    'property_id'           => $property->id,
+                    'building_sub_type'     => $payload['building_sub_type'] ?? 'residential_building',
+                    'land_size_katha'       => $size > 0 ? $size : 0.00,
+                    'total_floors'          => !empty($payload['total_floors']) ? (int) $payload['total_floors'] : 1,
+                    'total_units'           => !empty($payload['total_units']) ? (int) $payload['total_units'] : null,
+                    'price_total'           => $askingPrice > 0 ? $askingPrice : 0.00,
+                    'monthly_rental_income' => !empty($payload['monthly_rental_income']) ? $this->parseMoneyValue((string)$payload['monthly_rental_income']) : null,
+                    'completion_status'     => $payload['completion_status'] ?? 'ready',
+                    'road_width_ft'         => ($roadWidth && $roadWidth > 0) ? $roadWidth : null,
+                    'has_lift'              => $this->toBool($payload['has_lift'] ?? false, false),
+                    'has_generator'         => $this->toBool($payload['has_generator'] ?? false, false),
+                    'has_substation'        => $this->toBool($payload['has_substation'] ?? false, false),
+                    'is_corner'             => $this->toBool($payload['is_corner'] ?? false, false),
+                    'facing'                => $payload['facing'] ?? null,
+                    'occupancy_status'      => $payload['occupancy_status'] ?? 'fully_rented',
+                ]);
             }
 
             // 14. YouTube Video Embed
@@ -497,14 +537,34 @@ class PropertyApiController extends Controller
             if (is_string($rawImages)) {
                 $rawImages = preg_split('/[\r\n,|;]+/', $rawImages);
             }
+            $imgOrder = 0;
             if (is_array($rawImages) && !empty($rawImages)) {
-                $imgOrder = 0;
                 foreach ($rawImages as $imgUrl) {
                     $imgUrl = trim((string) $imgUrl);
                     if (empty($imgUrl)) continue;
                     PropertyMedia::create([
                         'property_id' => $property->id,
                         'file_path'   => $imgUrl,
+                        'media_type'  => 'photo',
+                        'is_cover'    => ($imgOrder === 0),
+                        'sort_order'  => ++$imgOrder,
+                    ]);
+                }
+            } elseif ($voiceSub && $this->toBool($payload['attach_voice_photos'] ?? true, true)) {
+                $voiceMedia = is_array($voiceSub->media_files) ? $voiceSub->media_files : [];
+                foreach ($voiceMedia as $vm) {
+                    if (($vm['kind'] ?? '') !== 'photo' || empty($vm['path'])) {
+                        continue;
+                    }
+                    $ext = strtolower(pathinfo($vm['path'], PATHINFO_EXTENSION));
+                    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) || !Storage::disk('local')->exists($vm['path'])) {
+                        continue;
+                    }
+                    $destPath = "properties/{$property->property_code}/" . basename($vm['path']);
+                    Storage::disk('public')->put($destPath, Storage::disk('local')->get($vm['path']));
+                    PropertyMedia::create([
+                        'property_id' => $property->id,
+                        'file_path'   => 'storage/' . $destPath,
                         'media_type'  => 'photo',
                         'is_cover'    => ($imgOrder === 0),
                         'sort_order'  => ++$imgOrder,
@@ -536,15 +596,57 @@ class PropertyApiController extends Controller
                 'basic_documents_checked' => false,
             ]);
 
-            // 17. Aggressive AEO & Search Engine Instant Indexing (IndexNow)
-            if ($property->status === 'live') {
-                try {
-                    \App\Services\SeoService::pingIndexNow($property);
-                } catch (\Throwable $e) {}
+            // 16.1 Link back to Seller Voice Request if created from one
+            if ($voiceSub) {
+                $voiceUpdates = [
+                    'status'                => 'converted',
+                    'converted_property_id' => $property->id,
+                ];
+                if (!empty($payload['ai_summary'])) {
+                    $voiceUpdates['ai_summary'] = trim((string) $payload['ai_summary']);
+                }
+                if (isset($payload['ai_extracted_data'])) {
+                    $rawAi = $payload['ai_extracted_data'];
+                    if (is_string($rawAi)) {
+                        $rawAi = json_decode($rawAi, true);
+                    }
+                    if (is_array($rawAi)) {
+                        $voiceUpdates['ai_extracted_data'] = $rawAi;
+                    }
+                }
+                $voiceSub->update($voiceUpdates);
             }
 
-            return $property;
+            return [$property, $voiceSub];
         });
+
+        // Post-commit actions when published live via API / Automation
+        if ($property->status === 'live') {
+            $this->handleLivePublishSideEffects($property, $payload, $voiceSub);
+        }
+
+        return $property;
+    }
+
+    protected function handleLivePublishSideEffects(Property $property, array $payload = [], ?SellerVoiceSubmission $voiceSub = null): void
+    {
+        try {
+            \App\Services\SeoService::pingIndexNow($property);
+        } catch (\Throwable $e) {
+        }
+
+        try {
+            BuyerDemandMatchService::matchNewProperty($property);
+        } catch (\Throwable $e) {
+        }
+
+        if ($this->toBool($payload['notify_telegram'] ?? true, true)) {
+            try {
+                $sourceLabel = $voiceSub ? 'Voice-to-Property Automation' : 'PropertyKoi API';
+                TelegramService::sendPropertyPublishedAlert($property, $voiceSub, $sourceLabel);
+            } catch (\Throwable $e) {
+            }
+        }
     }
 
     /**
@@ -614,6 +716,7 @@ class PropertyApiController extends Controller
             ], 404);
         }
 
+        $wasLive = ($property->status === 'live');
         $payload = $request->all();
 
         // Normalize incoming keys (lowercase, replace spaces and dashes with underscores)
@@ -920,9 +1023,14 @@ class PropertyApiController extends Controller
         $property->refresh();
 
         if ($property->status === 'live') {
-            try {
-                \App\Services\SeoService::pingIndexNow($property);
-            } catch (\Throwable $e) {}
+            if (!$wasLive) {
+                $this->handleLivePublishSideEffects($property, $payload);
+            } else {
+                try {
+                    \App\Services\SeoService::pingIndexNow($property);
+                } catch (\Throwable $e) {
+                }
+            }
         }
 
         return response()->json([
@@ -1193,8 +1301,8 @@ class PropertyApiController extends Controller
             'road'          => $p->road_number,
             'plot_number'   => $p->plot_number,
             'status'        => $p->status,
-            'size'          => $p->landDetail?->katha_size ?? ($p->flatDetail?->flat_size_sqft ?? ($p->commercialDetail?->size_sqft ?? null)),
-            'price_total'   => $p->landDetail?->price_total ?? ($p->flatDetail?->price_total ?? ($p->commercialDetail?->price_total ?? null)),
+            'size'          => $p->landDetail?->katha_size ?? ($p->flatDetail?->flat_size_sqft ?? ($p->commercialDetail?->size_sqft ?? ($p->buildingDetail?->land_size_katha ?? null))),
+            'price_total'   => $p->landDetail?->price_total ?? ($p->flatDetail?->price_total ?? ($p->commercialDetail?->price_total ?? ($p->buildingDetail?->price_total ?? null))),
             'formatted_price' => $p->formatted_price,
             'agent'         => $sourceUser ? [
                 'id'              => $sourceUser->id,

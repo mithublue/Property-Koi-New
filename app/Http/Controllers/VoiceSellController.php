@@ -284,62 +284,27 @@ class VoiceSellController extends Controller
      */
     protected function normalizeWhatsappNumber(string $raw): ?string
     {
-        $bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-        $en = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-        $ascii = str_replace($bn, $en, trim($raw));
-
-        $hasExplicitPlus = str_starts_with($ascii, '+');
-        $digits = preg_replace('/\D+/', '', $ascii);
-
-        // If user provided an international number explicitly starting with + (non-BD, for NRBs abroad)
-        if ($hasExplicitPlus && !str_starts_with($digits, '880')) {
-            if (strlen($digits) >= 8 && strlen($digits) <= 15) {
-                return '+' . $digits;
-            }
-            return null;
-        }
-
-        // Normalize Bangladeshi number formats: 017..., 88017..., 0088017..., 17...
-        $digits = preg_replace('/^(00)?880/', '', $digits);
-        $digits = preg_replace('/^0+/', '', $digits);
-
-        if (preg_match('/^1[3-9]\d{8}$/', $digits)) {
-            return '+880' . $digits;
-        }
-
-        return null;
+        return SellerVoiceSubmission::normalizeWhatsappNumber($raw);
     }
 
     protected function generateUniqueReferenceCode(): string
     {
-        do {
-            $code = 'PK-V-' . random_int(10000, 99999);
-        } while (SellerVoiceSubmission::where('reference_code', $code)->exists());
-
-        return $code;
+        return SellerVoiceSubmission::generateUniqueReferenceCode();
     }
 
     protected function notifyAdmin(SellerVoiceSubmission $submission): void
     {
         try {
-            $hasAudio = !empty($submission->voice_audio_path) ? 'হ্যাঁ (' . $submission->formatted_duration . ')' : 'না (টেক্সট/ছবি)';
-            $mediaCount = is_array($submission->media_files) ? count($submission->media_files) : 0;
+            $detailUrl = route('admin.voice-submissions.show', $submission->id);
 
             FcmService::notifyEvent(
                 'adm_fcm_notify_lead_submit',
                 "🎙️ নতুন ভয়েস প্রপার্টি সেলস লিড: {$submission->seller_name}",
                 "টাইপ: {$submission->property_type_label} | কোড: {$submission->reference_code}",
-                route('admin.voice-submissions.index')
+                $detailUrl
             );
 
-            TelegramService::sendAdminAlert(
-                "🎙️ <b>নতুন ভয়েস প্রপার্টি বিক্রির রিকোয়েস্ট!</b>\n"
-                . "কোড: <code>{$submission->reference_code}</code>\n"
-                . "নাম: {$submission->seller_name}\n"
-                . "WhatsApp: {$submission->whatsapp_number}\n"
-                . "টাইপ: {$submission->property_type_label}\n"
-                . "ভয়েস: {$hasAudio} | মিডিয়া/দলিল: {$mediaCount}টি"
-            );
+            TelegramService::sendSellerRequestAlert($submission);
         } catch (\Throwable $e) {
             // Never disrupt seller submission UX on notification failures
         }

@@ -6,6 +6,19 @@
 @section('content')
 <div class="space-y-6">
 
+    @isset($focusedSubmission)
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-50 border border-emerald-200 px-4 py-3 rounded-2xl text-xs sm:text-sm">
+            <div class="flex items-center gap-2 font-bold text-emerald-900">
+                <span>📌</span>
+                <span>সরাসরি সেলার প্রপার্টি রিকোয়েস্ট <span class="font-mono bg-emerald-900 text-emerald-100 px-2 py-0.5 rounded-md">{{ $focusedSubmission->reference_code }}</span> দেখছেন</span>
+            </div>
+            <a href="{{ route('admin.voice-submissions.index') }}"
+               class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold text-xs transition">
+                ← সকল রিকোয়েস্ট দেখুন ({{ $counts['all'] }})
+            </a>
+        </div>
+    @endisset
+
     <!-- Filter & Search Header -->
     <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
         <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
@@ -161,6 +174,13 @@
                                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
                                     <span class="font-bold text-slate-900 block mb-1">📝 সেলারের নোট:</span>
                                     {!! nl2br(e($sub->text_note)) !!}
+                                </div>
+                            @endif
+
+                            @if($sub->ai_summary)
+                                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-emerald-950 leading-relaxed">
+                                    <span class="font-bold text-emerald-900 block mb-1">🤖 এআই বিশ্লেষণ ও সারাংশ:</span>
+                                    {!! nl2br(e($sub->ai_summary)) !!}
                                 </div>
                             @endif
 

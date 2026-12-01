@@ -33,16 +33,38 @@ class VoiceSubmissionController extends Controller
         }
 
         $submissions = $query->paginate(20)->withQueryString();
+        $counts = $this->getStatusCounts();
 
-        $counts = [
+        return view('admin.voice-submissions.index', compact('submissions', 'status', 'search', 'counts'));
+    }
+
+    public function show(SellerVoiceSubmission $submission): View
+    {
+        $status = 'all';
+        $search = $submission->reference_code;
+        $submissions = SellerVoiceSubmission::with('convertedProperty')
+            ->where('id', $submission->id)
+            ->paginate(1);
+        $counts = $this->getStatusCounts();
+
+        return view('admin.voice-submissions.index', [
+            'submissions'       => $submissions,
+            'status'            => $status,
+            'search'            => $search,
+            'counts'            => $counts,
+            'focusedSubmission' => $submission,
+        ]);
+    }
+
+    protected function getStatusCounts(): array
+    {
+        return [
             'all'       => SellerVoiceSubmission::count(),
             'new'       => SellerVoiceSubmission::where('status', 'new')->count(),
             'reviewing' => SellerVoiceSubmission::where('status', 'reviewing')->count(),
             'converted' => SellerVoiceSubmission::where('status', 'converted')->count(),
             'archived'  => SellerVoiceSubmission::where('status', 'archived')->count(),
         ];
-
-        return view('admin.voice-submissions.index', compact('submissions', 'status', 'search', 'counts'));
     }
 
     public function streamFile(Request $request, SellerVoiceSubmission $submission): StreamedResponse

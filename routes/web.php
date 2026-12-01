@@ -322,6 +322,7 @@ Route::prefix('backend')->name('admin.')->middleware('admin.access')->group(func
 
     // 5.2 Seller Voice Submissions Inbox
     Route::get('/voice-submissions', [AdminVoiceSubmissionController::class, 'index'])->name('voice-submissions.index');
+    Route::get('/voice-submissions/{submission}', [AdminVoiceSubmissionController::class, 'show'])->name('voice-submissions.show');
     Route::get('/voice-submissions/{submission}/stream', [AdminVoiceSubmissionController::class, 'streamFile'])->name('voice-submissions.stream');
     Route::post('/voice-submissions/{submission}/status', [AdminVoiceSubmissionController::class, 'updateStatus'])->name('voice-submissions.status');
     Route::get('/voice-submissions/{submission}/convert', [AdminVoiceSubmissionController::class, 'convertToProperty'])->name('voice-submissions.convert');

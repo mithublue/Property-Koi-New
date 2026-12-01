@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Models\BuyerDemand;
 use App\Models\Property;
+use App\Models\SellerVoiceSubmission;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class TelegramService
 {
@@ -243,13 +245,112 @@ class TelegramService
         return self::sendMessage($chatId, $text, ['inline_keyboard' => $buttons]);
     }
 
-    public static function sendAdminAlert(string $message): array
+    public static function sendAdminAlert(string $message, array $replyMarkup = []): array
     {
         $adminChatId = self::getAdminChatId();
         if (empty($adminChatId)) {
             return ['success' => false, 'error' => 'Admin Telegram Chat ID কনফিগার করা নেই।'];
         }
-        return self::sendMessage($adminChatId, $message);
+        return self::sendMessage($adminChatId, $message, $replyMarkup);
+    }
+
+    /**
+     * Send a visually distinct, high-visibility Telegram notification when a seller submits a property request.
+     */
+    public static function sendSellerRequestAlert(SellerVoiceSubmission $submission): array
+    {
+        $adminUrl = route('admin.voice-submissions.show', $submission->id);
+        $media = is_array($submission->media_files) ? $submission->media_files : [];
+
+        $extraAudios = array_values(array_filter($media, fn ($m) => ($m['kind'] ?? '') === 'audio'));
+        $otherMedia = array_values(array_filter($media, fn ($m) => ($m['kind'] ?? '') !== 'audio'));
+
+        $audioCount = (!empty($submission->voice_audio_path) ? 1 : 0) + count($extraAudios);
+        $totalSecs = max(0, (int) $submission->voice_duration_sec);
+        foreach ($extraAudios as $ea) {
+            $totalSecs += max(0, (int) ($ea['duration'] ?? 0));
+        }
+        $formattedTotalDuration = sprintf('%02d:%02d', intdiv($totalSecs, 60), $totalSecs % 60);
+
+        $voiceSummary = $audioCount > 0
+            ? "{$audioCount}টি ক্লিপ (মোট {$formattedTotalDuration})"
+            : 'নেই (টেক্সট / ছবি)';
+
+        $sellerName = e($submission->seller_name);
+        $phone = e($submission->whatsapp_number);
+        $typeLabel = e($submission->property_type_label);
+        $mediaCount = count($otherMedia);
+
+        $text = "🔶🎙️ <b><u>【 নতুন সেলার প্রপার্টি রিকোয়েস্ট 】</u></b> 🎙️🔶\n";
+        $text .= "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n";
+        $text .= "🆔 <b>রেফারেন্স কোড:</b> <code>{$submission->reference_code}</code>\n";
+        $text .= "🏷️ <b>প্রপার্টির ধরন:</b> {$typeLabel}\n";
+        $text .= "👤 <b>সেলারের নাম:</b> {$sellerName}\n";
+        $text .= "📱 <b>WhatsApp:</b> <code>{$phone}</code>\n";
+        $text .= "🎤 <b>ভয়েস অডিও:</b> {$voiceSummary}\n";
+        $text .= "📎 <b>ছবি / দলিল / ভিডিও:</b> {$mediaCount}টি\n";
+
+        if (!empty($submission->text_note)) {
+            $snippet = e(Str::limit(trim((string) $submission->text_note), 180));
+            $text .= "📝 <b>বিবরণ:</b> <i>{$snippet}</i>\n";
+        }
+
+        $text .= "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n";
+        $text .= "🔗 <b>অ্যাডমিন প্যানেল লিংক (ক্লিক করুন):</b>\n";
+        $text .= "👉 <a href=\"{$adminUrl}\">রিকোয়েস্টটি অ্যাডমিন প্যানেলে ওপেন করুন ↗</a>\n";
+        $text .= "<code>{$adminUrl}</code>";
+
+        $buttons = [
+            [
+                ['text' => '📂 অ্যাডমিন প্যানেলে দেখুন', 'url' => $adminUrl],
+            ],
+            [
+                ['text' => '💬 সেলারকে WhatsApp করুন', 'url' => $submission->whatsapp_url],
+            ],
+        ];
+
+        return self::sendAdminAlert($text, ['inline_keyboard' => $buttons]);
+    }
+
+    /**
+     * Send a distinct Telegram notification when a property is published live (e.g. via automation/API).
+     */
+    public static function sendPropertyPublishedAlert(Property $property, ?SellerVoiceSubmission $fromVoice = null, string $sourceLabel = 'API / Automation'): array
+    {
+        $publicUrl = route('property.show', $property->slug);
+        $adminEditUrl = route('admin.properties.edit', $property->id);
+        $title = e($property->title);
+        $area = e($property->area ?: 'ঢাকা');
+        $blockPart = $property->block ? (' • ব্লক ' . e($property->block)) : '';
+        $price = e($property->formatted_price ?: 'আলোচনা সাপেক্ষ');
+        $typeLabel = e($property->type_label);
+        $sourceEscaped = e($sourceLabel);
+
+        $text = "🟢🏡 <b><u>【 নতুন প্রপার্টি পাবলিশ হয়েছে (LIVE) 】</u></b> 🏡🟢\n";
+        $text .= "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n";
+        $text .= "🔖 <b>প্রপার্টি কোড:</b> <code>#{$property->property_code}</code>\n";
+        $text .= "📌 <b>শিরোনাম:</b> {$title}\n";
+        $text .= "🏷️ <b>ধরন:</b> {$typeLabel} | 📍 <b>এলাকা:</b> {$area}{$blockPart}\n";
+        $text .= "💰 <b>মূল্য:</b> {$price}\n";
+        $text .= "⚙️ <b>উৎস:</b> {$sourceEscaped}\n";
+
+        if ($fromVoice) {
+            $voiceAdminUrl = route('admin.voice-submissions.show', $fromVoice->id);
+            $text .= "🎙️ <b>সেলার রিকোয়েস্ট:</b> <code>{$fromVoice->reference_code}</code> (<a href=\"{$voiceAdminUrl}\">রিকোয়েস্ট দেখুন</a>)\n";
+        }
+
+        $text .= "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n";
+        $text .= "🌐 <b>লাইভ পেজ:</b> <a href=\"{$publicUrl}\">প্রপার্টি দেখুন ↗</a>\n";
+        $text .= "🛠️ <b>অ্যাডমিন এডিট:</b> <a href=\"{$adminEditUrl}\">এডিট করুন ↗</a>";
+
+        $buttons = [
+            [
+                ['text' => '🌐 লাইভ প্রপার্টি দেখুন', 'url' => $publicUrl],
+                ['text' => '🛠️ অ্যাডমিন এডিট', 'url' => $adminEditUrl],
+            ],
+        ];
+
+        return self::sendAdminAlert($text, ['inline_keyboard' => $buttons]);
     }
 
     public static function testConnection(?string $token = null, ?string $chatId = null): array

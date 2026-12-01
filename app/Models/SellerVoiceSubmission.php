@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -41,6 +42,63 @@ class SellerVoiceSubmission extends Model
     public function convertedProperty(): BelongsTo
     {
         return $this->belongsTo(Property::class, 'converted_property_id');
+    }
+
+    public function scopeUnprocessed(Builder $query): Builder
+    {
+        return $query->whereIn('status', ['new', 'reviewing'])
+            ->whereNull('converted_property_id');
+    }
+
+    public function scopeProcessed(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) {
+            $q->whereIn('status', ['converted', 'archived'])
+              ->orWhereNotNull('converted_property_id');
+        });
+    }
+
+    public function getIsProcessedAttribute(): bool
+    {
+        return in_array($this->status, ['converted', 'archived'], true) || !is_null($this->converted_property_id);
+    }
+
+    /**
+     * Convert Bengali digits (০-৯) to ASCII, strip prefixes, and validate BD or international WhatsApp numbers.
+     */
+    public static function normalizeWhatsappNumber(string $raw): ?string
+    {
+        $bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        $en = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+        $ascii = str_replace($bn, $en, trim($raw));
+
+        $hasExplicitPlus = str_starts_with($ascii, '+');
+        $digits = preg_replace('/\D+/', '', $ascii);
+
+        if ($hasExplicitPlus && !str_starts_with($digits, '880')) {
+            if (strlen($digits) >= 8 && strlen($digits) <= 15) {
+                return '+' . $digits;
+            }
+            return null;
+        }
+
+        $digits = preg_replace('/^(00)?880/', '', $digits);
+        $digits = preg_replace('/^0+/', '', $digits);
+
+        if (preg_match('/^1[3-9]\d{8}$/', $digits)) {
+            return '+880' . $digits;
+        }
+
+        return null;
+    }
+
+    public static function generateUniqueReferenceCode(): string
+    {
+        do {
+            $code = 'PK-V-' . random_int(10000, 99999);
+        } while (static::where('reference_code', $code)->exists());
+
+        return $code;
     }
 
     public function getPropertyTypeLabelAttribute(): string

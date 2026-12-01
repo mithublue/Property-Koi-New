@@ -348,12 +348,12 @@
                     <!-- Main Heading & Conversational Direction -->
                     <div class="space-y-4">
                         <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-tight">
-                            {{ $en ? 'Submit Your Property Requirement' : 'আপনার প্রপার্টির রিকোয়ারমেন্ট জমা দিন' }}
+                            {{ $en ? 'Tell Us What Property You Want—Leave the Rest to Us' : 'কেমন প্রপার্টি চান শুধু বলে যান, বাকি সব দায়িত্ব আমাদের' }}
                         </h1>
                         <p class="text-base sm:text-xl font-bold text-slate-600 max-w-2xl mx-auto leading-relaxed">
                             {{ $en
-                                ? 'Answer a few quick questions step by step to specify your location, size & budget. Our verified system matches real properties for you.'
-                                : 'কয়েকটি সহজ ধাপে আপনার কাঙ্ক্ষিত জমি বা ফ্ল্যাটের তথ্য জানান। পরের স্ক্রিন থেকে আপনি ধাপে ধাপে সহজ কিছু প্রশ্নের উত্তর দিয়ে নিজের পছন্দ ঠিক করতে পারবেন। আমাদের সিস্টেম ও টিম আপনার চাহিদা অনুযায়ী ১০০% ভেরিফাইড প্রপার্টি খুঁজে দেবে।' }}
+                                ? 'Just answer a few quick questions on the next screens and relax—no stress, we will find and match 100% verified properties for you.'
+                                : 'পরের স্ক্রিন থেকে কয়েকটি সহজ প্রশ্নের উত্তর দিন—ব্যস! এরপর আর কোনো টেনশন নেই, আপনি একদম নিশ্চিন্তে থাকুন। আপনার পছন্দমতো ভেরিফাইড প্রপার্টি আমরাই খুঁজে এনে দেব।' }}
                         </p>
                     </div>
 
@@ -450,7 +450,7 @@
                                 {{ $en ? 'Assalamu Alaikum! What kind of property are you looking for?' : 'আসসালামু আলাইকুম! আপনি কেমন প্রপার্টি খুঁজছেন?' }}
                             </h2>
                             <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
-                                {{ $en ? 'Choose a category to start (Clicking any card moves to the next question)' : 'আপনার পছন্দের ধরনটি বেছে নিন (যেকোনো কার্ডে চাপ দিলেই পরের প্রশ্ন আসবে)' }}
+                                {{ $en ? 'Choose a category to start (Clicking any card moves to the next question)' : 'যেকোনো একটা বেছে নিন, সাথে সাথেই পরের ধাপ চলে আসবে।' }}
                             </p>
                         </div>
                         <button type="button" @click="skipStep()"
@@ -487,10 +487,10 @@
                                 {{ $en ? 'Step 2 • Locations' : 'ধাপ ২ • পছন্দের এলাকা' }}
                             </span>
                             <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                                {{ $en ? 'Which areas or neighborhoods do you prefer?' : 'কোন কোন এলাকায় প্রপার্টি খুঁজছেন?' }}
+                                {{ $en ? 'Which areas or neighborhoods do you prefer?' : 'কোন এলাকায় প্রপার্টি পেলে আপনার ভালো হয়?' }}
                             </h2>
                             <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
-                                {{ $en ? 'Select one or more areas (or type your specific neighborhood below)' : 'এক বা একাধিক এলাকা বেছে নিতে পারেন (অথবা নিচে পছন্দের এলাকা লিখে দিন)' }}
+                                {{ $en ? 'Select one or more areas (or type your specific neighborhood below)' : 'একটা বা একাধিক এলাকা বেছে নিতে পারেন, অথবা নিচে নিজের মতো লিখে দিন।' }}
                             </p>
                         </div>
                         <button type="button" @click="skipStep()"
@@ -541,23 +541,23 @@
                             <!-- Heading for Land -->
                             <template x-if="propertyType === 'land'">
                                 <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                                    {{ $en ? 'What size plot (in Katha) are you looking for?' : 'কত কাঠার প্লট আপনার পছন্দ?' }}
+                                    {{ $en ? 'What size plot (in Katha) are you looking for?' : 'কত কাঠার মতো প্লট খুঁজছেন?' }}
                                 </h2>
                             </template>
                             <!-- Heading for Flat -->
                             <template x-if="propertyType === 'flat'">
                                 <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                                    {{ $en ? 'What size and how many bedrooms do you need?' : 'ফ্ল্যাটের সাইজ ও কয়টি বেডরুম প্রয়োজন?' }}
+                                    {{ $en ? 'What size and how many bedrooms do you need?' : 'ফ্ল্যাটের সাইজ আর কয়টা বেডরুম হলে ভালো হয়?' }}
                                 </h2>
                             </template>
                             <!-- Heading for Others -->
                             <template x-if="propertyType !== 'land' && propertyType !== 'flat'">
                                 <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                                    {{ $en ? 'What size or space configuration do you prefer?' : 'প্রপার্টির পরিমাপ বা আয়তন কেমন চাচ্ছেন?' }}
+                                    {{ $en ? 'What size or space configuration do you prefer?' : 'কেমন সাইজের জায়গা বা স্পেস চাচ্ছেন?' }}
                                 </h2>
                             </template>
                             <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
-                                {{ $en ? 'Choose from below or enter your exact requirement' : 'নিচের অপশন থেকে বেছে নিন অথবা কাস্টম মাপ লিখুন' }}
+                                {{ $en ? 'Choose from below or enter your exact requirement' : 'নিচে থেকে বেছে নিন, অথবা চাইলে নিজের মতো মাপ লিখে দিন।' }}
                             </p>
                         </div>
                         <button type="button" @click="skipStep()"
@@ -657,10 +657,10 @@
                                 {{ $en ? 'Step 4 • Expected Budget' : 'ধাপ ৪ • সম্ভাব্য বাজেট' }}
                             </span>
                             <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                                {{ $en ? 'What is your expected investment or budget?' : 'আপনার আনুমানিক বাজেট কত রেখেছেন?' }}
+                                {{ $en ? 'What is your expected investment or budget?' : 'বাজেট কেমন ধরেছেন?' }}
                             </h2>
                             <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
-                                {{ $en ? 'Pick a range below (or type your custom min & max budget)' : 'একটি বাজেট রেঞ্জ বেছে নিন অথবা নিচে সরাসরি টাকার অঙ্ক লিখুন' }}
+                                {{ $en ? 'Pick a range below (or type your custom min & max budget)' : 'একটা আনুমানিক রেঞ্জ বেছে নিন, অথবা নির্দিষ্ট বাজেট না থাকলে "যেকোনো বাজেট" দিন।' }}
                             </p>
                         </div>
                         <button type="button" @click="skipStep()"
@@ -716,10 +716,10 @@
                                 {{ $en ? 'Step 5 • Facing, Road & Features (Optional)' : 'ধাপ ৫ • রাস্তা, দিক ও বিশেষ পছন্দ (ঐচ্ছিক)' }}
                             </span>
                             <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                                {{ $en ? 'Any special preference for road width or facing?' : 'রাস্তা, দিক বা অন্য কোনো বিশেষ চাওয়া আছে কি?' }}
+                                {{ $en ? 'Any special preference for road width or facing?' : 'রাস্তা বা দিক নিয়ে আলাদা কোনো পছন্দ আছে?' }}
                             </h2>
                             <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
-                                {{ $en ? 'Optional step—feel free to skip if you have no strict requirements.' : 'কোনো বিশেষ শর্ত না থাকলে সরাসরি "স্কিপ করুন" চাপ দিয়ে এগিয়ে যান।' }}
+                                {{ $en ? 'Optional step—feel free to skip if you have no strict requirements.' : 'এটা অপশনাল—কোনো শর্ত না থাকলে নিশ্চিন্তে স্কিপ করে পরের ধাপে যান।' }}
                             </p>
                         </div>
                         <button type="button" @click="skipStep()"
@@ -792,10 +792,10 @@
                                 {{ $en ? 'Step 6 • Purchase Timeline & Purpose' : 'ধাপ ৬ • ক্রয়ের সময়সীমা ও উদ্দেশ্য (ঐচ্ছিক)' }}
                             </span>
                             <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                                {{ $en ? 'When are you planning to buy, and for what purpose?' : 'কবে নাগাদ কিনতে আগ্রহী এবং উদ্দেশ্য কী?' }}
+                                {{ $en ? 'When are you planning to buy, and for what purpose?' : 'কবে নাগাদ নিতে চান, আর কোন কাজে নেবেন?' }}
                             </h2>
                             <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
-                                {{ $en ? 'Helps our matching desk prioritize verified seller listings for you.' : 'আপনার চাহিদা অনুযায়ী সঠিক ডিল খুঁজে দিতে এবং প্রায়োরিটি নির্ধারণে এটি সাহায্য করবে।' }}
+                                {{ $en ? 'Helps our matching desk prioritize verified seller listings for you.' : 'এটা জানা থাকলে আপনার জন্য সবচেয়ে সেরা প্রপার্টিগুলো আগে খুঁজে দিতে সুবিধা হবে।' }}
                             </p>
                         </div>
                         <button type="button" @click="skipStep()"
@@ -851,10 +851,10 @@
                             {{ $en ? 'Step 7 • Contact & Instant Matching' : 'ধাপ ৭ • যোগাযোগের তথ্য ও কনফার্মেশন' }}
                         </span>
                         <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
-                            {{ $en ? 'Where should we send matching properties & alerts?' : 'ম্যাচিং প্রপার্টি ও অ্যালার্ট পেতে আপনার তথ্য দিন' }}
+                            {{ $en ? 'Where should we send matching properties & alerts?' : 'ভালো প্রপার্টি পেলে আপনার সাথে কোথায় যোগাযোগ করবো?' }}
                         </h2>
                         <p class="text-base sm:text-lg font-bold text-slate-600 leading-relaxed m-0">
-                            {{ $en ? 'Your phone number stays strictly confidential—zero brokers, zero spam calls.' : 'আপনার মোবাইল নম্বর শতভাগ গোপন থাকবে; কোনো দালাল বা মার্কেটিং স্প্যাম কল থেকে সম্পূর্ণ নিরাপদ।' }}
+                            {{ $en ? 'Your phone number stays strictly confidential—zero brokers, zero spam calls.' : 'আপনার নাম্বার আমাদের কাছে একদম নিরাপদ থাকবে। কোনো দালাল বা অপ্রয়োজনীয় কল যাবে না।' }}
                         </p>
                     </div>
 

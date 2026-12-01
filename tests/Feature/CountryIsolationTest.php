@@ -192,6 +192,10 @@ class CountryIsolationTest extends TestCase
 
         $this->actingAs($this->admin)
             ->get(route('admin.properties.edit', $foreign))
+            ->assertRedirect(route('admin.international.edit', $foreign));
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.international.edit', $foreign))
             ->assertOk();
 
         $this->get('/properties')->assertOk()->assertDontSee('KLCC Condo Admin Check');

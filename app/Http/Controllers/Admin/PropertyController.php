@@ -24,7 +24,8 @@ class PropertyController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Property::with(['media', 'creator', 'verification', 'directSources', 'landDetail', 'flatDetail', 'commercialDetail', 'shareDetail', 'buildingDetail']);
+        // BD catalog only; Turkey / Malaysia listings are managed under admin.international.*
+        $query = Property::inCountry('BD')->with(['media', 'creator', 'verification', 'directSources', 'landDetail', 'flatDetail', 'commercialDetail', 'shareDetail', 'buildingDetail']);
 
         $filterCode = trim((string) ($request->input('property_code') ?: $request->input('search', '')));
         $filterInserterPhone = trim((string) $request->input('inserter_phone', ''));
@@ -219,7 +220,8 @@ class PropertyController extends Controller
 
     public function directory(Request $request)
     {
-        $query = Property::with(['media', 'creator', 'verification', 'directSources', 'landDetail', 'flatDetail', 'commercialDetail', 'shareDetail', 'buildingDetail']);
+        // BD catalog only; Turkey / Malaysia listings are managed under admin.international.*
+        $query = Property::inCountry('BD')->with(['media', 'creator', 'verification', 'directSources', 'landDetail', 'flatDetail', 'commercialDetail', 'shareDetail', 'buildingDetail']);
 
         $filterCode     = trim((string) ($request->input('property_code') ?: $request->input('search', '')));
         $filterKeyword  = trim((string) $request->input('keyword', ''));
@@ -554,6 +556,10 @@ class PropertyController extends Controller
 
     public function edit(Property $property, Request $request)
     {
+        if (!$property->isBangladesh()) {
+            return redirect()->route('admin.international.edit', $property);
+        }
+
         $property->load(['media', 'verification', 'directSources', 'landDetail', 'flatDetail', 'commercialDetail', 'shareDetail']);
         $agents = User::whereIn('role', ['agent', 'owner'])->orderBy('name')->get();
 

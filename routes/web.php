@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\DemandController as AdminDemandController;
 use App\Http\Controllers\Admin\GuideController as AdminGuideController;
 use App\Http\Controllers\Admin\GuideCommentController as AdminGuideCommentController;
 use App\Http\Controllers\Admin\GuidePdfExportController as AdminGuidePdfExportController;
+use App\Http\Controllers\Admin\InternationalPropertyController as AdminInternationalPropertyController;
+use App\Http\Controllers\Admin\MarketSettingsController as AdminMarketSettingsController;
 use App\Http\Controllers\Admin\LeadController as AdminLeadController;
 use App\Http\Controllers\Admin\MediaController as AdminMediaController;
 use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
@@ -262,6 +264,19 @@ Route::get('/api/cron/sync-sheets', function (Request $request) {
 Route::prefix('backend')->name('admin.')->middleware(['admin.access', 'all.countries'])->group(function () {
     // 1. Dashboard
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    // 1b. International markets (Turkey / Malaysia) — content/INTERNATIONAL_EXPANSION_ROADMAP.md
+    Route::get('/international', [AdminInternationalPropertyController::class, 'index'])->name('international.index');
+    Route::get('/international/create', [AdminInternationalPropertyController::class, 'create'])->name('international.create');
+    Route::post('/international', [AdminInternationalPropertyController::class, 'store'])->name('international.store');
+    Route::get('/international/markets', [AdminMarketSettingsController::class, 'index'])->name('international.markets');
+    Route::post('/international/markets', [AdminMarketSettingsController::class, 'updateSettings'])->name('international.markets.update');
+    Route::post('/international/facts', [AdminMarketSettingsController::class, 'storeFact'])->name('international.facts.store');
+    Route::put('/international/facts/{fact}', [AdminMarketSettingsController::class, 'updateFact'])->name('international.facts.update');
+    Route::delete('/international/facts/{fact}', [AdminMarketSettingsController::class, 'destroyFact'])->name('international.facts.destroy');
+    Route::get('/international/{property}/edit', [AdminInternationalPropertyController::class, 'edit'])->name('international.edit');
+    Route::put('/international/{property}', [AdminInternationalPropertyController::class, 'update'])->name('international.update');
+    Route::delete('/international/{property}', [AdminInternationalPropertyController::class, 'destroy'])->name('international.destroy');
 
     // 2. Properties Master Catalog & Private Directory
     Route::get('/properties', [AdminPropertyController::class, 'index'])->name('properties.index');

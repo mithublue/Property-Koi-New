@@ -100,6 +100,27 @@ class MarketSettingsController extends Controller
         return back()->with('success', 'তথ্য সংরক্ষণ হয়েছে।');
     }
 
+    public function markFactReviewed(MarketFact $fact): RedirectResponse
+    {
+        \App\Services\MarketFactSourceWatcher::markReviewed($fact);
+
+        return back()->with('success', 'ঠিক আছে — আজকের তারিখে যাচাই করা হিসেবে রাখা হলো।');
+    }
+
+    public function checkFactSources(): RedirectResponse
+    {
+        $result = \App\Services\MarketFactSourceWatcher::run();
+        $msg = 'সোর্স চেক হলো: ' . $result['checked'] . 'টা';
+        if ($result['changed']) {
+            $msg .= ' — বদলেছে: ' . implode(', ', $result['changed']);
+        }
+        if ($result['failed']) {
+            $msg .= ' — খোলা যায়নি: ' . implode(', ', $result['failed']);
+        }
+
+        return back()->with('success', $msg);
+    }
+
     public function updateFact(Request $request, MarketFact $fact): RedirectResponse
     {
         $fact->update($this->validateFact($request));

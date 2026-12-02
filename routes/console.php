@@ -4,6 +4,7 @@ use App\Models\Setting;
 use App\Services\BuyerDemandMatchService;
 use App\Services\ExchangeRateSyncService;
 use App\Services\GoogleSheetSyncService;
+use App\Services\MarketFactSourceWatcher;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -25,7 +26,13 @@ Artisan::command('fx:sync', function () {
         : $this->error('FX sync failed: ' . ($result['error'] ?? 'unknown'));
 })->purpose('Update USD/TRY/MYR to BDT rates for the international "≈ ৳" helpers');
 
+Artisan::command('facts:check-sources', function () {
+    $result = MarketFactSourceWatcher::run();
+    $this->info('Fact sources checked: ' . json_encode($result));
+})->purpose('Check official source pages of market facts; flag facts whose source text changed');
+
 // PropertyKoi background schedulers
+Schedule::command('facts:check-sources')->dailyAt('06:30');
 Schedule::command('demand:match')->dailyAt('09:00');
 Schedule::command('fx:sync')->dailyAt('06:00')->when(fn () => ExchangeRateSyncService::isEnabled());
 Schedule::command('sheets:sync')

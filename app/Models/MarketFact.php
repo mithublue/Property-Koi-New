@@ -30,10 +30,16 @@ class MarketFact extends Model
         'source_url',
         'verified_at',
         'notes',
+        'watch_keywords',
+        'source_hash',
+        'source_checked_at',
+        'needs_review',
     ];
 
     protected $casts = [
         'verified_at' => 'date',
+        'source_checked_at' => 'datetime',
+        'needs_review' => 'boolean',
     ];
 
     public static function valueFor(string $country, string $key, mixed $default = null): mixed
@@ -45,7 +51,8 @@ class MarketFact extends Model
 
     public function isStale(): bool
     {
-        return $this->verified_at === null
+        return $this->needs_review
+            || $this->verified_at === null
             || $this->verified_at->lt(now()->subDays(static::STALE_AFTER_DAYS));
     }
 }

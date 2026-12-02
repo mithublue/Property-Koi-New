@@ -77,6 +77,11 @@
         </div>
 
         <div class="overflow-x-auto">
+            <form method="POST" action="{{ route('admin.international.facts.check') }}" class="p-2 flex items-center justify-between gap-2 bg-slate-50 border-b border-slate-100">
+                @csrf
+                <span class="text-xs text-slate-600">প্রতিদিন সকাল ৬:৩০-এ সোর্স পেজগুলো নিজে থেকে চেক হয়। কিছু বদলালে এখানে চিহ্ন আর টেলিগ্রামে খবর আসবে। সংখ্যা নিজে থেকে বদলায় না।</span>
+                <button class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-900 text-white">এখনই চেক করুন</button>
+            </form>
             <table class="w-full text-sm">
                 <thead class="text-xs text-slate-600 bg-slate-50">
                     <tr><th class="text-left p-2">দেশ</th><th class="text-left p-2">Key / লেবেল</th><th class="text-left p-2">মান</th><th class="text-left p-2">সোর্স</th><th class="text-left p-2">যাচাই</th><th class="p-2"></th></tr>
@@ -88,8 +93,16 @@
                             <td class="p-2"><code class="text-xs">{{ $fact->key }}</code><br><span class="text-xs text-slate-500">{{ $fact->label_bn ?: $fact->label_en }}</span></td>
                             <td class="p-2 font-bold">{{ $fact->value }} {{ $fact->value_type === 'percent' ? '%' : $fact->currency }}</td>
                             <td class="p-2 text-xs">@if($fact->source_url)<a href="{{ $fact->source_url }}" target="_blank" rel="noopener" class="text-indigo-700 hover:underline">{{ $fact->source_name ?: 'লিংক' }} ↗</a>@else<span class="text-red-600">সোর্স নেই</span>@endif</td>
-                            <td class="p-2 text-xs {{ $fact->isStale() ? 'text-red-700 font-bold' : 'text-slate-600' }}">{{ optional($fact->verified_at)->format('d M Y') ?: 'যাচাই হয়নি' }}{{ $fact->isStale() ? ' ⚠️' : '' }}</td>
-                            <td class="p-2 text-right">
+                            <td class="p-2 text-xs {{ $fact->isStale() ? 'text-red-700 font-bold' : 'text-slate-600' }}">{{ optional($fact->verified_at)->format('d M Y') ?: 'যাচাই হয়নি' }}{{ $fact->isStale() ? ' ⚠️' : '' }}
+                                @if($fact->needs_review)<span class="block mt-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">সোর্স পেজ বদলেছে — আবার দেখুন</span>@endif
+                                <span class="block text-[10px] text-slate-400">অটো চেক: {{ $fact->source_checked_at ? $fact->source_checked_at->diffForHumans() : 'হয়নি — সাইট খোলা যায় না, হাতে দেখুন' }}</span></td>
+                            <td class="p-2 text-right space-y-1">
+                                @if($fact->needs_review)
+                                    <form method="POST" action="{{ route('admin.international.facts.reviewed', $fact) }}">
+                                        @csrf
+                                        <button class="text-xs font-bold px-2 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-700">দেখেছি, ঠিক আছে</button>
+                                    </form>
+                                @endif
                                 <form method="POST" action="{{ route('admin.international.facts.destroy', $fact) }}" onsubmit="return confirm('মুছে ফেলবেন?')">
                                     @csrf @method('DELETE')
                                     <button class="text-xs text-red-600 hover:underline">মুছুন</button>

@@ -273,6 +273,15 @@ Route::get('/api/cron/sync-sheets', function (Request $request) {
 });
 
 // International FX rates (for hosts without a scheduler). Runs only when admin enabled auto sync.
+Route::get('/api/cron/check-fact-sources', function (Request $request) {
+    $secret = env('CRON_SECRET', 'propertykoi_cron_secret_2026');
+    if ($request->query('key') !== $secret) {
+        abort(403, 'Unauthorized cron key.');
+    }
+
+    return response()->json(['status' => 'success', 'result' => \App\Services\MarketFactSourceWatcher::run(), 'timestamp' => now()->toIso8601String()]);
+});
+
 Route::get('/api/cron/sync-fx', function (Request $request) {
     $secret = env('CRON_SECRET', 'propertykoi_cron_secret_2026');
     if ($request->query('key') !== $secret) {
@@ -306,6 +315,8 @@ Route::prefix('backend')->name('admin.')->middleware(['admin.access', 'all.count
     Route::post('/international/facts', [AdminMarketSettingsController::class, 'storeFact'])->name('international.facts.store');
     Route::put('/international/facts/{fact}', [AdminMarketSettingsController::class, 'updateFact'])->name('international.facts.update');
     Route::delete('/international/facts/{fact}', [AdminMarketSettingsController::class, 'destroyFact'])->name('international.facts.destroy');
+    Route::post('/international/facts/{fact}/reviewed', [AdminMarketSettingsController::class, 'markFactReviewed'])->name('international.facts.reviewed');
+    Route::post('/international/facts/check-sources', [AdminMarketSettingsController::class, 'checkFactSources'])->name('international.facts.check');
     Route::get('/international/{property}/edit', [AdminInternationalPropertyController::class, 'edit'])->name('international.edit');
     Route::put('/international/{property}', [AdminInternationalPropertyController::class, 'update'])->name('international.update');
     Route::delete('/international/{property}', [AdminInternationalPropertyController::class, 'destroy'])->name('international.destroy');

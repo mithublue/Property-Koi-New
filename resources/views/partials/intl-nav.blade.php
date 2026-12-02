@@ -24,9 +24,6 @@
 @endphp
 
 @if($variant === 'desktop')
-    <a href="{{ route('home') }}" class="{{ $pill }} {{ $off }} inline-flex items-center gap-1.5" title="{{ $t['bd'] }}">
-        <x-market-flag code="BD" class="w-5 h-3.5" /><span class="hidden lg:inline">{{ $t['bd'] }}</span>
-    </a>
     <a href="{{ $u() }}" class="{{ $pill }} inline-flex items-center gap-1.5 {{ $is('intl.hub') ? $on : $off }}">
         <x-market-flag :code="$m['code']" class="w-5 h-3.5" />{{ $t['home'] }}
     </a>

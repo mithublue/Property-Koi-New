@@ -115,4 +115,23 @@ class InternationalMalaysiaTest extends TestCase
         $this->get('/en/malaysia/cost-calculator')->assertOk()->assertSee('What will it cost in total?');
         $this->get('/')->assertOk()->assertDontSee('সব মিলিয়ে খরচ কত পড়বে?')->assertSee(route('calculators.registration'), false);
     }
+
+    public function test_country_switcher_shows_live_markets_and_admin_previews(): void
+    {
+        Setting::set('market_live_tr', '0');
+
+        $this->get('/')->assertOk()->assertSee('কোথায় কিনতে চান?')->assertSee(url('malaysia'), false)->assertDontSee(url('turkey'), false);
+
+        $admin = \App\Models\User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get('/')->assertOk()->assertSee(url('turkey'), false)->assertSee('প্রিভিউ');
+    }
+
+    public function test_chahida_is_step_by_step(): void
+    {
+        $this->get('/malaysia/chahida')->assertOk()
+            ->assertSee('মালয়েশিয়ায় কেন কিনতে চাইছেন?')
+            ->assertSee('শুরু করি')
+            ->assertSee('name="purpose"', false)
+            ->assertSee('name="purchase_timeline"', false);
+    }
 }

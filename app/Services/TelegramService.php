@@ -219,7 +219,7 @@ class TelegramService
             $priceStr = $p->formatted_price ?: 'আলোচনা সাপেক্ষ';
             $locStr = ($p->area ?: 'আফতাবনগর') . ($p->block ? ' • ব্লক ' . $p->block : ($p->sub_area ? ' • ' . $p->sub_area : ''));
             $score = $match['score'] ?? 100;
-            $detailUrl = url('/property/' . $p->slug);
+            $detailUrl = $p->publicUrl();
 
             $text .= "<b>{$i}. {$p->title}</b>\n";
             $text .= "📍 অবস্থান: {$locStr}\n";
@@ -317,6 +317,10 @@ class TelegramService
      */
     public static function sendPropertyPublishedAlert(Property $property, ?SellerVoiceSubmission $fromVoice = null, string $sourceLabel = 'API / Automation'): array
     {
+        if (!$property->isBangladesh()) {
+            return ['success' => false, 'error' => 'Skipped: international (non-BD) property.'];
+        }
+
         $publicUrl = route('property.show', $property->slug);
         $adminEditUrl = route('admin.properties.edit', $property->id);
         $title = e($property->title);

@@ -1,3 +1,10 @@
+# Active project work — read before editing
+
+International expansion (Turkey/Malaysia) is in progress. Before touching properties, search, SEO,
+sitemap, Chahida/matching, calculators, notifications or pricing, read
+`content/INTERNATIONAL_EXPANSION_ROADMAP.md` (plan, decisions, live progress log) and update its
+Progress Log when you finish a step.
+
 <laravel-boost-guidelines>
 === foundation rules ===
 

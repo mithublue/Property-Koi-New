@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\DemandController as AdminDemandController;
 use App\Http\Controllers\Admin\GuideController as AdminGuideController;
 use App\Http\Controllers\Admin\GuideCommentController as AdminGuideCommentController;
 use App\Http\Controllers\Admin\GuidePdfExportController as AdminGuidePdfExportController;
+use App\Http\Controllers\Admin\InternationalPropertyController as AdminInternationalPropertyController;
+use App\Http\Controllers\Admin\MarketSettingsController as AdminMarketSettingsController;
 use App\Http\Controllers\Admin\LeadController as AdminLeadController;
 use App\Http\Controllers\Admin\MediaController as AdminMediaController;
 use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
@@ -25,6 +27,9 @@ use App\Http\Controllers\CompareController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InteractionController;
+use App\Http\Controllers\InternationalCalculatorController;
+use App\Http\Controllers\InternationalDemandController;
+use App\Http\Controllers\InternationalPropertyController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\InstallController;
@@ -35,6 +40,7 @@ use App\Http\Controllers\UploadController;
 use App\Http\Controllers\ValuationController;
 use App\Http\Controllers\VoiceSellController;
 use App\Services\BuyerDemandMatchService;
+use App\Services\MarketService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -82,7 +88,7 @@ Route::post('/sell-by-voice/media', [VoiceSellController::class, 'uploadMedia'])
 Route::post('/sell-by-voice/finish', [VoiceSellController::class, 'finalize'])->name('voice-sell.finish');
 
 // Property Creation / Editing Form - Strictly Restricted to Admin
-Route::middleware(['auth', 'admin.access'])->group(function () {
+Route::middleware(['auth', 'admin.access', 'all.countries'])->group(function () {
     Route::get('/sell-property', [PropertyController::class, 'create'])->name('property.create');
     Route::post('/sell-property', [PropertyController::class, 'store'])->name('property.store');
     Route::get('/sell-property/{property}/edit', [PropertyController::class, 'edit'])->name('property.edit');
@@ -115,6 +121,41 @@ Route::match(['get', 'post'], '/compare/data', [CompareController::class, 'data'
 Route::get('/map-view', [PortalController::class, 'mapView'])->name('map.view');
 Route::get('/shortlist', [PortalController::class, 'shortlist'])->name('shortlist');
 Route::match(['get', 'post'], '/shortlist/data', [PortalController::class, 'shortlistData'])->name('shortlist.data');
+
+// ==========================================
+// 5.0 INTERNATIONAL MARKETS (Turkey / Malaysia) — content/INTERNATIONAL_EXPANSION_ROADMAP.md
+// Bangla: /turkey/...  English: /en/turkey/...  (URL decides language for SEO / hreflang)
+// ==========================================
+$internationalMarkets = MarketService::internationalSlugs();
+foreach (['bn' => '', 'en' => 'en'] as $urlLocale => $urlPrefix) {
+    Route::prefix($urlPrefix)
+        ->name($urlLocale === 'bn' ? 'intl.' : 'intl.en.')
+        ->middleware('url.locale:' . $urlLocale)
+        ->group(function () use ($internationalMarkets) {
+            Route::get('/{market}', [InternationalPropertyController::class, 'hub'])
+                ->whereIn('market', $internationalMarkets)->name('hub');
+            Route::get('/{market}/property/{slug}', [InternationalPropertyController::class, 'show'])
+                ->whereIn('market', $internationalMarkets)->name('show');
+            Route::get('/{market}/guides', [InternationalPropertyController::class, 'guides'])
+                ->whereIn('market', $internationalMarkets)->name('guides');
+            Route::get('/{market}/cost-calculator', [InternationalCalculatorController::class, 'cost'])
+                ->whereIn('market', $internationalMarkets)->name('calculator.cost');
+            Route::get('/{market}/rental-yield-calculator', [InternationalCalculatorController::class, 'rentalYield'])
+                ->whereIn('market', $internationalMarkets)->name('calculator.yield');
+            Route::get('/{market}/chahida', [InternationalDemandController::class, 'create'])
+                ->whereIn('market', $internationalMarkets)->name('chahida');
+            Route::get('/{market}/{city}', [InternationalPropertyController::class, 'city'])
+                ->whereIn('market', $internationalMarkets)->where('city', '[a-z0-9-]+')->name('city');
+        });
+}
+Route::post('/{market}/chahida', [InternationalDemandController::class, 'store'])
+    ->whereIn('market', $internationalMarkets)
+    ->middleware('throttle:10,1')
+    ->name('intl.chahida.store');
+Route::post('/{market}/property/{slug}/inquiry', [InternationalPropertyController::class, 'inquiry'])
+    ->whereIn('market', $internationalMarkets)
+    ->middleware('throttle:10,1')
+    ->name('intl.inquiry');
 
 // ==========================================
 // 5.1 KNOWLEDGE HUB / GUIDES, CALCULATORS & VALUATION
@@ -197,7 +238,8 @@ Route::get('/firebase-messaging-sw.js', function () {
     ]);
 });
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
-Route::get('/property-sitemap.xml', [SitemapController::class, 'sitemap']);
+// Duplicate of /sitemap.xml — consolidated (international roadmap Phase 0).
+Route::redirect('/property-sitemap.xml', '/sitemap.xml', 301);
 Route::get('/{key}.txt', [SitemapController::class, 'indexnow'])->where('key', '[a-zA-Z0-9_-]{16,64}');
 
 // ==========================================
@@ -230,12 +272,43 @@ Route::get('/api/cron/sync-sheets', function (Request $request) {
     ]);
 });
 
+// International FX rates (for hosts without a scheduler). Runs only when admin enabled auto sync.
+Route::get('/api/cron/sync-fx', function (Request $request) {
+    $secret = env('CRON_SECRET', 'propertykoi_cron_secret_2026');
+    if ($request->query('key') !== $secret) {
+        abort(403, 'Unauthorized cron key.');
+    }
+    if (!\App\Services\ExchangeRateSyncService::isEnabled()) {
+        return response()->json(['status' => 'skipped', 'reason' => 'fx_auto_sync disabled']);
+    }
+    $result = \App\Services\ExchangeRateSyncService::sync();
+    return response()->json([
+        'status' => $result['success'] ? 'success' : 'error',
+        'result' => $result,
+        'timestamp' => now()->toIso8601String(),
+    ]);
+});
+
 // ==========================================
 // 10. ADMIN DASHBOARD & MANAGEMENT (PREFIX: backend)
 // ==========================================
-Route::prefix('backend')->name('admin.')->middleware('admin.access')->group(function () {
+Route::prefix('backend')->name('admin.')->middleware(['admin.access', 'all.countries'])->group(function () {
     // 1. Dashboard
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    // 1b. International markets (Turkey / Malaysia) — content/INTERNATIONAL_EXPANSION_ROADMAP.md
+    Route::get('/international', [AdminInternationalPropertyController::class, 'index'])->name('international.index');
+    Route::get('/international/create', [AdminInternationalPropertyController::class, 'create'])->name('international.create');
+    Route::post('/international', [AdminInternationalPropertyController::class, 'store'])->name('international.store');
+    Route::get('/international/markets', [AdminMarketSettingsController::class, 'index'])->name('international.markets');
+    Route::post('/international/markets', [AdminMarketSettingsController::class, 'updateSettings'])->name('international.markets.update');
+    Route::post('/international/rates/sync', [AdminMarketSettingsController::class, 'syncRates'])->name('international.rates.sync');
+    Route::post('/international/facts', [AdminMarketSettingsController::class, 'storeFact'])->name('international.facts.store');
+    Route::put('/international/facts/{fact}', [AdminMarketSettingsController::class, 'updateFact'])->name('international.facts.update');
+    Route::delete('/international/facts/{fact}', [AdminMarketSettingsController::class, 'destroyFact'])->name('international.facts.destroy');
+    Route::get('/international/{property}/edit', [AdminInternationalPropertyController::class, 'edit'])->name('international.edit');
+    Route::put('/international/{property}', [AdminInternationalPropertyController::class, 'update'])->name('international.update');
+    Route::delete('/international/{property}', [AdminInternationalPropertyController::class, 'destroy'])->name('international.destroy');
 
     // 2. Properties Master Catalog & Private Directory
     Route::get('/properties', [AdminPropertyController::class, 'index'])->name('properties.index');
@@ -371,7 +444,7 @@ Route::prefix('backend')->name('admin.')->middleware('admin.access')->group(func
 });
 
 // Backward-compatibility alias for legacy /admin endpoints
-Route::prefix('admin')->middleware('admin.access')->group(function () {
+Route::prefix('admin')->middleware(['admin.access', 'all.countries'])->group(function () {
     Route::delete('/properties/{property}', [AdminPropertyController::class, 'destroy']);
     Route::match(['get', 'post'], '/properties/{property}/status', [AdminPropertyController::class, 'updateStatus']);
     Route::post('/properties/{property}/fb-post', [AdminPropertyController::class, 'postToFacebook']);

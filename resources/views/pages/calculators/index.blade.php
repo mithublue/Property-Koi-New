@@ -170,6 +170,17 @@
 
         </div>
 
+        @foreach(\App\Services\MarketService::liveCodes() as $calcCode)
+            @php $calcMarket = \App\Services\MarketService::find($calcCode); $calcEn = app()->getLocale() === 'en'; @endphp
+            <section class="bg-white rounded-3xl border border-rose-200 p-5 sm:p-6 shadow-xs">
+                <h2 class="text-lg font-black text-slate-900 flex items-center gap-2"><x-market-flag :code="$calcCode" class="w-6 h-4" /> {{ $calcEn ? 'Buying in ' . $calcMarket['name']['en'] . '?' : $calcMarket['name']['bn_in'] . ' কিনবেন?' }}</h2>
+                <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <a href="{{ \App\Services\InternationalSeoService::localizedUrl($calcMarket['slug'] . '/cost-calculator', $calcEn ? 'en' : 'bn') }}" class="block rounded-2xl border border-slate-200 p-4 min-h-11 hover:border-rose-300 font-bold text-slate-900">🧮 {{ $calcEn ? $calcMarket['name']['en'] . ' total cost calculator' : $calcMarket['name']['bn_in'] . ' মোট খরচ ক্যালকুলেটর' }}</a>
+                    <a href="{{ \App\Services\InternationalSeoService::localizedUrl($calcMarket['slug'] . '/rental-yield-calculator', $calcEn ? 'en' : 'bn') }}" class="block rounded-2xl border border-slate-200 p-4 min-h-11 hover:border-rose-300 font-bold text-slate-900">📈 {{ $calcEn ? $calcMarket['name']['en'] . ' rental yield calculator' : $calcMarket['name']['bn_in'] . ' ভাড়া আয় ক্যালকুলেটর' }}</a>
+                </div>
+            </section>
+        @endforeach
+
         <!-- AEO FAQ Section -->
         @if(!empty($ogMeta['faqs']))
             <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-xs max-w-4xl mx-auto">

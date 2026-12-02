@@ -94,7 +94,7 @@
                 <div style="border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 10px; background: #fafafa;">
                     <div style="font-weight: 700; font-size: 14px; color: #0f172a; margin-bottom: 4px;">{{ $p->title }}</div>
                     <div style="font-size: 12px; color: #64748b; margin-bottom: 8px;">📍 {{ $loc }} | মূল্য: <strong style="color: #059669;">{{ $p->formatted_price }}</strong></div>
-                    <a href="{{ route('property.show', $p->slug) }}" style="display: inline-block; padding: 6px 14px; background: #059669; color: #ffffff; text-decoration: none; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                    <a href="{{ $p->publicUrl() }}" style="display: inline-block; padding: 6px 14px; background: #059669; color: #ffffff; text-decoration: none; border-radius: 8px; font-size: 12px; font-weight: 700;">
                         প্রপার্টি দেখুন &rarr;
                     </a>
                 </div>

@@ -2,17 +2,23 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\CountryScope;
+use App\Services\MoneyFormatter;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
+#[ScopedBy([CountryScope::class])]
 class Property extends Model
 {
     protected $fillable = [
         'property_code',
         'type',
+        'country',
+        'currency',
         'title',
         'slug',
         'description',
@@ -118,6 +124,14 @@ class Property extends Model
         return $this->hasOne(PropertyBuildingDetail::class);
     }
 
+    /**
+     * Turkey / Malaysia listing details (see PropertyInternationalDetail).
+     */
+    public function internationalDetail(): HasOne
+    {
+        return $this->hasOne(PropertyInternationalDetail::class);
+    }
+
     public function directSources(): HasMany
     {
         return $this->hasMany(PropertyDirectSource::class);
@@ -144,6 +158,38 @@ class Property extends Model
     }
 
     // Accessors
+    /**
+     * True for Bangladesh listings. BD-only side effects (demand matching, Facebook auto-post,
+     * Telegram publish alerts, Sheets sync, valuation) must check this first.
+     */
+    public function isBangladesh(): bool
+    {
+        return strtoupper((string) ($this->country ?: CountryScope::DEFAULT_COUNTRY)) === CountryScope::DEFAULT_COUNTRY;
+    }
+
+    /**
+     * URL slug of this listing's market ("turkey"), or null for Bangladesh.
+     */
+    public function getMarketSlugAttribute(): ?string
+    {
+        return $this->isBangladesh() ? null : config('markets.countries.' . strtoupper((string) $this->country) . '.slug');
+    }
+
+    /**
+     * Public URL of the listing: /property/{slug} for BD, /{market}/property/{slug} (+ /en prefix) for TR / MY.
+     */
+    public function publicUrl(?string $locale = null): string
+    {
+        if ($this->isBangladesh() || !$this->market_slug) {
+            return route('property.show', $this->slug ?: $this->id);
+        }
+
+        return \App\Services\InternationalSeoService::localizedUrl(
+            $this->market_slug . '/property/' . $this->slug,
+            $locale ?? \App\Services\InternationalSeoService::DEFAULT_LOCALE
+        );
+    }
+
     public function getTypeLabelAttribute(): string
     {
         $isEn = app()->getLocale() === 'en';
@@ -172,6 +218,10 @@ class Property extends Model
 
     public function getRawPriceAttribute(): float
     {
+        if (!$this->isBangladesh() && $this->internationalDetail) {
+            return (float) $this->internationalDetail->price;
+        }
+
         if ($this->type === 'land' && $this->land) {
             return (float) $this->land->price_total;
         } elseif ($this->type === 'flat' && $this->flat) {
@@ -188,21 +238,15 @@ class Property extends Model
 
     public function getFormattedPriceAttribute(): string
     {
-        $amount = $this->raw_price;
-        $isEn = app()->getLocale() === 'en';
-        if ($amount <= 0) {
-            return $isEn ? 'Negotiable' : 'আলোচনা সাপেক্ষ';
-        }
+        return MoneyFormatter::format($this->raw_price, $this->currency ?: 'BDT');
+    }
 
-        if ($amount >= 10000000) {
-            $crore = $amount / 10000000;
-            return '৳' . number_format($crore, 2, '.', ',') . ' ' . ($isEn ? 'Crore' : 'কোটি');
-        } elseif ($amount >= 100000) {
-            $lakh = $amount / 100000;
-            return '৳' . number_format($lakh, 2, '.', ',') . ' ' . ($isEn ? 'Lac' : 'লাখ');
-        } else {
-            return '৳' . number_format($amount, 0, '.', ',');
-        }
+    /**
+     * "≈ ৳…" helper for foreign-currency listings; null for BD listings or when no FX rate is set.
+     */
+    public function getApproxBdtPriceAttribute(): ?string
+    {
+        return MoneyFormatter::approximateBdt($this->raw_price, $this->currency ?: 'BDT');
     }
 
     public function getAskingPriceAttribute(): ?float
@@ -212,6 +256,10 @@ class Property extends Model
 
     public function getSizeAttribute(): ?float
     {
+        if (!$this->isBangladesh() && $this->internationalDetail) {
+            return $this->internationalDetail->size_net_sqm ?: ($this->internationalDetail->size_sqft ?: null);
+        }
+
         if ($this->type === 'land' && $this->landDetail) {
             return (float) $this->landDetail->katha_size;
         } elseif ($this->type === 'flat' && $this->flatDetail) {

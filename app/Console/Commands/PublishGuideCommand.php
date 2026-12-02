@@ -127,6 +127,7 @@ class PublishGuideCommand extends Command
             [
                 'title' => $title,
                 'category' => $data['category'] ?? 'buying_guides',
+                'market' => isset($data['market']) ? strtoupper((string) $data['market']) : null,
                 'excerpt' => $data['excerpt'] ?? null,
                 'content' => $data['content'],
                 'reading_time_min' => $readingTime,

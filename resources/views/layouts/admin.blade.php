@@ -105,6 +105,20 @@
                         ],
                         [
                             'type' => 'group',
+                            'key' => 'international',
+                            'label' => 'ইন্টারন্যাশনাল (তুরস্ক/মালয়েশিয়া)',
+                            'icon' => '🌍',
+                            'routes' => [
+                                'admin.international.*',
+                            ],
+                            'items' => [
+                                ['route' => 'admin.international.index', 'label' => 'তুরস্ক লিস্টিং', 'icon' => '🇹🇷'],
+                                ['route' => 'admin.international.create', 'label' => 'নতুন লিস্টিং', 'icon' => '➕'],
+                                ['route' => 'admin.international.markets', 'label' => 'মার্কেট, রেট ও আইনি তথ্য', 'icon' => '⚙️'],
+                            ],
+                        ],
+                        [
+                            'type' => 'group',
                             'key' => 'guides',
                             'label' => 'নলেজ হাব ও গাইডস',
                             'icon' => '📚',

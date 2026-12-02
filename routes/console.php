@@ -2,6 +2,7 @@
 
 use App\Models\Setting;
 use App\Services\BuyerDemandMatchService;
+use App\Services\ExchangeRateSyncService;
 use App\Services\GoogleSheetSyncService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -17,8 +18,16 @@ Artisan::command('demand:match {--force}', function () {
     $this->info('Demand matching completed: ' . json_encode($res));
 })->purpose('Run daily buyer demand matching and send alerts');
 
+Artisan::command('fx:sync', function () {
+    $result = ExchangeRateSyncService::sync();
+    $result['success']
+        ? $this->info('FX rates updated: ' . json_encode($result['rates']))
+        : $this->error('FX sync failed: ' . ($result['error'] ?? 'unknown'));
+})->purpose('Update USD/TRY/MYR to BDT rates for the international "≈ ৳" helpers');
+
 // PropertyKoi background schedulers
 Schedule::command('demand:match')->dailyAt('09:00');
+Schedule::command('fx:sync')->dailyAt('06:00')->when(fn () => ExchangeRateSyncService::isEnabled());
 Schedule::command('sheets:sync')
     ->hourly()
     ->when(fn () => in_array(Setting::get('adm_sheet_auto_sync', '1'), ['1', 'yes', 'true'], true));

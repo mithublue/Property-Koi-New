@@ -43,7 +43,7 @@ class SitemapController extends Controller
         ];
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
 
         foreach ($staticPages as $sp) {
             $xml .= "  <url>\n";
@@ -93,12 +93,73 @@ class SitemapController extends Controller
             $xml .= "  </url>\n";
         }
 
+        $xml .= $this->internationalEntries();
+
         $xml .= '</urlset>';
 
         return response($xml, 200, [
             'Content-Type' => 'application/xml; charset=utf-8',
             'X-Robots-Tag' => 'noindex, follow',
         ]);
+    }
+
+    /**
+     * Turkey / Malaysia pages (only for markets that are live): hub, cities with listings, listings.
+     * Each URL is listed in bn and en with hreflang alternates.
+     */
+    protected function internationalEntries(): string
+    {
+        $xml = '';
+
+        foreach (config('markets.countries', []) as $code => $market) {
+            if ($code === 'BD' || empty($market['slug']) || !\App\Services\MarketService::isLive($code)) {
+                continue;
+            }
+
+            $listings = Property::inCountry($code)
+                ->with('internationalDetail')
+                ->where('status', 'live')
+                ->whereHas('internationalDetail')
+                ->orderBy('updated_at', 'desc')
+                ->limit(5000)
+                ->get();
+
+            $lastmod = optional($listings->first()?->updated_at)->toAtomString() ?? now()->toAtomString();
+            $paths = [
+                [$market['slug'], $lastmod, '0.9'],
+                [$market['slug'] . '/chahida', $lastmod, '0.7'],
+                [$market['slug'] . '/guides', $lastmod, '0.7'],
+                [$market['slug'] . '/rental-yield-calculator', $lastmod, '0.7'],
+            ];
+            $paths[] = [$market['slug'] . '/cost-calculator', $lastmod, '0.8'];
+
+            $citiesWithListings = $listings->pluck('internationalDetail.city')->filter()->unique();
+            foreach ($market['cities'] ?? [] as $citySlug => $names) {
+                if ($citiesWithListings->contains($names['en'])) {
+                    $paths[] = [$market['slug'] . '/' . $citySlug, $lastmod, '0.8'];
+                }
+            }
+
+            foreach ($listings as $listing) {
+                $paths[] = [$market['slug'] . '/property/' . $listing->slug, $listing->updated_at?->toAtomString() ?? $lastmod, '0.8'];
+            }
+
+            foreach ($paths as [$path, $modified, $priority]) {
+                $alternates = \App\Services\InternationalSeoService::hreflangAlternates($path);
+                foreach (\App\Services\InternationalSeoService::LOCALES as $locale) {
+                    $xml .= "  <url>\n";
+                    $xml .= '    <loc>' . htmlspecialchars($alternates[$locale], ENT_XML1, 'UTF-8') . "</loc>\n";
+                    $xml .= "    <lastmod>{$modified}</lastmod>\n";
+                    $xml .= "    <priority>{$priority}</priority>\n";
+                    foreach ($alternates as $hreflang => $href) {
+                        $xml .= '    <xhtml:link rel="alternate" hreflang="' . $hreflang . '" href="' . htmlspecialchars($href, ENT_XML1, 'UTF-8') . "\" />\n";
+                    }
+                    $xml .= "  </url>\n";
+                }
+            }
+        }
+
+        return $xml;
     }
 
     public function indexnow(string $key): Response

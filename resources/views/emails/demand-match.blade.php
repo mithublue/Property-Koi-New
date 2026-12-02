@@ -41,7 +41,7 @@
                         <span style="font-size: 16px; font-weight: 800; color: #059669;">
                             {{ $p->formatted_price }}
                         </span>
-                        <a href="{{ route('property.show', $p->slug) }}" style="display: inline-block; padding: 8px 16px; background: #059669; color: #ffffff; text-decoration: none; border-radius: 10px; font-size: 12px; font-weight: 700;">
+                        <a href="{{ $p->publicUrl() }}" style="display: inline-block; padding: 8px 16px; background: #059669; color: #ffffff; text-decoration: none; border-radius: 10px; font-size: 12px; font-weight: 700;">
                             বিস্তারিত দেখুন &rarr;
                         </a>
                     </div>

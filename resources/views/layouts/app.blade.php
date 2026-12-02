@@ -382,7 +382,7 @@
                     {{ __('গাইডস') }}
                 </a>
 
-                @foreach(['TR'] as $navMarketCode)
+                @foreach(\App\Services\MarketService::liveCodes() as $navMarketCode)
                     @if(\App\Services\MarketService::isLive($navMarketCode))
                         @php $navMarket = \App\Services\MarketService::find($navMarketCode); @endphp
                         <a href="{{ \App\Services\InternationalSeoService::localizedUrl($navMarket['slug'], app()->getLocale() === 'en' ? 'en' : 'bn') }}"
@@ -650,7 +650,7 @@
             <a href="{{ route('guides.index') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('guides.*') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
                 📚 {{ __('প্রপার্টি গাইড ও নলেজ হাব') }}
             </a>
-            @foreach(['TR'] as $navMarketCode)
+            @foreach(\App\Services\MarketService::liveCodes() as $navMarketCode)
                 @if(\App\Services\MarketService::isLive($navMarketCode))
                     @php $navMarket = \App\Services\MarketService::find($navMarketCode); @endphp
                     <a href="{{ \App\Services\InternationalSeoService::localizedUrl($navMarket['slug'], app()->getLocale() === 'en' ? 'en' : 'bn') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('intl.*') ? 'bg-rose-50 text-rose-700 font-bold' : 'text-slate-800 bg-slate-50' }}">

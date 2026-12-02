@@ -47,6 +47,23 @@ class MarketService
         )));
     }
 
+    /**
+     * Country codes of international markets that are live now (for nav / cross links).
+     *
+     * @return array<int, string>
+     */
+    public static function liveCodes(): array
+    {
+        $codes = [];
+        foreach (config('markets.countries', []) as $code => $market) {
+            if (! empty($market['slug']) && self::isLive($code)) {
+                $codes[] = strtoupper($code);
+            }
+        }
+
+        return $codes;
+    }
+
     public static function isLive(string $countryCode): bool
     {
         $countryCode = strtoupper($countryCode);

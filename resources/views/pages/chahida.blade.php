@@ -10,13 +10,14 @@
     $defaultMode = $errors->any() ? 'form' : 'prompt';
 @endphp
 
-@if(\App\Services\MarketService::isLive('TR'))
-    <a href="{{ \App\Services\InternationalSeoService::localizedUrl('turkey/chahida', $en ? 'en' : 'bn') }}"
-       class="flex items-center justify-center gap-2 px-4 py-2.5 bg-rose-50 border-b border-rose-100 text-rose-800 text-sm font-semibold hover:bg-rose-100">
-        <x-market-flag code="TR" class="w-5 h-3.5" />
-        {{ $en ? 'Looking for property in Turkey? Tell us here →' : 'তুরস্কে প্রপার্টি খুঁজছেন? এখানে জানান →' }}
+@foreach(\App\Services\MarketService::liveCodes() as $chCode)
+    @php $chMarket = \App\Services\MarketService::find($chCode); @endphp
+    <a href="{{ \App\Services\InternationalSeoService::localizedUrl($chMarket['slug'] . '/chahida', $en ? 'en' : 'bn') }}"
+       class="flex items-center justify-center gap-2 px-4 py-2.5 min-h-11 bg-rose-50 border-b border-rose-100 text-rose-800 text-sm font-semibold hover:bg-rose-100">
+        <x-market-flag :code="$chCode" class="w-5 h-3.5" />
+        {{ $en ? 'Looking for property in ' . $chMarket['name']['en'] . '? Tell us here →' : $chMarket['name']['bn_in'] . ' প্রপার্টি খুঁজছেন? এখানে জানান →' }}
     </a>
-@endif
+@endforeach
 
 <div class="w-full bg-[#fdfbf7] min-h-[calc(100vh-80px)] flex flex-col justify-between"
      x-data="{

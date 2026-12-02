@@ -170,15 +170,16 @@
 
         </div>
 
-        @if(\App\Services\MarketService::isLive('TR'))
+        @foreach(\App\Services\MarketService::liveCodes() as $calcCode)
+            @php $calcMarket = \App\Services\MarketService::find($calcCode); $calcEn = app()->getLocale() === 'en'; @endphp
             <section class="bg-white rounded-3xl border border-rose-200 p-5 sm:p-6 shadow-xs">
-                <h2 class="text-lg font-black text-slate-900 flex items-center gap-2"><x-market-flag code="TR" class="w-6 h-4" /> {{ app()->getLocale() === 'en' ? 'Buying in Turkey?' : 'তুরস্কে কিনবেন?' }}</h2>
+                <h2 class="text-lg font-black text-slate-900 flex items-center gap-2"><x-market-flag :code="$calcCode" class="w-6 h-4" /> {{ $calcEn ? 'Buying in ' . $calcMarket['name']['en'] . '?' : $calcMarket['name']['bn_in'] . ' কিনবেন?' }}</h2>
                 <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <a href="{{ \App\Services\InternationalSeoService::localizedUrl('turkey/cost-calculator', app()->getLocale() === 'en' ? 'en' : 'bn') }}" class="block rounded-2xl border border-slate-200 p-4 hover:border-rose-300 font-bold text-slate-900">🧮 {{ app()->getLocale() === 'en' ? 'Turkey total cost & citizenship calculator' : 'তুরস্কে মোট খরচ ও নাগরিকত্ব ক্যালকুলেটর' }}</a>
-                    <a href="{{ \App\Services\InternationalSeoService::localizedUrl('turkey/rental-yield-calculator', app()->getLocale() === 'en' ? 'en' : 'bn') }}" class="block rounded-2xl border border-slate-200 p-4 hover:border-rose-300 font-bold text-slate-900">📈 {{ app()->getLocale() === 'en' ? 'Turkey rental yield calculator' : 'তুরস্কে ভাড়া আয় ক্যালকুলেটর' }}</a>
+                    <a href="{{ \App\Services\InternationalSeoService::localizedUrl($calcMarket['slug'] . '/cost-calculator', $calcEn ? 'en' : 'bn') }}" class="block rounded-2xl border border-slate-200 p-4 min-h-11 hover:border-rose-300 font-bold text-slate-900">🧮 {{ $calcEn ? $calcMarket['name']['en'] . ' total cost calculator' : $calcMarket['name']['bn_in'] . ' মোট খরচ ক্যালকুলেটর' }}</a>
+                    <a href="{{ \App\Services\InternationalSeoService::localizedUrl($calcMarket['slug'] . '/rental-yield-calculator', $calcEn ? 'en' : 'bn') }}" class="block rounded-2xl border border-slate-200 p-4 min-h-11 hover:border-rose-300 font-bold text-slate-900">📈 {{ $calcEn ? $calcMarket['name']['en'] . ' rental yield calculator' : $calcMarket['name']['bn_in'] . ' ভাড়া আয় ক্যালকুলেটর' }}</a>
                 </div>
             </section>
-        @endif
+        @endforeach
 
         <!-- AEO FAQ Section -->
         @if(!empty($ogMeta['faqs']))

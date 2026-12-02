@@ -91,4 +91,15 @@ class InternationalMalaysiaTest extends TestCase
         $titles = collect(BuyerDemandMatchService::findMatchingPropertiesForRequirement($demand))->pluck('property.id');
         $this->assertContains($match->id, $titles);
     }
+
+    public function test_live_markets_show_in_nav_calculators_and_chahida(): void
+    {
+        Setting::set('market_live_tr', '0');
+
+        $home = $this->get('/')->assertOk();
+        $home->assertSee('মালয়েশিয়ায় প্রপার্টি')->assertDontSee('তুরস্কে প্রপার্টি');
+
+        $this->get(route('calculators.index'))->assertOk()->assertSee('মালয়েশিয়ায় মোট খরচ ক্যালকুলেটর')->assertSee('/malaysia/cost-calculator', false);
+        $this->get(route('chahida.index'))->assertOk()->assertSee('/malaysia/chahida', false)->assertDontSee('/turkey/chahida', false);
+    }
 }

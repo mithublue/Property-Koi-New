@@ -200,10 +200,7 @@ international form in a browser (covered by tests only), the site chat widget po
 
 ## 5g. Malaysia support (built 2026-12-02, same branch, not live)
 
-- **Work happens in a separate git worktree:** `D:\laragon\www\projects
-eal-estate\laravel-site-intl`
-  (branch `feature/intl-phase-1-turkey`, own `vendor/`, `node_modules` is a junction). The main folder
-  `laravel-site` is on `develop` (another agent switched it) — do not switch it back without the owner.
+- Merged into `develop` in the main `laravel-site` folder on 2026-12-02 (owner asked to keep all work there). No worktree any more.
 - `App\Services\MarketCopy`: per-market hub hero, chips, buying steps and hub FAQs (TR + MY). DRAFT wording.
 - Hub: MY shows a bedrooms filter (`beds`, 4 = 4+), budget steps in RM (`config/markets.php` `budget_steps`),
   no citizenship filter. Listing: bedrooms, sqft (+ m²), tenure + lease years, price per sqft, MY FAQ
@@ -245,6 +242,7 @@ Buyers are used to different conventions per country. Meet them where they are, 
 
 | Date | Agent | Step | Notes |
 |---|---|---|---|
+| 2026-12-02 | Claude Code | Merged to develop | `feature/intl-phase-1-turkey` merged into `develop` in `laravel-site`; worktree `laravel-site-intl` removed. Preview: `/turkey`, `/malaysia` (admin only until live). Local MySQL already migrated. 199 tests green. Not on production yet. |
 | 2026-12-02 | Claude Code | Market links for all live markets | `MarketService::liveCodes()`; nav, calculators page and BD Chahida banner now list every live market (TR + MY), not only TR. Local preview URL: `http://localhost/projects/real-estate/laravel-site/public/intl/` (junction `laravel-site/public/intl` -> worktree `public`, git-excluded locally; worktree `.env` APP_URL set to that; phpunit pins APP_URL=http://localhost). 199 tests green. |
 | 2026-12-02 | Claude Code | Malaysia support | MarketCopy, MY filters/listing/Chahida/cost calculator. Worktree `laravel-site-intl`. 198 tests green. Layout 500 fix (supported_locales fallback) also committed on `develop` (f9a852c) and cherry-picked here. |
 | 2026-12-04 | Claude Code | Phase 4 built | /turkey/guides, guide market tag, 3 unpublished Turkey guide drafts, FX auto-sync (command + schedule + cron URL + admin). 195 tests green. Remaining: owner go-live checklist (5c), Malaysia. |

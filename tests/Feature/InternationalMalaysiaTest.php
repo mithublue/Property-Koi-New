@@ -102,4 +102,17 @@ class InternationalMalaysiaTest extends TestCase
         $this->get(route('calculators.index'))->assertOk()->assertSee('মালয়েশিয়ায় মোট খরচ ক্যালকুলেটর')->assertSee('/malaysia/cost-calculator', false);
         $this->get(route('chahida.index'))->assertOk()->assertSee('/malaysia/chahida', false)->assertDontSee('/turkey/chahida', false);
     }
+
+    public function test_market_pages_use_market_menu_instead_of_bd_menu(): void
+    {
+        $this->get('/malaysia')->assertOk()
+            ->assertSee('সব মিলিয়ে খরচ কত পড়বে?')
+            ->assertSee('/malaysia/guides', false)
+            ->assertSee('কুয়ালালামপুর')
+            ->assertSee('বাংলাদেশের প্রপার্টিতে ফিরুন')
+            ->assertDontSee(route('calculators.registration'), false);
+
+        $this->get('/en/malaysia/cost-calculator')->assertOk()->assertSee('What will it cost in total?');
+        $this->get('/')->assertOk()->assertDontSee('সব মিলিয়ে খরচ কত পড়বে?')->assertSee(route('calculators.registration'), false);
+    }
 }

@@ -214,6 +214,7 @@
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col pb-16 md:pb-0"
       x-data="{ mobileMenuOpen: false }">
+@php $intlNavMarket = request()->routeIs('intl.*') ? \App\Services\MarketService::findBySlug((string) request()->route('market')) : null; @endphp
 
     @if(\App\Services\AccessControlService::shouldShowAdminBar(Auth::user()))
         <!-- WP-Style Top Admin Toolbar Bar (Controlled via Settings Tab 5) -->
@@ -286,6 +287,9 @@
 
                 <!-- Desktop Navigation Menu -->
                 <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+@if($intlNavMarket)
+@include('partials.intl-nav', ['variant' => 'desktop'])
+@else
                     <a href="{{ route('home') }}"
                        class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('home') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-700 hover:text-emerald-600 hover:bg-slate-100' }}">
                         {{ __('হোম') }}
@@ -506,6 +510,7 @@
                         <span>{{ __('প্রপার্টি বিক্রয়') }}</span>
                     </a>
 
+@endif
                     <!-- Language Switcher Capsule Dropdown (Desktop) -->
                     <div class="relative" x-data="{ openLang: false }" @click.outside="openLang = false">
                         <button type="button" 
@@ -607,6 +612,9 @@
                 </div>
             </div>
 
+@if($intlNavMarket)
+@include('partials.intl-nav', ['variant' => 'mobile'])
+@else
             <a href="{{ route('home') }}" class="block px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('home') ? 'bg-emerald-50 text-emerald-600 font-bold' : 'text-slate-800 bg-slate-50' }}">
                 {{ __('হোম') }}
             </a>
@@ -703,6 +711,7 @@
             <a href="{{ route('voice-sell.index') }}" class="block px-4 py-3.5 rounded-xl text-base font-bold {{ request()->routeIs('voice-sell.*') ? 'bg-slate-900 text-emerald-300' : 'bg-emerald-600 text-white' }} text-center shadow-sm">
                 🏠 {{ __('প্রপার্টি বিক্রয়') }}
             </a>
+@endif
             @auth
                 <div class="p-3 bg-slate-100 rounded-2xl space-y-2">
                     <div class="flex items-center justify-between px-1">
@@ -829,6 +838,9 @@
     <!-- Mobile-First Fixed Bottom Navigation Bar -->
     <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 md:hidden py-1.5 px-2">
         <div class="grid grid-cols-5 gap-1 items-center text-center">
+@if($intlNavMarket)
+@include('partials.intl-nav', ['variant' => 'bottom'])
+@else
             <a href="{{ route('home') }}"
                class="flex flex-col items-center justify-center py-1 rounded-xl text-xs font-semibold {{ request()->routeIs('home') ? 'text-emerald-600 font-bold' : 'text-slate-500 hover:text-slate-900' }}">
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -856,6 +868,7 @@
                 </div>
                 <span class="truncate max-w-full">{{ __('প্রপার্টি বিক্রয়') }}</span>
             </a>
+@endif
         </div>
     </nav>
 
@@ -883,6 +896,9 @@
                     </p>
                 </div>
 
+@if($intlNavMarket)
+@include('partials.intl-nav', ['variant' => 'footer'])
+@else
                 <!-- Col 2 -->
                 <div class="space-y-4">
                     <h4 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white m-0 pb-1">
@@ -918,6 +934,7 @@
                     </ul>
                 </div>
 
+@endif
                 <!-- Col 4 -->
                 <div class="space-y-4">
                     <h4 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white m-0 pb-1">

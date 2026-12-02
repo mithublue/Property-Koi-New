@@ -21,6 +21,12 @@
             <polygon fill="#FFCC00" points="10.00,3.30 10.53,4.77 12.09,4.82 10.86,5.78 11.29,7.28 10.00,6.40 8.71,7.28 9.14,5.78 7.91,4.82 9.47,4.77"/>
         </svg>
         @break
+    @case('BD')
+        <svg {{ $attributes->merge(['class' => $class . ' inline-block rounded-[3px] shadow-xs shrink-0']) }} viewBox="0 0 30 20" role="img" aria-label="Bangladesh">
+            <rect width="30" height="20" fill="#006A4E"/>
+            <circle cx="13.5" cy="10" r="6" fill="#F42A41"/>
+        </svg>
+        @break
     @default
         <span {{ $attributes }} aria-hidden="true">🌐</span>
 @endswitch

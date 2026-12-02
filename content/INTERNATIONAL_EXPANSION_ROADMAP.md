@@ -245,7 +245,7 @@ Buyers are used to different conventions per country. Meet them where they are, 
 
 | Date | Agent | Step | Notes |
 |---|---|---|---|
-| 2026-12-02 | Claude Code | Market links for all live markets | `MarketService::liveCodes()`; nav, calculators page and BD Chahida banner now list every live market (TR + MY), not only TR. Local preview URL: `http://localhost/intl/` (junction `D:\laragon\www\intl` -> worktree `public`, worktree `.env` APP_URL=http://localhost/intl; phpunit pins APP_URL=http://localhost). 199 tests green. |
+| 2026-12-02 | Claude Code | Market links for all live markets | `MarketService::liveCodes()`; nav, calculators page and BD Chahida banner now list every live market (TR + MY), not only TR. Local preview URL: `http://localhost/projects/real-estate/laravel-site/public/intl/` (junction `laravel-site/public/intl` -> worktree `public`, git-excluded locally; worktree `.env` APP_URL set to that; phpunit pins APP_URL=http://localhost). 199 tests green. |
 | 2026-12-02 | Claude Code | Malaysia support | MarketCopy, MY filters/listing/Chahida/cost calculator. Worktree `laravel-site-intl`. 198 tests green. Layout 500 fix (supported_locales fallback) also committed on `develop` (f9a852c) and cherry-picked here. |
 | 2026-12-04 | Claude Code | Phase 4 built | /turkey/guides, guide market tag, 3 unpublished Turkey guide drafts, FX auto-sync (command + schedule + cron URL + admin). 195 tests green. Remaining: owner go-live checklist (5c), Malaysia. |
 | 2026-12-03 | Claude Code | Phase 3 built | Turkey cost + rental yield calculators from market_facts. 187 tests green. Next: Phase 4 guides + live FX, then owner go-live checklist. |

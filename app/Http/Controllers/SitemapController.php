@@ -31,6 +31,7 @@ class SitemapController extends Controller
             ['url' => url('/flat-search'), 'priority' => '0.9', 'freq' => 'daily', 'lastmod' => $latestUpdate],
             ['url' => url('/land-share-search'), 'priority' => '0.9', 'freq' => 'daily', 'lastmod' => $latestUpdate],
             ['url' => url('/commercial-search'), 'priority' => '0.9', 'freq' => 'daily', 'lastmod' => $latestUpdate],
+            ['url' => url('/building-search'), 'priority' => '0.9', 'freq' => 'daily', 'lastmod' => $latestUpdate],
             ['url' => url('/chahida'), 'priority' => '0.9', 'freq' => 'daily', 'lastmod' => $latestUpdate],
             ['url' => route('guides.aftabnagar'), 'priority' => '1.0', 'freq' => 'daily', 'lastmod' => $latestUpdate],
             ['url' => url('/sell-by-voice'), 'priority' => '0.9', 'freq' => 'weekly', 'lastmod' => $latestUpdate],
@@ -41,6 +42,10 @@ class SitemapController extends Controller
             ['url' => url('/calculators/land-share-roi'), 'priority' => '0.9', 'freq' => 'weekly', 'lastmod' => $latestUpdate],
             ['url' => url('/valuation'), 'priority' => '0.9', 'freq' => 'weekly', 'lastmod' => $latestUpdate],
         ];
+
+        foreach (\App\Services\SeoService::getAreaTypeHubUrls() as $hubUrl) {
+            $staticPages[] = ['url' => $hubUrl, 'priority' => '0.85', 'freq' => 'daily', 'lastmod' => $latestUpdate];
+        }
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";

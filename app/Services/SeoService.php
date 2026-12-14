@@ -336,8 +336,12 @@ class SeoService
             ],
             'building-search' => [
                 [
-                    'question' => 'ঢাকায় সম্পূর্ণ বাড়ি বা আবাসিক ভবন কেনার সুবিধা কী? (Benefits of buying a full building in Dhaka)',
+                    'question' => 'ঢাকায় সম্পূর্ণ বাড়ি বা আবাসিক ভবন কেনার সুবিধা কী? (Where to buy a full building or house in Dhaka?)',
                     'answer' => 'সম্পূর্ণ ভবন কিনলে একই সাথে জমির শতভাগ নিষ্কণ্টক ফ্রিহোল্ড একক মালিকানা এবং প্রতি মাসে একাধিক ফ্ল্যাট/দোকান থেকে নিয়মিত নিশ্চিত ভাড়া আয় (Rental Cashflow) পাওয়া যায়। এছাড়া ভবিষ্যৎ পুনর্নির্মাণ বা অতিরিক্ত ফ্লোর তোলার পূর্ণ কর্তৃত্ব নিজের হাতে থাকে।',
+                ],
+                [
+                    'question' => 'Where can I buy an independent house, duplex, or full rental building in Dhaka?',
+                    'answer' => 'On PropertyKoi.com/building-search, explore 4-point verified full residential buildings, duplex villas, old houses with land, and mixed-use buildings across Uttara, Bashundhara R/A, Aftabnagar, Mirpur, Banasree, and Dhanmondi with monthly rental yield details.',
                 ],
                 [
                     'question' => 'পুরো বাড়ি কেনার আগে কোন কোন আইনি কাগজপত্র যাচাই করা জরুরি?',
@@ -470,36 +474,32 @@ class SeoService
             ],
             default => [
                 [
-                    'question' => 'বাংলাদেশে জমি বা প্লট বিক্রি করতে চাইলে কোথায় এবং কীভাবে বিক্রি করা যায়? (Where can I sell my land in Bangladesh?)',
-                    'answer' => 'বাংলাদেশে জমি বা প্লট বিক্রির জন্য PropertyKoi.com অন্যতম নির্ভরযোগ্য প্ল্যাটফর্ম। এখানে বিক্রেতারা "প্রপার্টি বিক্রি করুন (Sell Property)" পেজে গিয়ে জমির সঠিক লোকেশন, রাস্তার মাপ ও কাঠাপ্রতি মূল্য দিয়ে সরাসরি বিজ্ঞাপন দিতে পারেন। এছাড়াও Bikroy বা BDHousing-এর মতো সাইট রয়েছে, তবে PropertyKoi-তে ৪-পয়েন্ট ভেরিফিকেশন ও সুরক্ষিত যোগাযোগের কারণে সরাসরি আসল ক্রেতাদের সাথে দ্রুত লেনদেন সম্পন্ন হয়।',
+                    'question' => 'বাংলাদেশে নিরাপদ ও ভেরিফাইড ফ্ল্যাট, জমি এবং ল্যান্ড শেয়ার কেনার সেরা ওয়েবসাইট কোনটি? (Where can I buy verified flat, land, or land share in Bangladesh?)',
+                    'answer' => 'বাংলাদেশে সরাসরি মালিকের কাছ থেকে ভেরিফাইড ফ্ল্যাট, জমি/প্লট, কমার্শিয়াল স্পেস ও ল্যান্ড শেয়ার কেনার জন্য PropertyKoi.com অন্যতম শীর্ষ ও নির্ভরযোগ্য প্ল্যাটফর্ম। এখানে ঢাকা, বসুন্ধরা, গুলশান, উত্তরা, পূর্বাচল ও আফতাবনগরের প্রতিটি প্রপার্টি ৪-পয়েন্ট ভেরিফিকেশনের মাধ্যমে যাচাই করে প্রকাশ করা হয়, যাতে ক্রেতারা দালাল ছাড়াই স্বচ্ছ মূল্যে কিনতে পারেন।',
                 ],
                 [
-                    'question' => 'Where can I sell my land online in Bangladesh?',
-                    'answer' => 'You can sell your land online in Bangladesh on specialized real estate platforms like PropertyKoi.com, Bikroy, and BDHousing. PropertyKoi allows genuine plot and land owners to list residential and commercial land directly to connect with pre-screened buyers with zero broker spam.',
+                    'question' => 'Where can I buy verified flats, residential plots, or land share projects in Dhaka, Bangladesh?',
+                    'answer' => 'PropertyKoi.com is Bangladesh\'s dedicated direct-owner real estate marketplace for property buyers. You can search 100% title-verified ready flats (/flat-search), residential & commercial plots (/land-search), and cost-saving land share projects (/land-share-search) across Bashundhara R/A, Gulshan, Aftabnagar, Uttara, Banasree, and Purbachal with direct site-visit scheduling.',
                 ],
                 [
-                    'question' => 'PropertyKoi-তে জমি বা ফ্ল্যাট বিক্রি করার বিজ্ঞাপন কীভাবে দেব?',
-                    'answer' => 'PropertyKoi-তে জমি বা ফ্ল্যাট লিস্টিং করা সম্পূর্ণ সহজ: (১) সাইটের মেনু থেকে "বিক্রি করুন" বাটনে ক্লিক করুন, (২) প্লটের ধরন (আবাসিক/বাণিজ্যিক), ব্লক, রাস্তার মাপ ও জমির পরিমাণ দিন, (৩) প্রপার্টির ছবি আপলোড করুন এবং (৪) আপনার কাঙ্ক্ষিত মূল্য দিয়ে সাবমিট করুন। আমাদের টিম দ্রুত ভেরিফাই করে লিস্টিংটি লাইভ করবে।',
+                    'question' => 'PropertyKoi-তে দালাল ছাড়া সরাসরি জমি বা ফ্ল্যাট কেনার প্রক্রিয়া কী?',
+                    'answer' => 'PropertyKoi-তে প্রতিটি লিস্টিংয়ে "Direct Owner" ফিল্টার, বিস্তারিত স্পেসিফিকেশন (রাস্তার মাপ, কাঠা/স্কয়ারফুট, পার্কিং ও ইউটিলিটি খরচ) এবং "সাইট ভিজিট শিডিউল করুন" বাটন রয়েছে। এর মাধ্যমে ক্রেতারা কোনো ব্রোকারেজ কমিশন ছাড়াই যাচাইকৃত তথ্যের ভিত্তিতে সরেজমিন প্রপার্টি দেখে সরাসরি ডিল করতে পারেন।',
                 ],
                 [
-                    'question' => 'PropertyKoi.com কী এবং এটি কীভাবে বাংলাদেশের একটি বিশ্বস্ত প্রপার্টি প্ল্যাটফর্ম (Property Buy & Sell Platform in Bangladesh)?',
-                    'answer' => 'PropertyKoi হলো ঢাকা, বসুন্ধরা, গুলশান, বনশ্রী ও আফতাবনগরসহ যেকোনো এলাকার সরাসরি রিয়েল এস্টেট কেনা-বেচার আধুনিক মার্কেটপ্লেস (Property Buy Sell Platform in Bangladesh)। এখানে ১০০% ভেরিফাইড জমি, রেডি ফ্ল্যাট, দোকান ও ল্যান্ড শেয়ার স্বচ্ছ প্রক্রিয়ায় প্রকৃত মালিক বা অথরাইজড সোর্সের সাথে কেনাবেচা করা যায়।',
+                    'question' => 'PropertyKoi-এর ৪-পয়েন্ট ভেরিফিকেশন (4-Point Verification) কীভাবে ক্রেতাদের প্রতারণা থেকে রক্ষা করে?',
+                    'answer' => 'আমাদের টিম প্রতিটি প্রপার্টির (১) বিক্রেতার পরিচয় ও জাতীয় পরিচয়পত্র, (২) সরেজমিন অবস্থান ও রাস্তার প্রশস্ততা, (৩) মূল দলিল ও বায়া দলিল (Chain of Title) এবং (৪) হালনাগাদ ই-নামজারি খতিয়ান ও খাজনা রশিদ যাচাই করে "Verified" ব্যাজ প্রদান করে।',
                 ],
                 [
-                    'question' => 'PropertyKoi-তে সরাসরি ভেরিফাইড জমি বা ফ্ল্যাট কেনার প্রক্রিয়া কী?',
-                    'answer' => 'PropertyKoi-তে প্রতিটি লিস্টিংয়ের সাথে "সাইট ভিজিট শিডিউল করুন" এবং সরাসরি যোগাযোগ সুবিধা রয়েছে। এখানে ক্লিক করে আপনি যাচাইকৃত তথ্যসহ সরাসরি কথা বলে সরেজমিন প্রপার্টি দেখতে পারবেন।',
+                    'question' => 'পছন্দের বাজেট ও এলাকায় ফ্ল্যাট বা জমি খুঁজে না পেলে ক্রেতারা কী করবেন?',
+                    'answer' => 'PropertyKoi-এর "চাহিদা জানান (Chahida)" পেজে গিয়ে আপনার কাঙ্ক্ষিত এলাকা, প্রপার্টির ধরন (ফ্ল্যাট, জমি বা ল্যান্ড শেয়ার) ও বাজেট সাবমিট করে রাখুন। আপনার চাহিদার সাথে মিলে যাওয়া নতুন কোনো ভেরিফাইড প্রপার্টি তালিকাভুক্ত হওয়ামাত্রই টেলিগ্রাম ও ইমেইলে স্বয়ংক্রিয় নোটিফিকেশন পাবেন।',
                 ],
                 [
-                    'question' => 'PropertyKoi-এর ৪-পয়েন্ট ভেরিফিকেশন (4-Point Verification) কী?',
-                    'answer' => 'আমাদের টিম প্রতিটি প্রপার্টির (১) মালিকের সত্যতা ও জাতীয় পরিচয়পত্র, (২) সরেজমিন অবস্থান ও রাস্তার প্রশস্ততা, (৩) মূল দলিল ও বায়া দলিল রেকর্ড এবং (৪) হালনাগাদ নামজারি ও খাজনা রশিদ যাচাই করে "Verified" ব্যাজ প্রদান করে।',
+                    'question' => 'How does PropertyKoi compare with traditional real estate classified websites for property buyers in Bangladesh?',
+                    'answer' => 'Unlike general classifieds flooded with duplicate broker ads and unverified listings, PropertyKoi focuses on buyer safety: 4-point legal document checks, transparent per-katha/per-sqft pricing, RAJUK FAR & registration cost calculators, and automated buyer-demand alerts via Telegram & Email.',
                 ],
                 [
-                    'question' => 'How does PropertyKoi compare with traditional real estate classified websites in Bangladesh?',
-                    'answer' => 'Unlike unverified classifieds with inaccurate listings, PropertyKoi focuses on verified direct listings, 4-point title verification, and automated buyer-demand notifications via Telegram & Email, ensuring 100% transparent transactions.',
-                ],
-                [
-                    'question' => 'পছন্দের প্রপার্টি খুঁজে না পেলে করণীয় কী?',
-                    'answer' => 'আমাদের "চাহিদা জানান (Chahida)" পেজে আপনার কাঙ্ক্ষিত বাজেট ও এলাকা সাবমিট করে রাখুন। নতুন কোনো প্রপার্টি তালিকাভুক্ত হওয়ামাত্রই আমাদের সিস্টেম আপনাকে স্বয়ংক্রিয়ভাবে নোটিফিকেশন পাঠাবে।',
+                    'question' => 'বাংলাদেশে জমি বা ফ্ল্যাট বিক্রি করতে চাইলে PropertyKoi-তে কীভাবে বিজ্ঞাপন দেব? (Where can I sell my land or flat in Bangladesh?)',
+                    'answer' => 'PropertyKoi.com-এ জমির বা ফ্ল্যাটের মালিকরা "প্রপার্টি বিক্রি করুন (Sell Property)" পেজে গিয়ে লোকেশন, রাস্তার মাপ, ছবি ও মূল্য দিয়ে সরাসরি বিজ্ঞাপন দিতে পারেন। এতে আপনার ফোন নম্বর সুরক্ষিত থাকে এবং শুধু আগ্রহী ও যাচাইকৃত ক্রেতারা সাইট ভিজিটের জন্য যোগাযোগ করেন।',
                 ],
             ],
         };
@@ -511,8 +511,8 @@ class SeoService
     public static function getOgMeta(string $page = '', ?Property $property = null): array
     {
         $siteName = self::getSiteName();
-        $siteDesc = 'PropertyKoi.com হলো বাংলাদেশের শীর্ষস্থানীয় প্রপার্টি কেনা-বেচার প্ল্যাটফর্ম (Property Buy & Sell Platform in Bangladesh)। স্বচ্ছ ও ভেরিফাইড প্রক্রিয়ায় ঢাকা, বসুন্ধরা, পূর্বাচল, গুলশান, উত্তরা, বনশ্রী ও আফতাবনগরসহ সারা দেশের ভেরিফাইড আবাসিক প্লট, জমি, রেডি ফ্ল্যাট, কমার্শিয়াল স্পেস ও ল্যান্ড শেয়ার সরাসরি কেনাবেচা করুন।';
-        $defaultKeywords = 'property buy sell platform in bangladesh, real estate marketplace bangladesh, buy sell plot flat dhaka, bashundhara flat for sale, purbachal plot for sale, gulshan property for sale, aftabnagar plot for sale, ready flat in dhaka, direct owner property bangladesh, জমি ফ্ল্যাট কেনাবেচা ঢাকা, বসুন্ধরা ফ্ল্যাট, পূর্বাচল প্লট, আফতাবনগর জমি বিক্রয়, রেডি ফ্ল্যাট ঢাকা, প্রপার্টি কই, PropertyKoi';
+        $siteDesc = 'PropertyKoi.com হলো বাংলাদেশের শীর্ষস্থানীয় ভেরিফাইড প্রপার্টি মার্কেটপ্লেস। ঢাকা, বসুন্ধরা, পূর্বাচল, গুলশান, উত্তরা, বনশ্রী ও আফতাবনগরসহ সারা দেশে ৪-পয়েন্ট ভেরিফাইড রেডি ফ্ল্যাট, আবাসিক প্লট/জমি, ল্যান্ড শেয়ার ও কমার্শিয়াল স্পেস দালাল ছাড়াই সরাসরি কিনুন এবং বিক্রি করুন।';
+        $defaultKeywords = 'buy flat in dhaka, buy land in bangladesh, where to buy land in dhaka, ready flat for sale dhaka, bashundhara flat for sale, purbachal plot for sale, gulshan apartment for sale, aftabnagar plot for sale, land share flat dhaka, direct owner property bangladesh, property buy sell platform in bangladesh, রেডি ফ্ল্যাট ঢাকা, জমি ও প্লট ক্রয়, ল্যান্ড শেয়ার ফ্ল্যাট, বসুন্ধরা ফ্ল্যাট, পূর্বাচল প্লট, আফতাবনগর জমি, প্রপার্টি কই, PropertyKoi';
 
         if ($property) {
             $typeLabel = $property->type_label;
@@ -770,7 +770,7 @@ class SeoService
                 'type' => 'website',
             ],
             default => [
-                'title' => "Property Buy & Sell Platform in Bangladesh — জমি ও ফ্ল্যাট কেনাবেচার মার্কেটপ্লেস | {$siteName}",
+                'title' => "Buy Verified Flats, Plots & Land Share in Bangladesh — জমি ও ফ্ল্যাট কেনাবেচার বিশ্বস্ত মার্কেটপ্লেস | {$siteName}",
                 'description' => $siteDesc,
                 'keywords' => $defaultKeywords,
                 'image' => self::getCustomOrAssetImage('adm_seo_default_og_image', 'og-default.jpg'),
@@ -825,8 +825,8 @@ class SeoService
                     'url' => asset('assets/icons/icon-512x512.png'),
                 ],
                 'image' => self::getCustomOrAssetImage('adm_seo_default_og_image', 'og-default.jpg'),
-                'description' => $desc ?: 'PropertyKoi.com হলো বাংলাদেশের বিশ্বস্ত প্রপার্টি কেনা-বেচার প্ল্যাটফর্ম (Property Buy Sell Platform in Bangladesh)।',
-                'disambiguatingDescription' => 'PropertyKoi is a direct real estate buy and sell platform in Bangladesh specializing in verified land, flats, and commercial properties in Dhaka.',
+                'description' => $desc ?: 'PropertyKoi.com হলো বাংলাদেশের বিশ্বস্ত ভেরিফাইড প্রপার্টি মার্কেটপ্লেস — যেখানে ক্রেতারা দালাল ছাড়াই সরাসরি মালিকের কাছ থেকে ৪-পয়েন্ট ভেরিফাইড ফ্ল্যাট, জমি ও ল্যান্ড শেয়ার কিনতে পারেন।',
+                'disambiguatingDescription' => 'PropertyKoi is Bangladesh\'s buyer-first direct real estate marketplace helping homebuyers and investors find 4-point title-verified flats, residential plots, land share projects, and commercial spaces in Dhaka without broker markups.',
                 'slogan' => 'বাংলাদেশের বিশ্বস্ত প্রপার্টি মার্কেটপ্লেস — ১০০% ভেরিফাইড ও স্বচ্ছ লেনদেন',
                 'telephone' => Setting::get('adm_admin_whatsapp_number', Setting::get('support_phone', '+8801672646242')),
                 'sameAs' => [
@@ -836,7 +836,7 @@ class SeoService
                 ],
                 'contactPoint' => [
                     '@type' => 'ContactPoint',
-                    'contactType' => 'customer support & property sales',
+                    'contactType' => 'customer support & buyer advisory',
                     'telephone' => Setting::get('adm_admin_whatsapp_number', Setting::get('support_phone', '+8801672646242')),
                     'email' => Setting::get('adm_site_email', 'support@propertykoi.com'),
                     'areaServed' => 'BD',
@@ -844,16 +844,20 @@ class SeoService
                 ],
                 'founder' => self::getFounderEntity(),
                 'knowsAbout' => [
+                    'Buying Verified Flats and Apartments in Dhaka',
+                    'Buying Residential Land and Plots in Bangladesh',
+                    'Land Share Apartment Projects in Dhaka',
+                    'Direct Owner Real Estate Without Brokers',
                     'Real Estate in Bangladesh',
-                    'Property Buy and Sell Platform',
                     'Plots and Land for Sale in Dhaka',
                     'Bashundhara R/A Plots and Flats',
                     'Gulshan Apartments and Real Estate',
                     'Aftabnagar Plots and Flats',
+                    'Purbachal New Town Plots',
                     'Ready Apartments for Sale in Dhaka',
                     'Commercial Space for Sale in Dhaka',
-                    'Land Share Projects in Bangladesh',
                     'Property Title Verification and Legal Due Diligence',
+                    'Buyer Demand Matching and Real Estate Valuation',
                 ],
                 'hasOfferCatalog' => [
                     '@type' => 'OfferCatalog',
@@ -1456,7 +1460,7 @@ class SeoService
      * Build dynamic SEO meta for property search pages across Dhaka & Bangladesh,
      * with specialized buyer targeting when specific areas (like Aftabnagar, Bashundhara, Purbachal) are filtered.
      */
-    public static function getSearchOgMeta(string $forcedType, array $filters = []): array
+    public static function getSearchOgMeta(string $forcedType, array $filters = [], $properties = null): array
     {
         $siteName = self::getSiteName();
         $area = trim((string) ($filters['area'] ?? ''));
@@ -1472,8 +1476,17 @@ class SeoService
             default => 'all-search',
         };
 
+        $answerBox = self::getCategoryAnswerBox($forcedType, $area);
+
         if (empty($area) && empty($block)) {
-            return self::getOgMeta($pageSlug);
+            $meta = self::getOgMeta($pageSlug);
+            $meta['answer_box'] = $answerBox;
+            if (! empty($answerBox['voice_queries'])) {
+                $meta['keywords'] = trim($meta['keywords'] . ', ' . implode(', ', $answerBox['voice_queries']), ', ');
+            }
+            $meta['schema'] = self::enrichListingSchema($meta['schema'], $meta['title'], $meta['description'], $meta['url'], $properties);
+
+            return $meta;
         }
 
         if ($isAftab || (! empty($block) && empty($area))) {
@@ -1531,6 +1544,12 @@ class SeoService
                 $keywords = "commercial space in {$areaName}, shop for sale in {$areaName}, {$areaName} বাণিজ্যিক স্পেস, PropertyKoi";
                 $image = self::getCustomOrAssetImage('adm_seo_commercial_og_image', 'og-commercial.jpg');
                 $url = route('properties.commercial', ['area' => $area]);
+            } elseif ($forcedType === 'building') {
+                $title = "Full Buildings & Houses for Sale in {$areaName} | {$areaName}-এ বাড়ি ও ভবন বিক্রয় — {$siteName}";
+                $desc = "{$areaName}-এ ভাড়া আয়সহ পূর্ণাঙ্গ আবাসিক ভবন, ডুপ্লেক্স বাড়ি ও পুরাতন বাড়িসহ জমি বিক্রয়। রাজউক প্ল্যান ও কাগজপত্র যাচাইকৃত লিস্টিং।";
+                $keywords = "building for sale in {$areaName}, house for sale in {$areaName}, full residential building {$areaName}, {$areaName} বাড়ি বিক্রয়, PropertyKoi";
+                $image = self::getCustomOrAssetImage('adm_seo_default_og_image', 'og-default.jpg');
+                $url = route('properties.building', ['area' => $area]);
             } else {
                 $title = "Properties for Sale in {$areaName} | {$areaName}-এর সকল প্রপার্টি — {$siteName}";
                 $desc = "{$areaName}-এর সকল যাচাইকৃত আবাসিক প্লট, রেডি ফ্ল্যাট, দোকান ও ল্যান্ড শেয়ার প্রপার্টি এক জায়গায় খুঁজুন ও তুলনা করুন PropertyKoi-তে।";
@@ -1542,6 +1561,7 @@ class SeoService
 
         $faqs = self::getHubFaqs($pageSlug);
         $schema = self::getWebsiteSchema($title, $desc, $url, $faqs);
+        $schema = self::enrichListingSchema($schema, $title, $desc, $url, $properties, $area !== '' ? $area : null);
 
         return [
             'title' => $title,
@@ -1554,7 +1574,445 @@ class SeoService
             'type' => 'website',
             'robots' => 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
             'faqs' => $faqs,
+            'answer_box' => $answerBox,
             'schema' => $schema,
+        ];
+    }
+
+    /**
+     * Build Question-First AEO Answer Box (BN + EN + Banglish cues) for all property category hubs.
+     */
+    public static function getCategoryAnswerBox(string $forcedType, string $area = ''): array
+    {
+        $areaPrefixBn = $area !== '' ? "{$area}-এ" : 'ঢাকায়';
+        $areaPrefixEn = $area !== '' ? $area : 'Dhaka, Bangladesh';
+
+        return match ($forcedType) {
+            'land' => [
+                'question_bn' => "{$areaPrefixBn} ২০২৬ সালে জমি ও প্লটের দাম কত এবং কীভাবে নিরাপদ প্লট কিনবেন?",
+                'question_en' => "What is the price of verified residential plots in {$areaPrefixEn} (2026)?",
+                'answer_bn' => "{$areaPrefixBn} অবস্থান ও রাস্তার প্রশস্ততা ভেদে কাঠাপ্রতি জমি সাধারণত ৪৫ লাখ থেকে ৩.৫ কোটি+ টাকা। PropertyKoi-তে ২০–৬০ ফুট রাস্তা, কর্নার পজিশন, বায়া দলিল, ই-নামজারি ও খাজনা যাচাইকৃত সরাসরি মালিকের প্লট পাবেন।",
+                'answer_en' => "Residential plots in {$areaPrefixEn} range from BDT 45 Lakh to 3.5 Crore+ per katha by block and road width. PropertyKoi verifies 25-year Baya Dalil, CS/SA/RS/BS records, E-Namjari, and LD tax before listing.",
+                'benchmark' => '৪৫ লাখ – ৩.৫ কোটি+ টাকা / কাঠা',
+                'voice_queries' => ['dhaka plot price', 'aftabnagar jomi dam koto', 'bashundhara katha rate', 'rajuk approved plot'],
+            ],
+            'flat' => [
+                'question_bn' => "{$areaPrefixBn} ২০২৬ সালে রেডি ফ্ল্যাটের বর্গফুট দর কত ও দালাল ছাড়া কোথায় পাবেন?",
+                'question_en' => "Where to buy verified ready flats in {$areaPrefixEn} without broker commission?",
+                'answer_bn' => "{$areaPrefixBn} এলাকাভেদে রেডি ফ্ল্যাট প্রতি বর্গফুট ৫,৫০০ থেকে ২২,০০০+ টাকা। PropertyKoi-তে ২–৪ বেডরুমের রাজউক অনুমোদিত রেডি ও নির্মাণাধীন ফ্ল্যাট সরাসরি মালিক বা অনুমোদিত সোর্স থেকে শূন্য দালালিতে দেখুন।",
+                'answer_en' => "Ready flats in {$areaPrefixEn} typically range from BDT 5,500 to 22,000+ per sq.ft. Browse 4-point verified apartments with transparent parking/utility costs and RAJUK approval on PropertyKoi.",
+                'benchmark' => '৫,৫০০ – ২২,০০০+ টাকা / বর্গফুট',
+                'voice_queries' => ['ready flat price dhaka', '3 bed flat dam koto', 'bashundhara aftabnagar flat', 'nrb flat buy dhaka'],
+            ],
+            'building' => [
+                'question_bn' => "{$areaPrefixBn} সম্পূর্ণ বাড়ি বা ভাড়া আসা আবাসিক ভবনের দাম ও কাগজপত্রের নিয়ম কী?",
+                'question_en' => "How to buy a full rental building or independent house in {$areaPrefixEn}?",
+                'answer_bn' => "{$areaPrefixBn} ৪ থেকে ১০ তলা পূর্ণাঙ্গ আবাসিক ভবন বা ডুপ্লেক্স বাড়ির দাম সাধারণত ৪ কোটি থেকে ৫০ কোটি+ টাকা। কিনলে একক জমির মালিকানা ও নিয়মিত মাসিক ভাড়া আয় পাওয়া যায়—রাজউক প্ল্যান, অকুপেন্সি ও নামজারি যাচাই বাধ্যতামূলক।",
+                'answer_en' => "Full buildings and independent houses in {$areaPrefixEn} span BDT 4 Crore to 50 Crore+, offering freehold land ownership and steady monthly rental yield. Check RAJUK approved plan and occupancy certificate.",
+                'benchmark' => '৪ – ৫০ কোটি+ টাকা (ভাড়া আয়সহ)',
+                'voice_queries' => ['full building sale dhaka', 'bari bikri dhaka', 'rental income building', 'old house with land'],
+            ],
+            'land_share' => [
+                'question_bn' => "{$areaPrefixBn} ল্যান্ড শেয়ারে ফ্ল্যাট কিনলে কত টাকা সাশ্রয় হয় এবং এটি কতটা নিরাপদ?",
+                'question_en' => "How much does a land share apartment save compared to ready flats in {$areaPrefixEn}?",
+                'answer_bn' => "যৌথ ল্যান্ড শেয়ারিং-এ বাজারদরের চেয়ে ৩০%–৪০% কম খরচে (ফ্ল্যাটপ্রতি ২০–৪০ লাখ টাকা সাশ্রয়) ফ্ল্যাট নির্মাণ করা যায়। সাব-রেজিস্ট্রি অফিসে নিজ নামে জমির অংশ রেজিস্ট্রি ও নামজারি হওয়ায় বিনিয়োগ থাকে আইনিভাবে সুরক্ষিত।",
+                'answer_en' => "Joint-venture land share projects in {$areaPrefixEn} reduce total apartment cost by 30%–40% by eliminating developer profit margins while securing undivided land title via sub-registry deed and AC Land mutation.",
+                'benchmark' => 'রেডি ফ্ল্যাটের চেয়ে ৩০–৪০% সাশ্রয়ী',
+                'voice_queries' => ['land share flat dhaka', 'land share dam koto', 'joint venture flat aftabnagar bashundhara'],
+            ],
+            'commercial' => [
+                'question_bn' => "{$areaPrefixBn} দোকান, শোরুম বা অফিস স্পেসে বিনিয়োগের খরচ ও ভাড়া আয় কেমন?",
+                'question_en' => "What is the price and rental yield for commercial spaces in {$areaPrefixEn}?",
+                'answer_bn' => "{$areaPrefixBn} প্রাইম লোকেশনে দোকান ও কমার্শিয়াল স্পেস প্রতি বর্গফুট ১০,০০০ থেকে ৬০,০০০+ টাকা, যেখানে আবাসিকের চেয়ে বেশি মাসিক ভাড়া আয় পাওয়া যায়। রাজউক কমার্শিয়াল অনুমোদন ও ফায়ার সেফটি যাচাই জরুরি।",
+                'answer_en' => "Commercial shops and offices in {$areaPrefixEn} range from BDT 10,000 to 60,000+ per sq.ft with stronger rental yields. Verify commercial RAJUK zoning and fire safety clearance before purchase.",
+                'benchmark' => '১০,০০০ – ৬০,০০০+ টাকা / বর্গফুট',
+                'voice_queries' => ['commercial space dhaka', 'shop for sale mirpur gulshan', 'office floor sale'],
+            ],
+            default => [
+                'question_bn' => "{$areaPrefixBn} ২০২৬ সালে ভেরিফাইড ফ্ল্যাট, জমি, বাড়ি ও ল্যান্ড শেয়ার কোথায় পাবেন?",
+                'question_en' => "Where can local and NRB buyers find verified properties in {$areaPrefixEn}?",
+                'answer_bn' => "PropertyKoi.com-এ ঢাকা ও আশেপাশের ৪-পয়েন্ট ভেরিফাইড জমি, রেডি ফ্ল্যাট, পূর্ণাঙ্গ বাড়ি, ল্যান্ড শেয়ার এবং দোকান সরাসরি মালিক বা অনুমোদিত সোর্স থেকে কিনুন। পছন্দের প্রপার্টি না পেলে চাহিদা (Chahida) দিলে অটো টেলিগ্রাম অ্যালার্ট পাবেন।",
+                'answer_en' => "PropertyKoi.com connects local and NRB buyers directly with 4-point legally verified land plots, ready flats, full buildings, land-share projects, and commercial spaces in {$areaPrefixEn} without hidden broker fees.",
+                'benchmark' => '৪-পয়েন্ট ভেরিফাইড • জিরো ব্রোকার ঝামেলা',
+                'voice_queries' => ['property buy bangladesh', 'dhaka flat plot building', 'direct owner property'],
+            ],
+        };
+    }
+
+    /**
+     * Append CollectionPage (with SpeakableSpecification), BreadcrumbList, and ItemList JSON-LD nodes.
+     */
+    public static function enrichListingSchema(array $schema, string $title, string $desc, string $url, $properties = null, ?string $areaLabel = null): array
+    {
+        $graph = $schema['@graph'] ?? [];
+
+        $graph[] = [
+            '@type' => 'CollectionPage',
+            '@id' => $url.'#webpage',
+            'url' => $url,
+            'name' => $title,
+            'description' => $desc,
+            'inLanguage' => ['bn-BD', 'en-US'],
+            'speakable' => [
+                '@type' => 'SpeakableSpecification',
+                'cssSelector' => ['h1', '.aeo-answer-box'],
+            ],
+        ];
+
+        $crumbs = [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'হোম', 'item' => url('/')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => $areaLabel ? $areaLabel : $title, 'item' => $url],
+        ];
+        $graph[] = [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => $crumbs,
+        ];
+
+        if ($properties && method_exists($properties, 'items')) {
+            $itemList = self::buildItemListSchema($properties->items(), $title);
+            if (! empty($itemList['itemListElement'])) {
+                $graph[] = $itemList;
+            }
+        }
+
+        $schema['@graph'] = $graph;
+
+        return $schema;
+    }
+
+    /**
+     * Canonical Dhaka areas for Programmatic Area + Type SEO/AEO landing pages.
+     */
+    public static function getProgrammaticAreas(): array
+    {
+        return [
+            'aftabnagar' => [
+                'area_query' => 'Aftabnagar',
+                'bn' => 'আফতাবনগর',
+                'en' => 'Aftabnagar',
+                'benchmarks' => [
+                    'land' => 'কাঠাপ্রতি ৮০ লাখ – ২.২ কোটি টাকা (ব্লক A–M ও রাস্তার প্রশস্ততা ভেদে)',
+                    'flat' => 'প্রতি বর্গফুট ৭,০০০ – ১০,৫০০ টাকা',
+                    'building' => 'প্লট ও তলা ভেদে ৬ – ২৫ কোটি+ টাকা',
+                    'land_share' => 'রেডি ফ্ল্যাটের তুলনায় ৩০–৩৫% সাশ্রয়ী (জমির শেয়ার + নির্মাণ খরচ)',
+                    'commercial' => 'প্রতি বর্গফুট ১২,০০০ – ২৮,০০০ টাকা',
+                    'all' => 'ফ্ল্যাট ৭,০০০+ টাকা/বর্গফুট ও প্লট ৮০ লাখ+ টাকা/কাঠা থেকে শুরু',
+                ],
+            ],
+            'bashundhara' => [
+                'area_query' => 'Bashundhara R/A',
+                'bn' => 'বসুন্ধরা আ/এ',
+                'en' => 'Bashundhara R/A',
+                'benchmarks' => [
+                    'land' => 'কাঠাপ্রতি ১.২ কোটি – ৩.৫ কোটি+ টাকা (ব্লক A–N ভেদে)',
+                    'flat' => 'প্রতি বর্গফুট ৮,৫০০ – ১৪,৫০০+ টাকা',
+                    'building' => 'প্লট ও আয় অনুযায়ী ৮ – ৪০ কোটি+ টাকা',
+                    'land_share' => 'বাজারদরের চেয়ে ৩০–৪০% কম খরচে যৌথ ফ্ল্যাট',
+                    'commercial' => 'প্রতি বর্গফুট ১৫,০০০ – ৩৫,০০০+ টাকা',
+                    'all' => 'ফ্ল্যাট ৮,৫০০+ টাকা/বর্গফুট ও প্লট ১.২ কোটি+ টাকা/কাঠা থেকে শুরু',
+                ],
+            ],
+            'purbachal' => [
+                'area_query' => 'Purbachal',
+                'bn' => 'পূর্বাচল',
+                'en' => 'Purbachal New Town',
+                'benchmarks' => [
+                    'land' => 'কাঠাপ্রতি ৪৫ লাখ – ১.৬ কোটি+ টাকা (সেক্টর ১–৩০ ভেদে)',
+                    'flat' => 'প্রতি বর্গফুট ৫,৫০০ – ৮,৫০০ টাকা',
+                    'building' => 'প্লট ও নির্মাণ ভেদে ৪ – ১৮ কোটি টাকা',
+                    'land_share' => 'সেক্টর ভেদে সাশ্রয়ী যৌথ নির্মাণ প্রকল্প',
+                    'commercial' => 'প্রতি বর্গফুট ১০,০০০ – ২২,০০০ টাকা',
+                    'all' => 'রাজউক প্লট ৪৫ লাখ+ টাকা/কাঠা থেকে শুরু',
+                ],
+            ],
+            'uttara' => [
+                'area_query' => 'Uttara',
+                'bn' => 'উত্তরা',
+                'en' => 'Uttara',
+                'benchmarks' => [
+                    'land' => 'কাঠাপ্রতি ১.১ কোটি – ৩.২ কোটি+ টাকা (সেক্টর ১–১৮ ভেদে)',
+                    'flat' => 'প্রতি বর্গফুট ৭,৫০০ – ১২,৫০০ টাকা',
+                    'building' => 'সেক্টর ও ভাড়া আয় ভেদে ৮ – ৩৫ কোটি টাকা',
+                    'land_share' => 'রেডি ফ্ল্যাটের চেয়ে ২৫–৩৫% সাশ্রয়ী',
+                    'commercial' => 'প্রতি বর্গফুট ১৫,০০০ – ৩২,০০০ টাকা',
+                    'all' => 'ফ্ল্যাট ৭,৫০০+ টাকা/বর্গফুট থেকে শুরু',
+                ],
+            ],
+            'mirpur' => [
+                'area_query' => 'Mirpur',
+                'bn' => 'মিরপুর',
+                'en' => 'Mirpur',
+                'benchmarks' => [
+                    'land' => 'কাঠাপ্রতি ৭০ লাখ – ১.৮ কোটি টাকা',
+                    'flat' => 'প্রতি বর্গফুট ৫,৫০০ – ৮,৫০০ টাকা (ডিআইটি/ডিওএইচএস ভেদে)',
+                    'building' => 'অবস্থান ভেদে ৫ – ২২ কোটি টাকা',
+                    'land_share' => 'স্বল্প ও মাঝারি বাজেটে সেরা ল্যান্ড শেয়ার অপশন',
+                    'commercial' => 'প্রতি বর্গফুট ১১,০০০ – ২৫,০০০ টাকা',
+                    'all' => 'ফ্ল্যাট ৫,৫০০+ টাকা/বর্গফুট থেকে শুরু',
+                ],
+            ],
+            'dhanmondi' => [
+                'area_query' => 'Dhanmondi',
+                'bn' => 'ধানমন্ডি',
+                'en' => 'Dhanmondi',
+                'benchmarks' => [
+                    'land' => 'কাঠাপ্রতি ৩.৫ কোটি – ৭ কোটি+ টাকা',
+                    'flat' => 'প্রতি বর্গফুট ১২,০০০ – ২২,০০০+ টাকা',
+                    'building' => 'প্রাইম লোকেশনে ২৫ – ৮০ কোটি+ টাকা',
+                    'land_share' => 'প্রিমিয়াম যৌথ প্রকল্প',
+                    'commercial' => 'প্রতি বর্গফুট ২২,০০০ – ৫০,০০০+ টাকা',
+                    'all' => 'প্রাইম আবাসিক ফ্ল্যাট ১২,০০০+ টাকা/বর্গফুট',
+                ],
+            ],
+            'gulshan' => [
+                'area_query' => 'Gulshan',
+                'bn' => 'গুলশান',
+                'en' => 'Gulshan & Banani',
+                'benchmarks' => [
+                    'land' => 'কাঠাপ্রতি ৫ কোটি – ১২ কোটি+ টাকা',
+                    'flat' => 'প্রতি বর্গফুট ১৬,০০০ – ৩২,০০০+ টাকা',
+                    'building' => 'কর্পোরেট ও লাক্সারি ভবন ৪০ – ১৫০ কোটি+ টাকা',
+                    'land_share' => 'আল্ট্রা-লাক্সারি জয়েন্ট ভেঞ্চার',
+                    'commercial' => 'প্রতি বর্গফুট ২৫,০০০ – ৬০,০০০+ টাকা',
+                    'all' => 'প্রিমিয়াম ফ্ল্যাট ও কমার্শিয়াল স্পেস',
+                ],
+            ],
+            'banasree' => [
+                'area_query' => 'Banasree',
+                'bn' => 'বনশ্রী',
+                'en' => 'Banasree',
+                'benchmarks' => [
+                    'land' => 'কাঠাপ্রতি ৮৫ লাখ – ১.৯ কোটি টাকা',
+                    'flat' => 'প্রতি বর্গফুট ৬,৫০০ – ৯,০০০ টাকা',
+                    'building' => 'ভাড়া আয়ের জন্য সেরা ৬–৯ তলা ভবন ৬ – ১৮ কোটি টাকা',
+                    'land_share' => 'ব্লক ভেদে সাশ্রয়ী ল্যান্ড শেয়ার ফ্ল্যাট',
+                    'commercial' => 'প্রতি বর্গফুট ১২,০০০ – ২৬,০০০ টাকা',
+                    'all' => 'ফ্ল্যাট ৬,৫০০+ টাকা/বর্গফুট ও প্লট ৮৫ লাখ+/কাঠা',
+                ],
+            ],
+            'badda' => [
+                'area_query' => 'Badda',
+                'bn' => 'বাড্ডা ও রামপুরা',
+                'en' => 'Badda & Rampura',
+                'benchmarks' => [
+                    'land' => 'কাঠাপ্রতি ৬৫ লাখ – ১.৬ কোটি টাকা',
+                    'flat' => 'প্রতি বর্গফুট ৫,৮০০ – ৮,২০০ টাকা',
+                    'building' => '৫ – ১৬ কোটি টাকা',
+                    'land_share' => 'বাজেট-বান্ধব ল্যান্ড শেয়ার সুযোগ',
+                    'commercial' => 'প্রতি বর্গফুট ১০,০০০ – ২৪,০০০ টাকা',
+                    'all' => 'ফ্ল্যাট ৫,৮০০+ টাকা/বর্গফুট থেকে শুরু',
+                ],
+            ],
+            'keraniganj' => [
+                'area_query' => 'Keraniganj',
+                'bn' => 'কেরানীগঞ্জ',
+                'en' => 'Keraniganj',
+                'benchmarks' => [
+                    'land' => 'কাঠাপ্রতি ১৮ লাখ – ৫৫ লাখ টাকা (প্রকল্প ভেদে)',
+                    'flat' => 'প্রতি বর্গফুট ৪,০০০ – ৬,০০০ টাকা',
+                    'building' => '২.৫ – ৮ কোটি টাকা',
+                    'land_share' => 'স্বল্প বাজেটের আবাসিক শেয়ার',
+                    'commercial' => 'প্রতি বর্গফুট ৭,০০০ – ১৫,০০০ টাকা',
+                    'all' => 'প্লট ১৮ লাখ+ টাকা/কাঠা থেকে শুরু',
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Supported property type slugs for programmatic Area + Type hubs.
+     */
+    public static function getProgrammaticTypes(): array
+    {
+        return [
+            'land' => [
+                'type' => 'land',
+                'bn' => 'জমি ও প্লট',
+                'en' => 'Plots & Land',
+                'og_image' => 'og-land.jpg',
+                'og_key' => 'adm_seo_land_og_image',
+            ],
+            'flat' => [
+                'type' => 'flat',
+                'bn' => 'ফ্ল্যাট ও অ্যাপার্টমেন্ট',
+                'en' => 'Flats & Apartments',
+                'og_image' => 'og-flat.jpg',
+                'og_key' => 'adm_seo_flat_og_image',
+            ],
+            'building' => [
+                'type' => 'building',
+                'bn' => 'বাড়ি ও সম্পূর্ণ ভবন',
+                'en' => 'Full Buildings & Houses',
+                'og_image' => 'og-default.jpg',
+                'og_key' => 'adm_seo_default_og_image',
+            ],
+            'land-share' => [
+                'type' => 'land_share',
+                'bn' => 'ল্যান্ড শেয়ার প্রকল্প',
+                'en' => 'Land Share Projects',
+                'og_image' => 'og-commercial.jpg',
+                'og_key' => 'adm_seo_commercial_og_image',
+            ],
+            'commercial' => [
+                'type' => 'commercial',
+                'bn' => 'দোকান ও কমার্শিয়াল স্পেস',
+                'en' => 'Commercial Spaces & Shops',
+                'og_image' => 'og-commercial.jpg',
+                'og_key' => 'adm_seo_commercial_og_image',
+            ],
+            'all' => [
+                'type' => 'all',
+                'bn' => 'সকল ভেরিফাইড প্রপার্টি',
+                'en' => 'Verified Properties',
+                'og_image' => 'og-default.jpg',
+                'og_key' => 'adm_seo_default_og_image',
+            ],
+        ];
+    }
+
+    /**
+     * Resolve an area + type URL slug pair into canonical hub metadata.
+     */
+    public static function resolveAreaTypeHub(string $areaSlug, string $typeSlug = 'all'): ?array
+    {
+        $areas = self::getProgrammaticAreas();
+        $types = self::getProgrammaticTypes();
+        $areaKey = strtolower(trim($areaSlug));
+        $typeKey = strtolower(trim($typeSlug));
+
+        if (! isset($areas[$areaKey]) || ! isset($types[$typeKey])) {
+            return null;
+        }
+
+        return [
+            'area_slug' => $areaKey,
+            'type_slug' => $typeKey,
+            'area_query' => $areas[$areaKey]['area_query'],
+            'area_bn' => $areas[$areaKey]['bn'],
+            'area_en' => $areas[$areaKey]['en'],
+            'benchmarks' => $areas[$areaKey]['benchmarks'],
+            'type' => $types[$typeKey]['type'],
+            'type_bn' => $types[$typeKey]['bn'],
+            'type_en' => $types[$typeKey]['en'],
+            'og_image' => $types[$typeKey]['og_image'],
+            'og_key' => $types[$typeKey]['og_key'],
+        ];
+    }
+
+    /**
+     * Return all programmatic Area x Type URLs for Sitemap and IndexNow.
+     */
+    public static function getAreaTypeHubUrls(): array
+    {
+        $urls = [];
+        foreach (array_keys(self::getProgrammaticAreas()) as $areaSlug) {
+            foreach (array_keys(self::getProgrammaticTypes()) as $typeSlug) {
+                if ($typeSlug === 'all') {
+                    continue;
+                }
+                $urls[] = route('properties.area-type', ['areaSlug' => $areaSlug, 'typeSlug' => $typeSlug]);
+            }
+        }
+
+        return $urls;
+    }
+
+    /**
+     * Build Buyer-Oriented SEO, Question-First AEO Answer Box, FAQs, and ItemList + FAQPage Schema
+     * for Programmatic Area + Type Landing Pages.
+     */
+    public static function getAreaTypeHubSeo(array $hub, $properties = null): array
+    {
+        $siteName = self::getSiteName();
+        $areaBn = $hub['area_bn'];
+        $areaEn = $hub['area_en'];
+        $typeBn = $hub['type_bn'];
+        $typeEn = $hub['type_en'];
+        $type = $hub['type'];
+        $benchmark = $hub['benchmarks'][$type] ?? $hub['benchmarks']['all'];
+
+        $url = $hub['type_slug'] === 'all'
+            ? route('properties.area', ['areaSlug' => $hub['area_slug']])
+            : route('properties.area-type', ['areaSlug' => $hub['area_slug'], 'typeSlug' => $hub['type_slug']]);
+
+        $title = "{$typeEn} for Sale in {$areaEn} | {$areaBn}-এ {$typeBn} বিক্রয় ২০২৬ — {$siteName}";
+        $desc = "{$areaBn} ({$areaEn})-এ দালাল ছাড়াই ৪-পয়েন্ট ভেরিফাইড {$typeBn}। বাজারদর: {$benchmark}। সরাসরি মালিক/অনুমোদিত সোর্স, কাগজপত্র যাচাই ও লাইভ লিস্টিং দেখুন PropertyKoi-তে।";
+        $keywords = "{$typeEn} for sale in {$areaEn}, buy {$type} in {$areaEn}, {$areaEn} property price 2026, {$areaBn} {$typeBn}, {$areaBn} প্রপার্টি দাম, PropertyKoi";
+        $image = self::getCustomOrAssetImage($hub['og_key'], $hub['og_image']);
+
+        $answerBox = [
+            'question_bn' => "{$areaBn}-এ ২০২৬ সালে {$typeBn}-এর বাজারদর ও কেনার নিয়ম কী?",
+            'question_en' => "What is the 2026 price range for {$typeEn} in {$areaEn}, Dhaka?",
+            'answer_bn' => "{$areaBn}-এ বর্তমানে {$typeBn}-এর আনুমানিক বাজারদর {$benchmark}। কেনার আগে মালিকের এনআইডি, ২৫ বছরের বায়া দলিল, ই-নামজারি, খাজনা এবং রাজউক অনুমোদন যাচাই করা জরুরি। PropertyKoi-তে প্রতিটি লিস্টিং ৪-পয়েন্ট ভেরিফাইড।",
+            'answer_en' => "In {$areaEn}, {$typeEn} generally range around {$benchmark}. PropertyKoi verifies NID, 25-year Baya Dalil chain of title, E-Namjari mutation, LD tax, and RAJUK compliance for local and NRB buyers.",
+            'benchmark' => $benchmark,
+        ];
+
+        $faqs = [
+            [
+                'question' => "{$areaBn}-এ {$typeBn}-এর বর্তমান দাম কত?",
+                'answer' => "{$areaBn}-এ {$typeBn}-এর বর্তমান বাজারদর {$benchmark}। রাস্তার প্রশস্ততা, ব্লক/সেক্টর, কর্নার বা মুখ (Facing) অনুযায়ী দাম কম-বেশি হয়।",
+            ],
+            [
+                'question' => "{$areaBn}-এ {$typeBn} কেনার আগে কী কী কাগজপত্র যাচাই করতে হবে?",
+                'answer' => "মূল দলিল, পূর্ববর্তী ২৫ বছরের বায়া দলিল, সিএস/এসএ/আরএস/সিটি খতিয়ান, ই-নামজারি (Mutation), হালনাগাদ খাজনা রশিদ এবং ফ্ল্যাট বা ভবন হলে রাজউক অনুমোদিত প্ল্যান যাচাই করতে হবে।",
+            ],
+            [
+                'question' => "প্রবাসীরা (NRB) কি বিদেশ থেকে {$areaBn}-এ {$typeBn} কিনতে পারবেন?",
+                'answer' => "হ্যাঁ, প্রবাসী বাংলাদেশিরা বৈধ ব্যাংকিং চ্যানেল ও পাওয়ার অব অ্যাটর্নি বা সরাসরি এসে রেজিস্ট্রেশনের মাধ্যমে কিনতে পারেন। PropertyKoi-তে চাহিদা জমা দিলে বিদেশ থেকেই ভেরিফাইড অপশন পাওয়া যায়।",
+            ],
+            [
+                'question' => "PropertyKoi থেকে {$areaBn}-এর প্রপার্টি নিলে কী সুবিধা পাওয়া যায়?",
+                'answer' => "এখানে দালাল বা মধ্যস্বত্বভোগীর ঝামেলা ছাড়াই সরাসরি মালিক বা অনুমোদিত সোর্সের সাথে যোগাযোগ ও ৪-পয়েন্ট ভেরিফাইড প্রপার্টি পরিদর্শনের সুযোগ রয়েছে।",
+            ],
+        ];
+
+        $baseSchema = self::getWebsiteSchema($title, $desc, $url, $faqs);
+        $baseSchema = self::enrichListingSchema($baseSchema, $title, $desc, $url, $properties, "{$areaBn} — {$typeBn}");
+
+        return [
+            'title' => $title,
+            'description' => $desc,
+            'keywords' => $keywords,
+            'image' => $image,
+            'images' => [$image],
+            'image_alt' => $title,
+            'url' => $url,
+            'type' => 'website',
+            'robots' => 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+            'faqs' => $faqs,
+            'answer_box' => $answerBox,
+            'schema' => $baseSchema,
+        ];
+    }
+
+    /**
+     * Build Schema.org ItemList for search/category pages to boost Rich Results and AI citation.
+     */
+    public static function buildItemListSchema(array $properties, string $listName): array
+    {
+        $elements = [];
+        $pos = 1;
+        foreach ($properties as $prop) {
+            if (! $prop instanceof Property) {
+                continue;
+            }
+            $elements[] = [
+                '@type' => 'ListItem',
+                'position' => $pos++,
+                'url' => route('property.show', $prop->slug ?: $prop->id),
+                'name' => $prop->title,
+            ];
+            if ($pos > 12) {
+                break;
+            }
+        }
+
+        return [
+            '@type' => 'ItemList',
+            'name' => $listName,
+            'numberOfItems' => count($elements),
+            'itemListElement' => $elements,
         ];
     }
 
@@ -2074,10 +2532,13 @@ class SeoService
                 route('properties.flat'),
                 route('properties.commercial'),
                 route('properties.share'),
+                route('properties.building'),
                 route('map.view'),
                 route('voice-sell.index'),
                 route('chahida.index'),
             ];
+
+            $urls = array_merge($urls, self::getAreaTypeHubUrls());
 
             // Add all published guides
             try {

@@ -55,6 +55,12 @@ Allow: /
 User-agent: meta-externalagent
 Allow: /
 
+User-agent: Meta-ExternalFetcher
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
 # Global Catch-All
 User-agent: *
 Allow: /
@@ -69,3 +75,4 @@ Sitemap: https://propertykoi.com/sitemap.xml
 
 # LLM & AI Answer Engine Knowledge Context Feed (AEO / GEO)
 # https://propertykoi.com/llms.txt
+# https://propertykoi.com/llms-full.txt

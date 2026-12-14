@@ -16,10 +16,13 @@
             <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold mb-2">
                 <span>🛡️ ১০০% ভেরিফাইড ডিরেক্ট সোর্স</span>
                 <span>•</span>
-                <span>আফতাবনগর ও ঢাকা</span>
+                <span>{{ !empty($areaHub) ? ($areaHub['area_bn'] . ' (' . $areaHub['area_en'] . ')') : 'আফতাবনগর ও ঢাকা' }}</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                @if($currentType === 'land')
+                @if(!empty($areaHub))
+                    {{ $areaHub['area_bn'] }}-এ {{ $areaHub['type_bn'] }} বিক্রয়
+                    <span class="block sm:inline text-base sm:text-lg font-bold text-slate-500 sm:ml-2">({{ $areaHub['type_en'] }} in {{ $areaHub['area_en'] }})</span>
+                @elseif($currentType === 'land')
                     🏞️ আফতাবনগর ও ঢাকায় জমি ও প্লট বিক্রয়
                 @elseif($currentType === 'flat')
                     🏢 রেডি ও নির্মাণাধীন ফ্ল্যাট ও অ্যাপার্টমেন্ট বিক্রয়
@@ -40,27 +43,27 @@
 
         <!-- Category Switching Buttons -->
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-            <a href="{{ route('properties.index') }}"
+            <a href="{{ !empty($areaHub) ? route('properties.area', ['areaSlug' => $areaHub['area_slug']]) : route('properties.index') }}"
                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 {{ $currentType === 'all' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
                 <span>🏡</span> <span>সকল</span>
             </a>
-            <a href="{{ route('properties.land') }}"
+            <a href="{{ !empty($areaHub) ? route('properties.area-type', ['areaSlug' => $areaHub['area_slug'], 'typeSlug' => 'land']) : route('properties.land') }}"
                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 {{ $currentType === 'land' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
                 <span>🏞️</span> <span>জমি</span>
             </a>
-            <a href="{{ route('properties.flat') }}"
+            <a href="{{ !empty($areaHub) ? route('properties.area-type', ['areaSlug' => $areaHub['area_slug'], 'typeSlug' => 'flat']) : route('properties.flat') }}"
                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 {{ $currentType === 'flat' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
                 <span>🏢</span> <span>ফ্ল্যাট</span>
             </a>
-            <a href="{{ route('properties.share') }}"
+            <a href="{{ !empty($areaHub) ? route('properties.area-type', ['areaSlug' => $areaHub['area_slug'], 'typeSlug' => 'land-share']) : route('properties.share') }}"
                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 {{ $currentType === 'land_share' ? 'bg-purple-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
                 <span>🤝</span> <span>ল্যান্ড শেয়ার</span>
             </a>
-            <a href="{{ route('properties.commercial') }}"
+            <a href="{{ !empty($areaHub) ? route('properties.area-type', ['areaSlug' => $areaHub['area_slug'], 'typeSlug' => 'commercial']) : route('properties.commercial') }}"
                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 {{ $currentType === 'commercial' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
                 <span>🏬</span> <span>কমার্শিয়াল</span>
             </a>
-            <a href="{{ route('properties.building') }}"
+            <a href="{{ !empty($areaHub) ? route('properties.area-type', ['areaSlug' => $areaHub['area_slug'], 'typeSlug' => 'building']) : route('properties.building') }}"
                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 {{ $currentType === 'building' ? 'bg-amber-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
                 <span>🏡</span> <span>বাড়ি / ভবন</span>
             </a>
@@ -70,6 +73,46 @@
             </a>
         </div>
     </div>
+
+    @if(!empty($seo['answer_box']))
+        <section class="aeo-answer-box bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-4 sm:p-5 space-y-2.5" aria-label="Market Price & Buyer Answer Summary">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm sm:text-base font-black text-slate-900 m-0">
+                    {{ $seo['answer_box']['question_bn'] }}
+                </h2>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-800 text-[11px] font-extrabold">
+                    📊 {{ $seo['answer_box']['benchmark'] }}
+                </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed m-0">
+                {{ $seo['answer_box']['answer_bn'] }}
+            </p>
+            <p class="text-[11px] text-slate-500 leading-relaxed m-0">
+                <strong>EN Summary:</strong> {{ $seo['answer_box']['answer_en'] }}
+            </p>
+            @php
+                $targetTypeSlug = match($currentType) {
+                    'land' => 'land',
+                    'flat' => 'flat',
+                    'building' => 'building',
+                    'land_share' => 'land-share',
+                    'commercial' => 'commercial',
+                    default => 'all',
+                };
+            @endphp
+            <div class="pt-1 flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-bold text-slate-500">{{ !empty($areaHub) ? 'অন্যান্য এলাকা:' : 'জনপ্রিয় এলাকা:' }}</span>
+                @foreach(\App\Services\SeoService::getProgrammaticAreas() as $aSlug => $aInfo)
+                    @if(empty($areaHub) || $aSlug !== $areaHub['area_slug'])
+                        <a href="{{ $targetTypeSlug === 'all' ? route('properties.area', ['areaSlug' => $aSlug]) : route('properties.area-type', ['areaSlug' => $aSlug, 'typeSlug' => $targetTypeSlug]) }}"
+                           class="px-2 py-0.5 rounded-md bg-white hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 border border-slate-200 text-[11px] font-bold transition">
+                            {{ $aInfo['bn'] }}
+                        </a>
+                    @endif
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     <!-- Quick Block Selector Strip (WP Parity) -->
     <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200 shadow-2xs flex items-center gap-2 overflow-x-auto no-scrollbar">

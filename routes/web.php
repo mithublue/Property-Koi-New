@@ -61,6 +61,8 @@ Route::prefix('install')->name('install.')->group(function () {
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/properties', [PropertyController::class, 'index'])->name('properties.index');
+Route::get('/properties/{areaSlug}', [PropertyController::class, 'areaTypeLanding'])->name('properties.area');
+Route::get('/properties/{areaSlug}/{typeSlug}', [PropertyController::class, 'areaTypeLanding'])->name('properties.area-type');
 Route::get('/land-search', [PropertyController::class, 'landSearch'])->name('properties.land');
 Route::get('/flat-search', [PropertyController::class, 'flatSearch'])->name('properties.flat');
 Route::get('/commercial-search', [PropertyController::class, 'commercialSearch'])->name('properties.commercial');

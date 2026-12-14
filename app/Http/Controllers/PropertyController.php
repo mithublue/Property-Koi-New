@@ -58,7 +58,19 @@ class PropertyController extends Controller
         return $this->buildListingView($request, 'building');
     }
 
-    private function buildListingView(Request $request, string $forcedType = 'all'): View
+    public function areaTypeLanding(Request $request, string $areaSlug, string $typeSlug = 'all'): View
+    {
+        $hub = SeoService::resolveAreaTypeHub($areaSlug, $typeSlug);
+        if (! $hub) {
+            abort(404);
+        }
+
+        $request->merge(['area' => $hub['area_query']]);
+
+        return $this->buildListingView($request, $hub['type'], $hub);
+    }
+
+    private function buildListingView(Request $request, string $forcedType = 'all', ?array $areaHub = null): View
     {
         $query = Property::with(['land', 'flat', 'share', 'commercial', 'building', 'directSources', 'verification', 'media'])
             ->where('status', 'live');
@@ -347,13 +359,16 @@ class PropertyController extends Controller
             default => 'all-search',
         };
 
-        $seo = SeoService::getSearchOgMeta($forcedType, $request->all());
+        $seo = $areaHub
+            ? SeoService::getAreaTypeHubSeo($areaHub, $properties)
+            : SeoService::getSearchOgMeta($forcedType, $request->all(), $properties);
 
         return view('pages.properties', [
             'properties' => $properties,
             'currentType' => $forcedType,
             'seo' => $seo,
             'filters' => $request->all(),
+            'areaHub' => $areaHub,
         ]);
     }
 

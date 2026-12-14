@@ -470,16 +470,82 @@
         <!-- ========================================== -->
         <!-- PROMINENT ADMIN CONTROLS BAR (TOP OF PAGE) -->
         <!-- ========================================== -->
-        <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white p-4 sm:p-5 rounded-3xl shadow-xl border-2 border-amber-400 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <span class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-xl shadow-md">🛡️</span>
-                <div>
+        @php
+            $admOwnerName = $primarySource?->owner_name ?: ($primarySource?->sourceUser?->name ?: ($p->creator?->name ?: 'ওনার / সোর্স'));
+            $admOwnerPhone = $primarySource?->owner_phone ?: ($primarySource?->sourceUser?->phone ?: ($p->creator?->phone ?: ''));
+            $admOwnerWa = $primarySource?->sourceUser?->whatsapp_number ?: ($primarySource?->owner_phone ?: ($p->creator?->whatsapp_number ?: $admOwnerPhone));
+            $bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            $enDigits = ['0','1','2','3','4','5','6','7','8','9'];
+            $admWaDigits = preg_replace('/[^0-9]/', '', str_replace($bnDigits, $enDigits, (string) $admOwnerWa));
+            if ($admWaDigits) {
+                if (str_starts_with($admWaDigits, '0') && strlen($admWaDigits) === 11) {
+                    $admWaDigits = '88' . $admWaDigits;
+                } elseif (preg_match('/^1[3-9]\d{8}$/', $admWaDigits)) {
+                    $admWaDigits = '880' . $admWaDigits;
+                }
+            }
+            $admOwnerWaUrl = $admWaDigits
+                ? 'https://wa.me/' . $admWaDigits . '?text=' . urlencode("আসসালামু আলাইকুম {$admOwnerName}, PropertyKoi থেকে আপনার প্রপার্টি #{$p->property_code} ({$p->title}) সম্পর্কে কথা বলতে চাই।")
+                : null;
+        @endphp
+        <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white p-4 sm:p-5 rounded-3xl shadow-xl border-2 border-amber-400 flex flex-wrap items-center justify-between gap-4"
+             x-data="{
+                 copiedCode: false,
+                 copyPropertyCode() {
+                     const code = @js($p->property_code);
+                     if (navigator.clipboard && window.isSecureContext) {
+                         navigator.clipboard.writeText(code);
+                     } else {
+                         const el = document.createElement('textarea');
+                         el.value = code;
+                         el.setAttribute('readonly', '');
+                         el.style.position = 'absolute';
+                         el.style.left = '-9999px';
+                         document.body.appendChild(el);
+                         el.select();
+                         document.execCommand('copy');
+                         document.body.removeChild(el);
+                     }
+                     this.copiedCode = true;
+                     setTimeout(() => this.copiedCode = false, 2000);
+                 }
+             }">
+            <div class="flex items-start sm:items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-xl shadow-md shrink-0">🛡️</span>
+                <div class="space-y-1.5">
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="font-extrabold text-sm sm:text-base text-white tracking-wide">অ্যাডমিন কুইক কন্ট্রোল প্যানেল</span>
-                        <span class="px-2.5 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 font-mono text-xs font-black border border-amber-400/40">#{{ $p->property_code }}</span>
+                        <button type="button"
+                                @click="copyPropertyCode()"
+                                title="প্রপার্টি কোড কপি করতে ক্লিক করুন"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 text-amber-300 font-mono text-xs font-black border border-amber-400/40 transition cursor-pointer active:scale-95">
+                            <span>#{{ $p->property_code }}</span>
+                            <span x-show="!copiedCode" class="text-[11px] opacity-90">📋 কপি</span>
+                            <span x-show="copiedCode" x-cloak class="text-[11px] text-emerald-300">✓ কপি হয়েছে</span>
+                        </button>
                         <span class="px-2 py-0.5 rounded-lg text-xs font-black {{ $p->status === 'live' ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-slate-950' }}">{{ strtoupper($p->status) }}</span>
                     </div>
-                    <p class="text-xs text-slate-300 m-0 mt-0.5">হিডেন নোট, সোর্স যোগাযোগ ও ডানদিকের ড্রয়ার এডিটর (শুধুমাত্র অ্যাডমিন ভিউ)</p>
+                    <p class="text-xs text-slate-300 m-0">হিডেন নোট, সোর্স যোগাযোগ ও ডানদিকের ড্রয়ার এডিটর (শুধুমাত্র অ্যাডমিন ভিউ)</p>
+                    @if($admOwnerPhone || $admOwnerWaUrl)
+                        <div class="flex items-center gap-2 flex-wrap pt-0.5">
+                            <span class="text-[11px] text-slate-300 font-semibold">👤 {{ $admOwnerName }}:</span>
+                            @if($admOwnerPhone)
+                                <a href="tel:{{ $admOwnerPhone }}"
+                                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-mono text-xs font-bold border border-white/15 transition">
+                                    <span>📞</span>
+                                    <span>{{ $admOwnerPhone }}</span>
+                                </a>
+                            @endif
+                            @if($admOwnerWaUrl)
+                                <a href="{{ $admOwnerWaUrl }}" target="_blank" rel="noopener"
+                                   class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-black shadow-sm transition">
+                                    <span>💬</span>
+                                    <span>WhatsApp: {{ $admOwnerWa }}</span>
+                                    <span>↗</span>
+                                </a>
+                            @endif
+                        </div>
+                    @endif
                 </div>
             </div>
 

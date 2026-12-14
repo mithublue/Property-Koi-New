@@ -204,4 +204,21 @@ class AdminPropertyDetailDrawersTest extends TestCase
         $responseJson = $this->actingAs($this->regularUser)->getJson(route('admin.properties.quick-view', $this->property));
         $responseJson->assertStatus(403);
     }
+
+    public function test_admin_panel_shows_copyable_property_code_and_clickable_owner_contact_and_whatsapp(): void
+    {
+        // Guests must not see the owner's direct phone or WhatsApp link
+        $guestResponse = $this->get(route('property.show', $this->property->slug));
+        $guestResponse->assertStatus(200);
+        $guestResponse->assertDontSee('tel:01711998877', false);
+        $guestResponse->assertDontSee('https://wa.me/8801711998877', false);
+
+        $adminResponse = $this->actingAs($this->admin)->get(route('property.show', $this->property->slug));
+        $adminResponse->assertStatus(200);
+        $adminResponse->assertSee('copyPropertyCode()', false);
+        $adminResponse->assertSee('href="tel:01711998877"', false);
+        $adminResponse->assertSee('https://wa.me/8801711998877?text=', false);
+        $adminResponse->assertSee('WhatsApp: 01711998877');
+        $adminResponse->assertSee('হাজী নুরুল হক');
+    }
 }

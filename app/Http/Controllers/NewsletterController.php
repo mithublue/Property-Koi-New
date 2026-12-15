@@ -66,13 +66,27 @@ class NewsletterController extends Controller
             ], 404);
         }
 
-        $result = $service->subscribe($form, $request->all(), $request->ip());
+        try {
+            $result = $service->subscribe($form, $request->all(), $request->ip());
 
-        return response()->json([
-            'success' => true,
-            'status' => $result['status'],
-            'message' => $result['message'],
-        ]);
+            return response()->json([
+                'success' => true,
+                'status' => $result['status'],
+                'message' => $result['message'],
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Newsletter form submit failed', [
+                'form_key' => $key,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'সাবস্ক্রিপশন প্রসেস করতে সমস্যা হয়েছে: '.$e->getMessage(),
+            ], 500);
+        }
     }
 
     public function confirm(string $token, SubscriptionService $service): View|RedirectResponse

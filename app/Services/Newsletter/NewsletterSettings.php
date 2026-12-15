@@ -70,12 +70,14 @@ class NewsletterSettings
      */
     public function inheritedSmtpConfig(): array
     {
+        $nonEmpty = static fn (string $key, mixed $fallback): mixed => (($v = Setting::get($key, null)) !== null && $v !== '') ? $v : $fallback;
+
         return [
-            'host' => (string) Setting::get('adm_mail_host', config('mail.mailers.smtp.host', '')),
-            'port' => (int) Setting::get('adm_mail_port', config('mail.mailers.smtp.port', 587)),
-            'encryption' => (string) Setting::get('adm_mail_encryption', 'tls'),
-            'username' => (string) Setting::get('adm_mail_username', config('mail.mailers.smtp.username', '')),
-            'password' => (string) Setting::get('adm_mail_password', config('mail.mailers.smtp.password', '')),
+            'host' => (string) $nonEmpty('adm_mail_host', config('mail.mailers.smtp.host', '')),
+            'port' => max(1, (int) $nonEmpty('adm_mail_port', config('mail.mailers.smtp.port', 587))),
+            'encryption' => (string) $nonEmpty('adm_mail_encryption', 'tls'),
+            'username' => (string) $nonEmpty('adm_mail_username', config('mail.mailers.smtp.username', '')),
+            'password' => (string) $nonEmpty('adm_mail_password', config('mail.mailers.smtp.password', '')),
         ];
     }
 
@@ -109,9 +111,11 @@ class NewsletterSettings
 
     public function senderConfig(): array
     {
-        $defaultFromEmail = (string) Setting::get('adm_mail_from_address', config('mail.from.address', 'support@propertykoi.com'));
-        $defaultFromName = (string) Setting::get('adm_mail_from_name', config('mail.from.name', 'PropertyKoi'));
-        $defaultReplyTo = (string) Setting::get('adm_site_email', $defaultFromEmail ?: 'support@propertykoi.com');
+        $nonEmpty = static fn (string $key, mixed $fallback): string => (($v = Setting::get($key, null)) !== null && trim((string) $v) !== '') ? trim((string) $v) : (string) $fallback;
+
+        $defaultFromEmail = $nonEmpty('adm_mail_from_address', config('mail.from.address') ?: 'support@propertykoi.com');
+        $defaultFromName = $nonEmpty('adm_mail_from_name', config('mail.from.name') ?: 'PropertyKoi');
+        $defaultReplyTo = $nonEmpty('adm_site_email', $defaultFromEmail ?: 'support@propertykoi.com');
 
         return [
             'from_email' => (string) $this->get('adm_newsletter_from_email', $defaultFromEmail),

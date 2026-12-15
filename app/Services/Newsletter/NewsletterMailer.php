@@ -50,6 +50,10 @@ class NewsletterMailer
 
         $config = $this->buildMailerConfig($overrideSmtp);
 
+        if (empty($config['host'])) {
+            return Mail::mailer();
+        }
+
         return Mail::build($config);
     }
 
@@ -69,9 +73,12 @@ class NewsletterMailer
         ?array $overrideSmtp = null
     ): void {
         $sender = $this->settings->senderConfig();
-        $fromEmail = $fromEmail ?: $sender['from_email'];
-        $fromName = $fromName ?: $sender['from_name'];
-        $replyTo = $replyTo ?: $sender['reply_to'];
+        $fromEmail = trim((string) ($fromEmail ?: $sender['from_email']));
+        if (! filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
+            $fromEmail = (string) (config('mail.from.address') ?: 'support@propertykoi.com');
+        }
+        $fromName = trim((string) ($fromName ?: $sender['from_name'])) ?: 'PropertyKoi';
+        $replyTo = trim((string) ($replyTo ?: $sender['reply_to']));
 
         $plainText = $textBody ?? trim(html_entity_decode(strip_tags(str_replace(['<br>', '<br/>', '<br />', '</p>'], "\n", $htmlBody)), ENT_QUOTES, 'UTF-8'));
 
@@ -92,7 +99,7 @@ class NewsletterMailer
                 ->html($htmlBody)
                 ->text($plainText);
 
-            if (! empty($replyTo)) {
+            if ($replyTo !== '' && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
                 $message->replyTo($replyTo);
             }
 

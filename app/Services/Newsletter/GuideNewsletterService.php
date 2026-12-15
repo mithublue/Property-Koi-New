@@ -169,8 +169,10 @@ class GuideNewsletterService
             return ['dispatched' => false, 'message' => 'গাইডটি এখনো প্রকাশিত নয়।'];
         }
 
-        $alreadyDispatched = NewsletterGuideDispatch::where('guide_id', $guide->id)
-            ->orWhere('slug', $guide->slug)
+        $alreadyDispatched = NewsletterGuideDispatch::where(function ($q) use ($guide) {
+            $q->where('guide_id', $guide->id)
+                ->orWhere('slug', $guide->slug);
+        })
             ->where('result', 'sent')
             ->exists();
 

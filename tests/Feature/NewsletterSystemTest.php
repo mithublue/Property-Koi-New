@@ -411,4 +411,29 @@ class NewsletterSystemTest extends TestCase
         $this->assertStringNotContainsString('<script>', $campaign->body_html);
         $this->assertStringContainsString('/guides/rajuk-plan-approval-guide-2026', $campaign->body_html);
     }
+
+    public function test_public_newsletter_subscribe_page_renders_active_form(): void
+    {
+        // Without a published form yet -> renders cleanly
+        $this->get(route('newsletter.subscribe'))
+            ->assertOk()
+            ->assertSee('নিউজলেটার');
+
+        $list = NewsletterList::create(['name' => 'Public Subscribers']);
+        $form = NewsletterForm::create([
+            'name' => 'Main Subscribe Form',
+            'public_key' => 'publicmain1',
+            'status' => 'published',
+            'list_id' => $list->id,
+            'fields' => [
+                ['key' => 'email', 'label' => 'আপনার ইমেইল', 'required' => true],
+                ['key' => 'name', 'label' => 'আপনার নাম', 'required' => false],
+            ],
+        ]);
+
+        $this->get(route('newsletter.subscribe'))
+            ->assertOk()
+            ->assertSee('/api/newsletter/forms/publicmain1/submit')
+            ->assertSee('আপনার ইমেইল');
+    }
 }

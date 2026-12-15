@@ -19,6 +19,26 @@ use Illuminate\View\View;
 
 class NewsletterController extends Controller
 {
+    public function subscribePage(): View
+    {
+        $form = NewsletterForm::where('status', 'published')
+            ->orderBy('id')
+            ->first();
+
+        $recentGuides = Guide::where('is_published', true)
+            ->orderByDesc('id')
+            ->limit(3)
+            ->get(['id', 'title', 'slug', 'category', 'excerpt', 'cover_image', 'reading_time_min']);
+
+        $seo = [
+            'title' => 'নিউজলেটার সাবস্ক্রাইব করুন — PropertyKoi',
+            'description' => 'বাংলাদেশে ফ্ল্যাট ও জমি ক্রয়, দলিল ও লিগ্যাল গাইড, রাজউক অনুমোদন, কনস্ট্রাকশন ও ইন্টেরিয়র ডিজাইনের দৈনিক গাইড সরাসরি আপনার ইনবক্সে পান।',
+            'canonical' => route('newsletter.subscribe'),
+        ];
+
+        return view('pages.newsletter.subscribe', compact('form', 'recentGuides', 'seo'));
+    }
+
     public function iframeForm(string $key): View|Response
     {
         $form = NewsletterForm::where('public_key', $key)

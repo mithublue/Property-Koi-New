@@ -182,7 +182,8 @@ Route::get('/guides', [GuideController::class, 'index'])->name('guides.index');
 Route::get('/author/{slug?}', [GuideController::class, 'authorProfile'])->name('author.show');
 Route::get('/guides/{slug}', [GuideController::class, 'show'])->name('guides.show');
 
-// Newsletter Public Routes (Confirm, Unsubscribe, Iframe Form)
+// Newsletter Public Routes (Subscribe Page, Confirm, Unsubscribe, Iframe Form)
+Route::get('/newsletter', [NewsletterController::class, 'subscribePage'])->name('newsletter.subscribe');
 Route::get('/newsletter/form/{key}', [NewsletterController::class, 'iframeForm'])->name('newsletter.iframe-form');
 Route::get('/newsletter/confirm/{token}', [NewsletterController::class, 'confirm'])->name('newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribePage'])->name('newsletter.unsubscribe');

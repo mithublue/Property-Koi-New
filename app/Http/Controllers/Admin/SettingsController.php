@@ -4,20 +4,25 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AgentProfile;
-use App\Models\FcmDeviceToken;
-use App\Models\Property;
+use App\Models\NewsletterList;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\BuyerDemandMatchService;
 use App\Services\ClarityService;
+use App\Services\CloudinaryService;
 use App\Services\FacebookAutoPostService;
 use App\Services\FcmService;
 use App\Services\GoogleSheetSyncService;
 use App\Services\MessageTemplateService;
+use App\Services\Newsletter\NewsletterSettings;
 use App\Services\SeoService;
 use App\Services\TelegramService;
 use App\Services\WatermarkService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class SettingsController extends Controller
 {
@@ -36,7 +41,7 @@ class SettingsController extends Controller
         $site_email = Setting::get('adm_site_email', 'support@propertykoi.com');
         $site_phone = Setting::get('adm_site_phone', '');
         $site_footer_about = Setting::get('adm_site_footer_about', 'PropertyKoi.com – Your Trusted Property Classifieds Website in Bangladesh. Discover the Best Opportunities to Buy, Sell, or Rent Real Estate, Apartments, and Commercial Properties with Ease and Confidence.');
-        $site_copyright = Setting::get('adm_site_copyright', '© ' . date('Y') . ' ' . $site_name . '. সর্বস্বত্ব সংরক্ষিত।');
+        $site_copyright = Setting::get('adm_site_copyright', '© '.date('Y').' '.$site_name.'. সর্বস্বত্ব সংরক্ষিত।');
 
         $dev_mode = Setting::get('adm_developer_mode', '1') === '1';
         $admin_wa = Setting::get('adm_admin_whatsapp_number', Setting::get('admin_whatsapp_number', ''));
@@ -58,7 +63,7 @@ class SettingsController extends Controller
         $cld_key = Setting::get('adm_cloudinary_api_key', '');
         $cld_secret = Setting::get('adm_cloudinary_api_secret', '');
         $cld_folder = Setting::get('adm_cloudinary_folder', 'aftabnagar_marketplace');
-        $is_cld_set = !empty($cld_name) && !empty($cld_key) && !empty($cld_secret);
+        $is_cld_set = ! empty($cld_name) && ! empty($cld_key) && ! empty($cld_secret);
 
         // 3. Sheets Tab
         $google_sheet_url = Setting::get('adm_google_sheet_url', Setting::get('google_sheet_url', ''));
@@ -73,7 +78,7 @@ class SettingsController extends Controller
         $fb_project_id = Setting::get('adm_firebase_project_id', '');
         $fb_app_id = Setting::get('adm_firebase_app_id', '');
         $fb_sender_id = Setting::get('adm_firebase_messaging_sender_id', '');
-        $is_fb_set = !empty($fb_api_key) && !empty($fb_project_id);
+        $is_fb_set = ! empty($fb_api_key) && ! empty($fb_project_id);
 
         $fcm_enabled = Setting::get('adm_fcm_notifications_enabled', 'yes') === 'yes';
         $fcm_notify_property = Setting::get('adm_fcm_notify_property_submit', 'yes') === 'yes';
@@ -103,7 +108,7 @@ class SettingsController extends Controller
         $mail_from_address = Setting::get('adm_mail_from_address', env('MAIL_FROM_ADDRESS', ''));
         $mail_from_name = Setting::get('adm_mail_from_name', env('MAIL_FROM_NAME', config('app.name', 'PropertyKoi')));
 
-        $cron_secret_key = Setting::get('adm_cron_secret_key', 'cron_sec_' . substr(md5(config('app.key', 'secret')), 0, 10));
+        $cron_secret_key = Setting::get('adm_cron_secret_key', 'cron_sec_'.substr(md5(config('app.key', 'secret')), 0, 10));
 
         // Microsoft Clarity Analytics
         $clarity_enabled = Setting::get('adm_clarity_enabled', 'yes') === 'yes';
@@ -119,14 +124,14 @@ class SettingsController extends Controller
         // 5. Access & Policies
         $available_roles = [
             'administrator' => '👑 Administrator (অ্যাডমিনিস্ট্রেটর)',
-            'adm_agent'     => '💼 Direct Agent (ভেরিফাইড এজেন্ট)',
-            'adm_owner'     => '🏠 Direct Owner (প্রপার্টি মালিক)',
-            'adm_buyer'     => '🛒 Buyer / Customer (ক্রেতা / কাস্টমার)',
-            'subscriber'    => '👤 Subscriber (সাবস্ক্রাইবার)',
-            'editor'        => '✏️ Editor (এডিটর)',
-            'author'        => '📝 Author (অথর)',
-            'contributor'   => '📄 Contributor (কন্ট্রিবিউটর)',
-            'default'       => '🌐 Default Fallback (অন্যান্য সকল রোল / ফলব্যাক)',
+            'adm_agent' => '💼 Direct Agent (ভেরিফাইড এজেন্ট)',
+            'adm_owner' => '🏠 Direct Owner (প্রপার্টি মালিক)',
+            'adm_buyer' => '🛒 Buyer / Customer (ক্রেতা / কাস্টমার)',
+            'subscriber' => '👤 Subscriber (সাবস্ক্রাইবার)',
+            'editor' => '✏️ Editor (এডিটর)',
+            'author' => '📝 Author (অথর)',
+            'contributor' => '📄 Contributor (কন্ট্রিবিউটর)',
+            'default' => '🌐 Default Fallback (অন্যান্য সকল রোল / ফলব্যাক)',
         ];
 
         $roles_summary = [];
@@ -140,22 +145,22 @@ class SettingsController extends Controller
                 }
             }
             $roles_summary[$rKey] = [
-                'key'   => $rKey,
-                'name'  => $rName,
+                'key' => $rKey,
+                'name' => $rName,
                 'count' => $count,
             ];
         }
 
         $access_admin_bar = Setting::get('adm_role_admin_bar', [
             'administrator' => 1,
-            'adm_agent'     => 0,
-            'adm_owner'     => 0,
-            'adm_buyer'     => 0,
-            'subscriber'    => 0,
-            'editor'        => 1,
-            'author'        => 0,
-            'contributor'   => 0,
-            'default'       => 0,
+            'adm_agent' => 0,
+            'adm_owner' => 0,
+            'adm_buyer' => 0,
+            'subscriber' => 0,
+            'editor' => 1,
+            'author' => 0,
+            'contributor' => 0,
+            'default' => 0,
         ]);
         if (is_string($access_admin_bar)) {
             $access_admin_bar = json_decode($access_admin_bar, true) ?: [];
@@ -163,14 +168,14 @@ class SettingsController extends Controller
 
         $access_admin_panel = Setting::get('adm_role_admin_panel', [
             'administrator' => 1,
-            'adm_agent'     => 0,
-            'adm_owner'     => 0,
-            'adm_buyer'     => 0,
-            'subscriber'    => 0,
-            'editor'        => 1,
-            'author'        => 0,
-            'contributor'   => 0,
-            'default'       => 0,
+            'adm_agent' => 0,
+            'adm_owner' => 0,
+            'adm_buyer' => 0,
+            'subscriber' => 0,
+            'editor' => 1,
+            'author' => 0,
+            'contributor' => 0,
+            'default' => 0,
         ]);
         if (is_string($access_admin_panel)) {
             $access_admin_panel = json_decode($access_admin_panel, true) ?: [];
@@ -178,14 +183,14 @@ class SettingsController extends Controller
 
         $access_redirects = Setting::get('adm_role_admin_redirects', [
             'administrator' => 'auto',
-            'adm_agent'     => 'auto',
-            'adm_owner'     => 'auto',
-            'adm_buyer'     => 'auto',
-            'subscriber'    => 'auto',
-            'editor'        => 'auto',
-            'author'        => 'auto',
-            'contributor'   => 'auto',
-            'default'       => 'auto',
+            'adm_agent' => 'auto',
+            'adm_owner' => 'auto',
+            'adm_buyer' => 'auto',
+            'subscriber' => 'auto',
+            'editor' => 'auto',
+            'author' => 'auto',
+            'contributor' => 'auto',
+            'default' => 'auto',
         ]);
         if (is_string($access_redirects)) {
             $access_redirects = json_decode($access_redirects, true) ?: [];
@@ -207,10 +212,10 @@ class SettingsController extends Controller
         ];
 
         $saved_rules = Setting::get('adm_role_redirect_rules', '');
-        if (is_string($saved_rules) && !empty($saved_rules)) {
+        if (is_string($saved_rules) && ! empty($saved_rules)) {
             $saved_rules = json_decode($saved_rules, true);
         }
-        if (empty($saved_rules) || !is_array($saved_rules)) {
+        if (empty($saved_rules) || ! is_array($saved_rules)) {
             $saved_rules = [
                 ['role' => 'administrator', 'type' => 'custom_url', 'page_id' => '', 'custom_url' => url('/backend')],
                 ['role' => 'adm_agent',     'type' => 'page',       'page_id' => '2', 'custom_url' => ''],
@@ -252,10 +257,10 @@ class SettingsController extends Controller
 
         // 9. Penalty Tab
         $penalized_agents = AgentProfile::with('user')
-            ->where(function($q) {
+            ->where(function ($q) {
                 $q->where('penalty_status', '!=', 'verified')
-                  ->orWhereNotNull('admin_fixed_rating')
-                  ->orWhereNotNull('penalty_reason');
+                    ->orWhereNotNull('admin_fixed_rating')
+                    ->orWhereNotNull('penalty_reason');
             })
             ->orderByDesc('updated_at')
             ->get();
@@ -269,6 +274,17 @@ class SettingsController extends Controller
         $wp_live_url = Setting::get('adm_wp_live_url', 'https://propertykoi.com');
         $wp_live_username = Setting::get('adm_wp_live_username', '');
         $wp_live_app_password = Setting::get('adm_wp_live_app_password', '');
+
+        // 11. Newsletter Settings
+        $newsletterSettings = app(NewsletterSettings::class)->forView();
+        $newsletterLists = collect();
+        try {
+            if (Schema::hasTable('newsletter_lists')) {
+                $newsletterLists = NewsletterList::orderBy('name')->get(['id', 'name']);
+            }
+        } catch (\Throwable $e) {
+            $newsletterLists = collect();
+        }
 
         return view('admin.settings', compact(
             'wp_live_url',
@@ -377,7 +393,9 @@ class SettingsController extends Controller
             'site_phone',
             'site_footer_about',
             'site_copyright',
-            'max_demands_per_user'
+            'max_demands_per_user',
+            'newsletterSettings',
+            'newsletterLists'
         ));
     }
 
@@ -388,7 +406,7 @@ class SettingsController extends Controller
 
         // Branding File Uploads & Reset Handling (with automatic previous file deletion)
         $brandingDir = public_path('uploads/branding');
-        if (!file_exists($brandingDir)) {
+        if (! file_exists($brandingDir)) {
             @mkdir($brandingDir, 0755, true);
         }
 
@@ -399,12 +417,13 @@ class SettingsController extends Controller
             }
 
             // 1. Delete from Cloudinary if hosted there
-            if (\Illuminate\Support\Str::startsWith($oldPath, 'https://res.cloudinary.com/')) {
+            if (Str::startsWith($oldPath, 'https://res.cloudinary.com/')) {
                 try {
-                    \App\Services\CloudinaryService::delete($oldPath);
+                    CloudinaryService::delete($oldPath);
                 } catch (\Throwable $e) {
-                    \Illuminate\Support\Facades\Log::warning('[SettingsController] Cloudinary delete failed: ' . $e->getMessage());
+                    Log::warning('[SettingsController] Cloudinary delete failed: '.$e->getMessage());
                 }
+
                 return;
             }
 
@@ -422,7 +441,7 @@ class SettingsController extends Controller
                     @unlink(public_path($cleanRelative));
                 }
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('[SettingsController] Local file delete failed: ' . $e->getMessage());
+                Log::warning('[SettingsController] Local file delete failed: '.$e->getMessage());
             }
         };
 
@@ -432,8 +451,8 @@ class SettingsController extends Controller
             $deleteOldBrandingFile($oldPath);
 
             // 1. Try Cloudinary if configured
-            if (\App\Services\CloudinaryService::isConfigured()) {
-                $cloudUrl = \App\Services\CloudinaryService::upload($file, 'branding');
+            if (CloudinaryService::isConfigured()) {
+                $cloudUrl = CloudinaryService::upload($file, 'branding');
                 if ($cloudUrl) {
                     return $cloudUrl;
                 }
@@ -441,15 +460,15 @@ class SettingsController extends Controller
 
             // 2. Fallback to local storage (auto WebP conversion if possible)
             $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
-            $filename = $prefix . '_' . time() . '.' . $ext;
-            $destination = $brandingDir . DIRECTORY_SEPARATOR . $filename;
+            $filename = $prefix.'_'.time().'.'.$ext;
+            $destination = $brandingDir.DIRECTORY_SEPARATOR.$filename;
             $file->move($brandingDir, $filename);
 
             // Try auto-converting local file to WebP if supported (for JPG/PNG) to save disk space
             if (in_array($ext, ['png', 'jpg', 'jpeg']) && function_exists('imagewebp') && file_exists($destination)) {
                 try {
-                    $webpFilename = $prefix . '_' . time() . '.webp';
-                    $webpDest = $brandingDir . DIRECTORY_SEPARATOR . $webpFilename;
+                    $webpFilename = $prefix.'_'.time().'.webp';
+                    $webpDest = $brandingDir.DIRECTORY_SEPARATOR.$webpFilename;
                     $data = file_get_contents($destination);
                     $im = @imagecreatefromstring($data);
                     if ($im) {
@@ -458,7 +477,8 @@ class SettingsController extends Controller
                         if (imagewebp($im, $webpDest, 90)) {
                             imagedestroy($im);
                             @unlink($destination); // delete non-webp version
-                            return 'uploads/branding/' . $webpFilename;
+
+                            return 'uploads/branding/'.$webpFilename;
                         }
                         imagedestroy($im);
                     }
@@ -467,7 +487,7 @@ class SettingsController extends Controller
                 }
             }
 
-            return 'uploads/branding/' . $filename;
+            return 'uploads/branding/'.$filename;
         };
 
         $oldPrimaryLogo = Setting::get('adm_site_logo');
@@ -511,20 +531,20 @@ class SettingsController extends Controller
                 'adm_watermark_logo_file' => 'image|mimes:png,webp,jpg,jpeg|max:4096',
             ]);
             $wmDir = public_path('uploads/watermark');
-            if (!file_exists($wmDir)) {
+            if (! file_exists($wmDir)) {
                 @mkdir($wmDir, 0755, true);
             }
-            if (!empty($oldWatermarkLogo) && file_exists(public_path($oldWatermarkLogo))) {
+            if (! empty($oldWatermarkLogo) && file_exists(public_path($oldWatermarkLogo))) {
                 @unlink(public_path($oldWatermarkLogo));
             }
             $file = $request->file('adm_watermark_logo_file');
             $ext = strtolower($file->getClientOriginalExtension());
-            $filename = 'watermark_logo_' . time() . '.' . $ext;
+            $filename = 'watermark_logo_'.time().'.'.$ext;
             $file->move($wmDir, $filename);
-            $inputs['adm_watermark_logo'] = 'uploads/watermark/' . $filename;
+            $inputs['adm_watermark_logo'] = 'uploads/watermark/'.$filename;
             $inputs['adm_watermark_type'] = 'image';
         } elseif ($request->input('adm_remove_watermark_logo') === '1') {
-            if (!empty($oldWatermarkLogo) && file_exists(public_path($oldWatermarkLogo))) {
+            if (! empty($oldWatermarkLogo) && file_exists(public_path($oldWatermarkLogo))) {
                 @unlink(public_path($oldWatermarkLogo));
             }
             $inputs['adm_watermark_logo'] = '';
@@ -536,10 +556,10 @@ class SettingsController extends Controller
         // Checkbox definition mapping by tab to ensure unchecked checkboxes persist as 'no' or '0'
         $checkboxesByTab = [
             'general' => [
-                'adm_developer_mode'       => '0',
+                'adm_developer_mode' => '0',
                 'adm_enable_whatsapp_auth' => 'no',
-                'adm_auto_approve_visits'  => 'no',
-                'adm_show_owner_identity'  => 'no',
+                'adm_auto_approve_visits' => 'no',
+                'adm_show_owner_identity' => 'no',
             ],
             'media' => [
                 'adm_watermark_enabled' => 'no',
@@ -548,20 +568,20 @@ class SettingsController extends Controller
                 'adm_google_sheet_direct_live' => 'no',
             ],
             'notifications' => [
-                'adm_fcm_notifications_enabled'   => 'no',
-                'adm_fcm_notify_property_submit'  => 'no',
-                'adm_fcm_notify_visit_booking'    => 'no',
-                'adm_fcm_notify_offer'            => 'no',
-                'adm_fcm_notify_more_info'        => 'no',
-                'adm_fcm_notify_whatsapp_click'   => 'no',
-                'adm_fcm_notify_lead_submit'      => 'no',
-                'adm_fcm_notify_agent_enabled'    => 'no',
-                'adm_telegram_notify_new_demand'  => 'no',
-                'adm_telegram_notify_new_property'=> 'no',
-                'adm_clarity_enabled'             => 'no',
-                'adm_clarity_exclude_admin'       => 'no',
-                'adm_clarity_track_roles'         => 'no',
-                'adm_clarity_mask_inputs'         => 'no',
+                'adm_fcm_notifications_enabled' => 'no',
+                'adm_fcm_notify_property_submit' => 'no',
+                'adm_fcm_notify_visit_booking' => 'no',
+                'adm_fcm_notify_offer' => 'no',
+                'adm_fcm_notify_more_info' => 'no',
+                'adm_fcm_notify_whatsapp_click' => 'no',
+                'adm_fcm_notify_lead_submit' => 'no',
+                'adm_fcm_notify_agent_enabled' => 'no',
+                'adm_telegram_notify_new_demand' => 'no',
+                'adm_telegram_notify_new_property' => 'no',
+                'adm_clarity_enabled' => 'no',
+                'adm_clarity_exclude_admin' => 'no',
+                'adm_clarity_track_roles' => 'no',
+                'adm_clarity_mask_inputs' => 'no',
             ],
             'facebook' => [
                 'adm_fb_autopost_enabled' => 'no',
@@ -573,7 +593,7 @@ class SettingsController extends Controller
 
         if (isset($checkboxesByTab[$tab])) {
             foreach ($checkboxesByTab[$tab] as $checkboxKey => $defaultOffValue) {
-                if (!$request->has($checkboxKey)) {
+                if (! $request->has($checkboxKey)) {
                     $inputs[$checkboxKey] = $defaultOffValue;
                 }
             }
@@ -621,10 +641,10 @@ class SettingsController extends Controller
     {
         try {
             $testDir = public_path('uploads/adm-test');
-            if (!file_exists($testDir)) {
+            if (! file_exists($testDir)) {
                 @mkdir($testDir, 0755, true);
             }
-            $testFile = $testDir . '/watermark-preview.jpg';
+            $testFile = $testDir.'/watermark-preview.jpg';
 
             $w = 900;
             $h = 600;
@@ -649,24 +669,24 @@ class SettingsController extends Controller
             imagedestroy($im);
 
             $success = WatermarkService::applyWatermark($testFile);
-            if (!$success) {
+            if (! $success) {
                 return response()->json([
                     'success' => false,
-                    'data'    => ['message' => 'ওয়াটারমার্ক জেনারেট করা যায়নি। PHP GD লাইব্রেরি চেক করুন।']
+                    'data' => ['message' => 'ওয়াটারমার্ক জেনারেট করা যায়নি। PHP GD লাইব্রেরি চেক করুন।'],
                 ]);
             }
 
             return response()->json([
                 'success' => true,
-                'data'    => [
-                    'message'   => 'ওয়াটারমার্ক টেস্ট সফল হয়েছে! নিচে প্রিভিউ দেখুন।',
-                    'image_url' => asset('uploads/adm-test/watermark-preview.jpg') . '?v=' . time(),
-                ]
+                'data' => [
+                    'message' => 'ওয়াটারমার্ক টেস্ট সফল হয়েছে! নিচে প্রিভিউ দেখুন।',
+                    'image_url' => asset('uploads/adm-test/watermark-preview.jpg').'?v='.time(),
+                ],
             ]);
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'data'    => ['message' => 'ত্রুটি: ' . $e->getMessage()]
+                'data' => ['message' => 'ত্রুটি: '.$e->getMessage()],
             ]);
         }
     }
@@ -680,7 +700,7 @@ class SettingsController extends Controller
         if (empty($cloudName) || empty($apiKey) || empty($apiSecret)) {
             return response()->json([
                 'success' => false,
-                'data'    => ['message' => 'ক্লাউডিনারি ক্রেডেনশিয়ালস সেট করা নেই। আগে সেভ করুন।']
+                'data' => ['message' => 'ক্লাউডিনারি ক্রেডেনশিয়ালস সেট করা নেই। আগে সেভ করুন।'],
             ]);
         }
 
@@ -696,18 +716,18 @@ class SettingsController extends Controller
             if ($httpCode === 200) {
                 return response()->json([
                     'success' => true,
-                    'data'    => ['message' => 'ক্লাউডিনারি ক্লাউড স্টোরেজ সফলভাবে সংযুক্ত হয়েছে!']
+                    'data' => ['message' => 'ক্লাউডিনারি ক্লাউড স্টোরেজ সফলভাবে সংযুক্ত হয়েছে!'],
                 ]);
             } else {
                 return response()->json([
                     'success' => false,
-                    'data'    => ['message' => "ক্লাউডিনারি কানেকশন ব্যর্থ হয়েছে (HTTP {$httpCode})।"]
+                    'data' => ['message' => "ক্লাউডিনারি কানেকশন ব্যর্থ হয়েছে (HTTP {$httpCode})।"],
                 ]);
             }
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'data'    => ['message' => 'ত্রুটি: ' . $e->getMessage()]
+                'data' => ['message' => 'ত্রুটি: '.$e->getMessage()],
             ]);
         }
     }
@@ -719,7 +739,7 @@ class SettingsController extends Controller
         if (empty($sheetUrl)) {
             return response()->json([
                 'success' => false,
-                'data'    => ['message' => 'অনুগ্রহ করে আগে Google Sheet এর লিংক প্রদান করুন।']
+                'data' => ['message' => 'অনুগ্রহ করে আগে Google Sheet এর লিংক প্রদান করুন।'],
             ]);
         }
 
@@ -728,13 +748,13 @@ class SettingsController extends Controller
         if ($res['success']) {
             return response()->json([
                 'success' => true,
-                'data'    => $res
+                'data' => $res,
             ]);
         }
 
         return response()->json([
             'success' => false,
-            'data'    => ['message' => $res['error'] ?? 'প্রিভিউ লোড করা যায়নি।']
+            'data' => ['message' => $res['error'] ?? 'প্রিভিউ লোড করা যায়নি।'],
         ]);
     }
 
@@ -747,9 +767,10 @@ class SettingsController extends Controller
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'data'    => ['message' => 'অনুগ্রহ করে আগে Google Sheet এর লিংক প্রদান করুন।']
+                    'data' => ['message' => 'অনুগ্রহ করে আগে Google Sheet এর লিংক প্রদান করুন।'],
                 ]);
             }
+
             return back()->with('error', 'Google Sheet URL কনফিগার করা নেই। অনুগ্রহ করে URL প্রদান করুন।');
         }
 
@@ -762,10 +783,10 @@ class SettingsController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => $result['success'],
-                'data'    => [
+                'data' => [
                     'message' => $result['message'] ?? ($result['error'] ?? 'সিঙ্ক সম্পন্ন হয়েছে'),
-                    'report'  => $result['report'] ?? null,
-                ]
+                    'report' => $result['report'] ?? null,
+                ],
             ]);
         }
 
@@ -773,7 +794,7 @@ class SettingsController extends Controller
             return back()->with('success', $result['message']);
         }
 
-        return back()->with('error', "সিঙ্ক ব্যর্থ হয়েছে: " . ($result['error'] ?? 'অজানা ত্রুটি'));
+        return back()->with('error', 'সিঙ্ক ব্যর্থ হয়েছে: '.($result['error'] ?? 'অজানা ত্রুটি'));
     }
 
     public function linkParentlessProperties(Request $request)
@@ -783,7 +804,7 @@ class SettingsController extends Controller
         if (empty($whatsappNumber)) {
             return response()->json([
                 'success' => false,
-                'data'    => ['message' => 'অনুগ্রহ করে WhatsApp নম্বর প্রদান করুন।']
+                'data' => ['message' => 'অনুগ্রহ করে WhatsApp নম্বর প্রদান করুন।'],
             ]);
         }
 
@@ -791,7 +812,7 @@ class SettingsController extends Controller
 
         return response()->json([
             'success' => $result['success'],
-            'data'    => $result
+            'data' => $result,
         ]);
     }
 
@@ -806,25 +827,25 @@ class SettingsController extends Controller
         if ($res['success'] > 0) {
             return response()->json([
                 'success' => true,
-                'data'    => [
+                'data' => [
                     'message' => "টেস্ট নোটিফিকেশন সফলভাবে {$res['success']}টি ডিভাইসে পাঠানো হয়েছে!",
-                    'stats'   => $res,
-                ]
+                    'stats' => $res,
+                ],
             ]);
         } elseif (($res['total'] ?? 0) === 0) {
             return response()->json([
                 'success' => false,
-                'data'    => [
-                    'message' => 'কোনো ডিভাইস রেজিস্টার্ড নেই! ব্রাউজারে নোটিফিকেশন পারমিশন Allow দিন।'
-                ]
+                'data' => [
+                    'message' => 'কোনো ডিভাইস রেজিস্টার্ড নেই! ব্রাউজারে নোটিফিকেশন পারমিশন Allow দিন।',
+                ],
             ]);
         } else {
             return response()->json([
                 'success' => false,
-                'data'    => [
+                'data' => [
                     'message' => 'নোটিফিকেশন পাঠানো যায়নি। ফায়ারবেস কনফিগারেশন চেক করুন।',
-                    'stats'   => $res,
-                ]
+                    'stats' => $res,
+                ],
             ]);
         }
     }
@@ -835,13 +856,13 @@ class SettingsController extends Controller
         $botUsername = trim($request->input('bot_username', Setting::get('adm_telegram_bot_username', '')));
         $adminChatId = trim($request->input('admin_chat_id', Setting::get('adm_telegram_admin_chat_id', '')));
 
-        if (!empty($botToken)) {
+        if (! empty($botToken)) {
             Setting::set('adm_telegram_bot_token', $botToken);
         }
-        if (!empty($botUsername)) {
+        if (! empty($botUsername)) {
             Setting::set('adm_telegram_bot_username', $botUsername);
         }
-        if (!empty($adminChatId)) {
+        if (! empty($adminChatId)) {
             Setting::set('adm_telegram_admin_chat_id', $adminChatId);
         }
 
@@ -855,7 +876,7 @@ class SettingsController extends Controller
             return back()->with('success', $res['message'] ?? 'টেলিগ্রাম টেস্ট মেসেজ সফলভাবে পাঠানো হয়েছে!');
         }
 
-        return back()->with('error', 'টেলিগ্রাম মেসেজ পাঠানো যায়নি: ' . ($res['error'] ?? 'টোকেন অথবা চ্যাট আইডি সঠিক নয়'));
+        return back()->with('error', 'টেলিগ্রাম মেসেজ পাঠানো যায়নি: '.($res['error'] ?? 'টোকেন অথবা চ্যাট আইডি সঠিক নয়'));
     }
 
     public function testEmail(Request $request)
@@ -863,10 +884,10 @@ class SettingsController extends Controller
         $toEmail = trim($request->input('test_email', auth()->user()?->email ?: 'admin@propertykoi.com'));
         $siteName = config('app.name', 'PropertyKoi');
 
-        if (empty($toEmail) || !filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
+        if (empty($toEmail) || ! filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
             return response()->json([
                 'success' => false,
-                'message' => 'সঠিক ইমেইল ঠিকানা প্রদান করুন।'
+                'message' => 'সঠিক ইমেইল ঠিকানা প্রদান করুন।',
             ]);
         }
 
@@ -886,15 +907,15 @@ class SettingsController extends Controller
         }
 
         try {
-            \Illuminate\Support\Facades\Mail::html(
-                "<div style='font-family: sans-serif; padding: 24px; line-height: 1.6; color: #1e293b; max-width: 500px; margin: auto; border: 1px solid #e2e8f0; border-radius: 16px;'>" .
-                "<h2 style='color: #059669; margin: 0 0 12px;'>🎉 PropertyKoi ইমেইল টেস্ট সফল হয়েছে!</h2>" .
-                "<p>অভিনন্দন! আপনার SMTP সার্ভার কনফিগারেশন সফলভাবে কাজ করছে।</p>" .
-                "<p><strong>টাইমস্ট্যাম্প:</strong> " . now()->format('d M, Y h:i A') . "</p>" .
-                "<p><strong>ড্রাইভার:</strong> " . config('mail.default') . " (" . config('mail.mailers.smtp.host') . ":" . config('mail.mailers.smtp.port') . ")</p>" .
-                "<hr style='border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;'>" .
-                "<p style='font-size: 11px; color: #64748b; margin: 0;'>এই টেস্ট ইমেইলটি PropertyKoi এডমিন প্যানেল থেকে পাঠানো হয়েছে।</p>" .
-                "</div>",
+            Mail::html(
+                "<div style='font-family: sans-serif; padding: 24px; line-height: 1.6; color: #1e293b; max-width: 500px; margin: auto; border: 1px solid #e2e8f0; border-radius: 16px;'>".
+                "<h2 style='color: #059669; margin: 0 0 12px;'>🎉 PropertyKoi ইমেইল টেস্ট সফল হয়েছে!</h2>".
+                '<p>অভিনন্দন! আপনার SMTP সার্ভার কনফিগারেশন সফলভাবে কাজ করছে।</p>'.
+                '<p><strong>টাইমস্ট্যাম্প:</strong> '.now()->format('d M, Y h:i A').'</p>'.
+                '<p><strong>ড্রাইভার:</strong> '.config('mail.default').' ('.config('mail.mailers.smtp.host').':'.config('mail.mailers.smtp.port').')</p>'.
+                "<hr style='border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;'>".
+                "<p style='font-size: 11px; color: #64748b; margin: 0;'>এই টেস্ট ইমেইলটি PropertyKoi এডমিন প্যানেল থেকে পাঠানো হয়েছে।</p>".
+                '</div>',
                 function ($msg) use ($toEmail, $siteName) {
                     $msg->to($toEmail)->subject("[{$siteName}] ইমেইল কনফিগারেশন টেস্ট সফল!");
                 }
@@ -902,13 +923,14 @@ class SettingsController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => "টেস্ট ইমেইল সফলভাবে '{$toEmail}' ঠিকানায় পাঠানো হয়েছে! আপনার ইনবক্স (বা স্প্যাম ফোল্ডার) চেক করুন।"
+                'message' => "টেস্ট ইমেইল সফলভাবে '{$toEmail}' ঠিকানায় পাঠানো হয়েছে! আপনার ইনবক্স (বা স্প্যাম ফোল্ডার) চেক করুন।",
             ]);
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('[SettingsController] Test email failed: ' . $e->getMessage());
+            Log::error('[SettingsController] Test email failed: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => 'ইমেইল পাঠানো যায়নি: ' . $e->getMessage()
+                'message' => 'ইমেইল পাঠানো যায়নি: '.$e->getMessage(),
             ]);
         }
     }
@@ -919,7 +941,7 @@ class SettingsController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => [
+            'data' => [
                 'message' => sprintf(
                     'ডিমান্ড ম্যাচিং সম্পন্ন হয়েছে! চেক করা হয়েছে: %d টি চাহিদা, নতুন ম্যাচ: %d টি, নোটিফিকেশন পাঠানো হয়েছে: %d টি।',
                     $result['total_requirements'] ?? 0,
@@ -927,7 +949,7 @@ class SettingsController extends Controller
                     ($result['push_sent'] ?? 0) + ($result['email_sent'] ?? 0) + ($result['phone_logs'] ?? 0)
                 ),
                 'report' => $result,
-            ]
+            ],
         ]);
     }
 
@@ -937,7 +959,7 @@ class SettingsController extends Controller
 
         return response()->json([
             'success' => $res['success'],
-            'data'    => $res,
+            'data' => $res,
         ]);
     }
 
@@ -946,29 +968,29 @@ class SettingsController extends Controller
         $res = FacebookAutoPostService::sendTestPost();
 
         if ($request->ajax() || $request->wantsJson()) {
-            if (!empty($res['success'])) {
+            if (! empty($res['success'])) {
                 return response()->json([
                     'success' => true,
-                    'data'    => [
-                        'message' => '🎉 অভিনন্দন! Facebook পেজে টেস্ট পোস্ট সফল হয়েছে! Post ID: ' . ($res['post_id'] ?? ''),
+                    'data' => [
+                        'message' => '🎉 অভিনন্দন! Facebook পেজে টেস্ট পোস্ট সফল হয়েছে! Post ID: '.($res['post_id'] ?? ''),
                         'post_id' => $res['post_id'] ?? '',
-                    ]
+                    ],
                 ]);
             }
 
             return response()->json([
                 'success' => false,
-                'data'    => [
-                    'message' => 'Facebook API ত্রুটি: ' . ($res['error'] ?? 'অজানা ত্রুটি'),
-                ]
+                'data' => [
+                    'message' => 'Facebook API ত্রুটি: '.($res['error'] ?? 'অজানা ত্রুটি'),
+                ],
             ]);
         }
 
-        if (!empty($res['success'])) {
+        if (! empty($res['success'])) {
             return back()->with('success', "ফেসবুক পেজে সফলভাবে টেস্ট পোস্ট পাবলিশ হয়েছে! (Post ID: {$res['post_id']})");
         }
 
-        return back()->with('error', 'ফেসবুক টেস্ট পোস্ট ব্যর্থ: ' . ($res['error'] ?? 'টোকেন অথবা পেজ আইডি সঠিক নয়'));
+        return back()->with('error', 'ফেসবুক টেস্ট পোস্ট ব্যর্থ: '.($res['error'] ?? 'টোকেন অথবা পেজ আইডি সঠিক নয়'));
     }
 
     public function updateAgentPenalty(Request $request)
@@ -981,9 +1003,9 @@ class SettingsController extends Controller
         AgentProfile::updateOrCreate(
             ['user_id' => $userId],
             [
-                'penalty_status'     => $penaltyStatus,
+                'penalty_status' => $penaltyStatus,
                 'admin_fixed_rating' => ($fixedRating !== null && $fixedRating !== '') ? (float) $fixedRating : null,
-                'penalty_reason'     => $penaltyReason,
+                'penalty_reason' => $penaltyReason,
             ]
         );
 
@@ -1044,16 +1066,16 @@ class SettingsController extends Controller
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
-                'success'    => true,
+                'success' => true,
                 'project_id' => $projectId,
-                'message'    => !empty($projectId)
+                'message' => ! empty($projectId)
                     ? "Microsoft Clarity Project ID ({$projectId}) সফলভাবে সংযুক্ত হয়েছে!"
                     : 'Microsoft Clarity Project ID বিচ্ছিন্ন করা হয়েছে।',
             ]);
         }
 
         return redirect()->route('admin.clarity')
-            ->with('success', !empty($projectId)
+            ->with('success', ! empty($projectId)
                 ? "✅ Microsoft Clarity Project ID ({$projectId}) সফলভাবে সংযুক্ত হয়েছে!"
                 : 'Microsoft Clarity Project ID ক্লিয়ার করা হয়েছে।');
     }

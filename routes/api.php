@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\AgentApiController;
 use App\Http\Controllers\Api\GuideApiController;
 use App\Http\Controllers\Api\PropertyApiController;
 use App\Http\Controllers\Api\SellerRequestApiController;
+use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\NewsletterController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,7 +21,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
 
     // Localization API
-    Route::post('/locale', [\App\Http\Controllers\LocaleController::class, 'apiSetLocale'])->name('api.locale.set');
+    Route::post('/locale', [LocaleController::class, 'apiSetLocale'])->name('api.locale.set');
 
     // Public / Read-Only Knowledge Hub API Endpoints
     Route::get('/guides', [GuideApiController::class, 'index'])->name('api.v1.guides.index');
@@ -62,3 +64,11 @@ Route::prefix('v1')->group(function () {
     });
 
 });
+
+// Newsletter Public API (Form Submit, Open Pixel, One-Click Unsubscribe, Cron Tick)
+Route::prefix('newsletter')->group(function () {
+    Route::post('/forms/{key}/submit', [NewsletterController::class, 'submit']);
+    Route::post('/unsubscribe/{token}', [NewsletterController::class, 'oneClickUnsubscribe']);
+    Route::get('/open/{token}.gif', [NewsletterController::class, 'openPixel']);
+});
+Route::get('/cron/newsletter-tick', [NewsletterController::class, 'cronTick']);

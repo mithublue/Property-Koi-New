@@ -167,6 +167,22 @@
                         ],
                         [
                             'type' => 'group',
+                            'key' => 'newsletter',
+                            'label' => 'নিউজলেটার',
+                            'icon' => '📨',
+                            'routes' => [
+                                'admin.newsletter.*',
+                            ],
+                            'items' => [
+                                ['route' => 'admin.newsletter.dashboard', 'label' => 'ড্যাশবোর্ড ও অ্যানালিটিক্স', 'icon' => '📊'],
+                                ['route' => 'admin.newsletter.automation.index', 'label' => 'অটোমেশন (Daily Guide)', 'icon' => '🤖'],
+                                ['route' => 'admin.newsletter.campaigns.index', 'label' => 'ক্যাম্পেইনসমূহ', 'icon' => '✉️'],
+                                ['route' => 'admin.newsletter.forms.index', 'label' => 'সাবস্ক্রিপশন ফর্ম', 'icon' => '📝'],
+                                ['route' => 'admin.newsletter.lists.index', 'label' => 'কন্টাক্ট লিস্ট', 'icon' => '👥'],
+                            ],
+                        ],
+                        [
+                            'type' => 'group',
                             'key' => 'system',
                             'label' => 'সিস্টেম ও অ্যানালিটিক্স',
                             'icon' => '⚙️',

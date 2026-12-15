@@ -3,15 +3,22 @@
 use App\Http\Controllers\Admin\AgentController as AdminAgentController;
 use App\Http\Controllers\Admin\BuyerController as AdminBuyerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-use App\Http\Controllers\Admin\DocsController as AdminDocsController;
 use App\Http\Controllers\Admin\DemandController as AdminDemandController;
-use App\Http\Controllers\Admin\GuideController as AdminGuideController;
+use App\Http\Controllers\Admin\DocsController as AdminDocsController;
 use App\Http\Controllers\Admin\GuideCommentController as AdminGuideCommentController;
+use App\Http\Controllers\Admin\GuideController as AdminGuideController;
 use App\Http\Controllers\Admin\GuidePdfExportController as AdminGuidePdfExportController;
 use App\Http\Controllers\Admin\InternationalPropertyController as AdminInternationalPropertyController;
-use App\Http\Controllers\Admin\MarketSettingsController as AdminMarketSettingsController;
 use App\Http\Controllers\Admin\LeadController as AdminLeadController;
+use App\Http\Controllers\Admin\MarketSettingsController as AdminMarketSettingsController;
 use App\Http\Controllers\Admin\MediaController as AdminMediaController;
+use App\Http\Controllers\Admin\Newsletter\CampaignController;
+use App\Http\Controllers\Admin\Newsletter\ContactController;
+use App\Http\Controllers\Admin\Newsletter\ContactListController;
+use App\Http\Controllers\Admin\Newsletter\DashboardController;
+use App\Http\Controllers\Admin\Newsletter\FormController;
+use App\Http\Controllers\Admin\Newsletter\ImportController;
+use App\Http\Controllers\Admin\Newsletter\SettingsController;
 use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
 use App\Http\Controllers\Admin\RevenueController as AdminRevenueController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
@@ -19,6 +26,7 @@ use App\Http\Controllers\Admin\SheetImporterController;
 use App\Http\Controllers\Admin\VerificationController as AdminVerificationController;
 use App\Http\Controllers\Admin\VisitController as AdminVisitController;
 use App\Http\Controllers\Admin\VoiceSubmissionController as AdminVoiceSubmissionController;
+use App\Http\Controllers\Admin\WpImportController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BuyerDashboardController;
 use App\Http\Controllers\CalculatorController;
@@ -26,13 +34,14 @@ use App\Http\Controllers\ChahidaController;
 use App\Http\Controllers\CompareController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InstallController;
 use App\Http\Controllers\InteractionController;
 use App\Http\Controllers\InternationalCalculatorController;
 use App\Http\Controllers\InternationalDemandController;
 use App\Http\Controllers\InternationalPropertyController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PortalController;
-use App\Http\Controllers\InstallController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TelegramController;
@@ -40,6 +49,9 @@ use App\Http\Controllers\UploadController;
 use App\Http\Controllers\ValuationController;
 use App\Http\Controllers\VoiceSellController;
 use App\Services\BuyerDemandMatchService;
+use App\Services\ExchangeRateSyncService;
+use App\Services\GoogleSheetSyncService;
+use App\Services\MarketFactSourceWatcher;
 use App\Services\MarketService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -53,7 +65,6 @@ Route::prefix('install')->name('install.')->group(function () {
     Route::post('/run', [InstallController::class, 'run'])->name('run');
     Route::get('/success', [InstallController::class, 'success'])->name('success');
 });
-
 
 // ==========================================
 // 1. HOME & MARKETPLACE CATALOGS & LOCALIZATION
@@ -132,7 +143,7 @@ $internationalMarkets = MarketService::internationalSlugs();
 foreach (['bn' => '', 'en' => 'en'] as $urlLocale => $urlPrefix) {
     Route::prefix($urlPrefix)
         ->name($urlLocale === 'bn' ? 'intl.' : 'intl.en.')
-        ->middleware('url.locale:' . $urlLocale)
+        ->middleware('url.locale:'.$urlLocale)
         ->group(function () use ($internationalMarkets) {
             Route::get('/{market}', [InternationalPropertyController::class, 'hub'])
                 ->whereIn('market', $internationalMarkets)->name('hub');
@@ -170,6 +181,12 @@ Route::redirect('/aftabnagar-flat-price', '/aftabnagar-property-guide', 301);
 Route::get('/guides', [GuideController::class, 'index'])->name('guides.index');
 Route::get('/author/{slug?}', [GuideController::class, 'authorProfile'])->name('author.show');
 Route::get('/guides/{slug}', [GuideController::class, 'show'])->name('guides.show');
+
+// Newsletter Public Routes (Confirm, Unsubscribe, Iframe Form)
+Route::get('/newsletter/form/{key}', [NewsletterController::class, 'iframeForm'])->name('newsletter.iframe-form');
+Route::get('/newsletter/confirm/{token}', [NewsletterController::class, 'confirm'])->name('newsletter.confirm');
+Route::get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribePage'])->name('newsletter.unsubscribe');
+Route::post('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribeSubmit'])->name('newsletter.unsubscribe.submit');
 Route::post('/guides/{slug}/comments', [GuideController::class, 'storeComment'])->name('guides.comments.store');
 
 Route::get('/calculators', [CalculatorController::class, 'index'])->name('calculators.index');
@@ -231,9 +248,10 @@ Route::middleware('auth')->prefix('buyer-dashboard')->group(function () {
 Route::post('/api/fcm/register-token', [InteractionController::class, 'registerFcmToken'])->name('fcm.register');
 Route::get('/firebase-messaging-sw.js', function () {
     $path = public_path('firebase-messaging-sw.js');
-    if (!file_exists($path)) {
+    if (! file_exists($path)) {
         $path = public_path('assets/js/firebase-messaging-sw.js');
     }
+
     return response()->file($path, [
         'Content-Type' => 'application/javascript; charset=utf-8',
         'Service-Worker-Allowed' => '/',
@@ -254,6 +272,7 @@ Route::get('/api/cron/match-demands', function (Request $request) {
     }
     $force = $request->boolean('force', false);
     $result = BuyerDemandMatchService::runDailyDemandMatching($force);
+
     return response()->json([
         'status' => 'success',
         'result' => $result,
@@ -266,7 +285,8 @@ Route::get('/api/cron/sync-sheets', function (Request $request) {
     if ($request->query('key') !== $secret) {
         abort(403, 'Unauthorized cron key.');
     }
-    $result = \App\Services\GoogleSheetSyncService::syncNow();
+    $result = GoogleSheetSyncService::syncNow();
+
     return response()->json([
         'status' => ($result['success'] ?? false) ? 'success' : 'error',
         'result' => $result,
@@ -281,7 +301,7 @@ Route::get('/api/cron/check-fact-sources', function (Request $request) {
         abort(403, 'Unauthorized cron key.');
     }
 
-    return response()->json(['status' => 'success', 'result' => \App\Services\MarketFactSourceWatcher::run(), 'timestamp' => now()->toIso8601String()]);
+    return response()->json(['status' => 'success', 'result' => MarketFactSourceWatcher::run(), 'timestamp' => now()->toIso8601String()]);
 });
 
 Route::get('/api/cron/sync-fx', function (Request $request) {
@@ -289,10 +309,11 @@ Route::get('/api/cron/sync-fx', function (Request $request) {
     if ($request->query('key') !== $secret) {
         abort(403, 'Unauthorized cron key.');
     }
-    if (!\App\Services\ExchangeRateSyncService::isEnabled()) {
+    if (! ExchangeRateSyncService::isEnabled()) {
         return response()->json(['status' => 'skipped', 'reason' => 'fx_auto_sync disabled']);
     }
-    $result = \App\Services\ExchangeRateSyncService::sync();
+    $result = ExchangeRateSyncService::sync();
+
     return response()->json([
         'status' => $result['success'] ? 'success' : 'error',
         'result' => $result,
@@ -451,9 +472,64 @@ Route::prefix('backend')->name('admin.')->middleware(['admin.access', 'all.count
     Route::post('/clarity/project', [AdminSettingsController::class, 'saveClarityProject'])->name('clarity.save-project');
 
     // 11. Live WP Import (Application Password / Bridge)
-    Route::post('/settings/wp-import/test', [\App\Http\Controllers\Admin\WpImportController::class, 'testConnection'])->name('settings.wp-import.test');
-    Route::post('/settings/wp-import/start', [\App\Http\Controllers\Admin\WpImportController::class, 'startImport'])->name('settings.wp-import.start');
-    Route::get('/settings/wp-import/download-bridge', [\App\Http\Controllers\Admin\WpImportController::class, 'downloadBridge'])->name('settings.wp-import.download-bridge');
+    Route::post('/settings/wp-import/test', [WpImportController::class, 'testConnection'])->name('settings.wp-import.test');
+    Route::post('/settings/wp-import/start', [WpImportController::class, 'startImport'])->name('settings.wp-import.start');
+    Route::get('/settings/wp-import/download-bridge', [WpImportController::class, 'downloadBridge'])->name('settings.wp-import.download-bridge');
+
+    // 12. Newsletter Module
+    Route::prefix('newsletter')->name('newsletter.')->group(function () {
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        // Daily Guide Automation
+        Route::get('/automation', [\App\Http\Controllers\Admin\Newsletter\AutomationController::class, 'index'])->name('automation.index');
+        Route::post('/automation', [\App\Http\Controllers\Admin\Newsletter\AutomationController::class, 'update'])->name('automation.update');
+        Route::post('/automation/run-now', [\App\Http\Controllers\Admin\Newsletter\AutomationController::class, 'runNow'])->name('automation.run-now');
+
+        Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::post('/settings/test-email', [SettingsController::class, 'testEmail'])->name('settings.test-email');
+
+        // Contact Lists & Contacts & Import
+        Route::get('/lists', [ContactListController::class, 'index'])->name('lists.index');
+        Route::post('/lists', [ContactListController::class, 'store'])->name('lists.store');
+        Route::get('/lists/{list}/edit', [ContactListController::class, 'edit'])->name('lists.edit');
+        Route::put('/lists/{list}', [ContactListController::class, 'update'])->name('lists.update');
+        Route::delete('/lists/{list}', [ContactListController::class, 'destroy'])->name('lists.destroy');
+        Route::post('/lists/{list}/validate', [ContactListController::class, 'validateEmails'])->name('lists.validate');
+        Route::post('/lists/{list}/remove-invalid', [ContactListController::class, 'removeInvalid'])->name('lists.remove-invalid');
+        Route::post('/lists/{list}/import', [ImportController::class, 'importBatch'])->name('lists.import');
+
+        Route::post('/lists/{list}/contacts', [ContactController::class, 'store'])->name('contacts.store');
+        Route::delete('/lists/{list}/contacts/{contact}', [ContactController::class, 'removeFromList'])->name('contacts.remove');
+        Route::post('/lists/{list}/contacts/bulk-destroy', [ContactController::class, 'bulkDestroy'])->name('contacts.bulk-destroy');
+
+        // Forms
+        Route::get('/forms', [FormController::class, 'index'])->name('forms.index');
+        Route::get('/forms/create', [FormController::class, 'create'])->name('forms.create');
+        Route::post('/forms', [FormController::class, 'store'])->name('forms.store');
+        Route::get('/forms/{form}/edit', [FormController::class, 'edit'])->name('forms.edit');
+        Route::put('/forms/{form}', [FormController::class, 'update'])->name('forms.update');
+        Route::delete('/forms/{form}', [FormController::class, 'destroy'])->name('forms.destroy');
+
+        // Campaigns
+        Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
+        Route::get('/campaigns/create', [CampaignController::class, 'create'])->name('campaigns.create');
+        Route::post('/campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
+        Route::post('/campaigns/bulk', [CampaignController::class, 'bulkAction'])->name('campaigns.bulk');
+        Route::get('/campaigns/{campaign}/edit', [CampaignController::class, 'edit'])->name('campaigns.edit');
+        Route::put('/campaigns/{campaign}', [CampaignController::class, 'update'])->name('campaigns.update');
+        Route::post('/campaigns/{campaign}/test', [CampaignController::class, 'sendTest'])->name('campaigns.test');
+        Route::post('/campaigns/{campaign}/update-recipients', [CampaignController::class, 'updateRecipients'])->name('campaigns.update-recipients');
+        Route::get('/campaigns/{campaign}/recipients', [CampaignController::class, 'viewRecipients'])->name('campaigns.recipients');
+        Route::get('/campaigns/{campaign}/opens', [CampaignController::class, 'openTracking'])->name('campaigns.opens');
+        Route::get('/campaigns/{campaign}/report', [CampaignController::class, 'report'])->name('campaigns.report');
+        Route::get('/campaigns/{campaign}/report/export', [CampaignController::class, 'exportReport'])->name('campaigns.report.export');
+        Route::post('/campaigns/{campaign}/send-now', [CampaignController::class, 'sendNow'])->name('campaigns.send-now');
+        Route::post('/campaigns/{campaign}/pause', [CampaignController::class, 'pause'])->name('campaigns.pause');
+        Route::post('/campaigns/{campaign}/resume', [CampaignController::class, 'resume'])->name('campaigns.resume');
+        Route::post('/campaigns/{campaign}/cancel', [CampaignController::class, 'cancel'])->name('campaigns.cancel');
+        Route::post('/campaigns/{campaign}/retry-failed', [CampaignController::class, 'retryFailed'])->name('campaigns.retry-failed');
+        Route::post('/campaigns/{campaign}/duplicate', [CampaignController::class, 'duplicate'])->name('campaigns.duplicate');
+    });
 });
 
 // Backward-compatibility alias for legacy /admin endpoints

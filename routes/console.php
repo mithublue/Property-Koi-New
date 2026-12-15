@@ -3,8 +3,8 @@
 use App\Models\Setting;
 use App\Services\BuyerDemandMatchService;
 use App\Services\ExchangeRateSyncService;
-use App\Services\GoogleSheetSyncService;
 use App\Services\MarketFactSourceWatcher;
+use App\Services\Newsletter\NewsletterDispatcher;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -16,22 +16,38 @@ Artisan::command('inspire', function () {
 Artisan::command('demand:match {--force}', function () {
     $force = (bool) $this->option('force');
     $res = BuyerDemandMatchService::runDailyDemandMatching($force);
-    $this->info('Demand matching completed: ' . json_encode($res));
+    $this->info('Demand matching completed: '.json_encode($res));
 })->purpose('Run daily buyer demand matching and send alerts');
 
 Artisan::command('fx:sync', function () {
     $result = ExchangeRateSyncService::sync();
     $result['success']
-        ? $this->info('FX rates updated: ' . json_encode($result['rates']))
-        : $this->error('FX sync failed: ' . ($result['error'] ?? 'unknown'));
+        ? $this->info('FX rates updated: '.json_encode($result['rates']))
+        : $this->error('FX sync failed: '.($result['error'] ?? 'unknown'));
 })->purpose('Update USD/TRY/MYR to BDT rates for the international "≈ ৳" helpers');
 
 Artisan::command('facts:check-sources', function () {
     $result = MarketFactSourceWatcher::run();
-    $this->info('Fact sources checked: ' . json_encode($result));
+    $this->info('Fact sources checked: '.json_encode($result));
 })->purpose('Check official source pages of market facts; flag facts whose source text changed');
 
+Artisan::command('newsletter:tick', function () {
+    $res = app(NewsletterDispatcher::class)->tick();
+    $this->info('Newsletter tick: '.json_encode($res));
+})->purpose('Process newsletter queue, scheduled campaigns, and guide auto-dispatch sweep');
+
+Artisan::command('newsletter:daily-guide {--force}', function () {
+    $force = (bool) $this->option('force');
+    $res = app(\App\Services\Newsletter\GuideNewsletterService::class)->runDailyLatestGuide($force);
+    if (!empty($res['dispatched'])) {
+        app(NewsletterDispatcher::class)->tick(false);
+    }
+    $this->info('Daily guide automation: '.json_encode($res, JSON_UNESCAPED_UNICODE));
+})->purpose('Run daily property guide newsletter automation for today\'s latest guide');
+
 // PropertyKoi background schedulers
+Schedule::command('newsletter:tick')->everyMinute();
+Schedule::command('newsletter:daily-guide')->everyMinute();
 Schedule::command('facts:check-sources')->dailyAt('06:30');
 Schedule::command('demand:match')->dailyAt('09:00');
 Schedule::command('fx:sync')->dailyAt('06:00')->when(fn () => ExchangeRateSyncService::isEnabled());

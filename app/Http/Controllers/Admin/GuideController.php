@@ -4,12 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Guide;
+use App\Models\GuideComment;
 use App\Services\CloudinaryService;
 use App\Services\GuidePublisherService;
+use App\Services\Newsletter\NewsletterDispatcher;
 use App\Services\WatermarkService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -43,7 +47,7 @@ class GuideController extends Controller
         $targetGuides = GuidePublisherService::getTargetGuides();
         $targetGuidesCount = $targetGuides->count();
         $allGuidesList = Guide::select(['id', 'title', 'slug', 'is_published', 'category', 'created_at'])->latest('id')->get();
-        $pendingCommentsCount = \App\Models\GuideComment::where('is_approved', false)->count();
+        $pendingCommentsCount = GuideComment::where('is_approved', false)->count();
 
         return view('admin.guides.index', compact(
             'guides',
@@ -59,12 +63,12 @@ class GuideController extends Controller
     public function create(): View
     {
         $guide = new Guide([
-            'is_published'     => true,
-            'is_featured'      => false,
+            'is_published' => true,
+            'is_featured' => false,
             'reading_time_min' => 5,
-            'category'         => 'uncategorised',
-            'author_name'      => 'PropertyKoi Research Team',
-            'faqs'             => [],
+            'category' => 'uncategorised',
+            'author_name' => 'PropertyKoi Research Team',
+            'faqs' => [],
         ]);
 
         $categories = Guide::getCategoryOptions();
@@ -75,48 +79,48 @@ class GuideController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'title'            => 'required|string|max:255',
-            'slug'             => 'nullable|string|max:255|unique:guides,slug',
-            'category'         => 'nullable|string|max:100',
-            'market'           => 'nullable|in:TR,MY',
-            'custom_category'  => 'nullable|string|max:100',
-            'excerpt'          => 'nullable|string|max:500',
-            'content'          => 'required|string',
-            'cover_image'      => 'nullable|string|max:500',
+            'title' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255|unique:guides,slug',
+            'category' => 'nullable|string|max:100',
+            'market' => 'nullable|in:TR,MY',
+            'custom_category' => 'nullable|string|max:100',
+            'excerpt' => 'nullable|string|max:500',
+            'content' => 'required|string',
+            'cover_image' => 'nullable|string|max:500',
             'cover_image_file' => 'nullable|image|max:10240',
             'reading_time_min' => 'nullable|integer|min:1|max:60',
-            'author_name'      => 'nullable|string|max:100',
-            'seo_title'        => 'nullable|string|max:255',
-            'seo_description'  => 'nullable|string|max:300',
-            'seo_keywords'     => 'nullable|string|max:300',
-            'is_featured'      => 'nullable|boolean',
-            'is_published'     => 'nullable|boolean',
-            'faq_questions'    => 'nullable|array',
-            'faq_answers'      => 'nullable|array',
+            'author_name' => 'nullable|string|max:100',
+            'seo_title' => 'nullable|string|max:255',
+            'seo_description' => 'nullable|string|max:300',
+            'seo_keywords' => 'nullable|string|max:300',
+            'is_featured' => 'nullable|boolean',
+            'is_published' => 'nullable|boolean',
+            'faq_questions' => 'nullable|array',
+            'faq_answers' => 'nullable|array',
         ]);
 
         // Auto-generate or sanitize slug
-        $slug = !empty($validated['slug'])
+        $slug = ! empty($validated['slug'])
             ? Str::slug($validated['slug'])
             : Str::slug($validated['title']);
 
         if (empty($slug)) {
-            $slug = 'guide-' . time();
+            $slug = 'guide-'.time();
         }
 
         // Ensure unique slug
         $originalSlug = $slug;
         $counter = 1;
         while (Guide::where('slug', $slug)->exists()) {
-            $slug = "{$originalSlug}-" . $counter++;
+            $slug = "{$originalSlug}-".$counter++;
         }
         $validated['slug'] = $slug;
 
         // Custom Category or default uncategorised
-        if (!empty($request->custom_category)) {
+        if (! empty($request->custom_category)) {
             $validated['category'] = trim($request->custom_category);
         } else {
-            $validated['category'] = !empty($validated['category']) ? $validated['category'] : 'uncategorised';
+            $validated['category'] = ! empty($validated['category']) ? $validated['category'] : 'uncategorised';
         }
 
         // Handle direct file upload for featured image -> WebP -> Cloudinary
@@ -133,13 +137,13 @@ class GuideController extends Controller
 
         // Format FAQs
         $faqs = [];
-        if (!empty($request->faq_questions) && is_array($request->faq_questions)) {
+        if (! empty($request->faq_questions) && is_array($request->faq_questions)) {
             foreach ($request->faq_questions as $index => $question) {
                 $ans = $request->faq_answers[$index] ?? '';
-                if (!empty(trim($question)) && !empty(trim($ans))) {
+                if (! empty(trim($question)) && ! empty(trim($ans))) {
                     $faqs[] = [
                         'question' => trim($question),
-                        'answer'   => trim($ans),
+                        'answer' => trim($ans),
                     ];
                 }
             }
@@ -154,39 +158,40 @@ class GuideController extends Controller
     public function edit(Guide $guide): View
     {
         $categories = Guide::getCategoryOptions();
+
         return view('admin.guides.form', compact('guide', 'categories'));
     }
 
     public function update(Request $request, Guide $guide): RedirectResponse
     {
         $validated = $request->validate([
-            'title'            => 'required|string|max:255',
-            'slug'             => 'required|string|max:255|unique:guides,slug,' . $guide->id,
-            'category'         => 'nullable|string|max:100',
-            'market'           => 'nullable|in:TR,MY',
-            'custom_category'  => 'nullable|string|max:100',
-            'excerpt'          => 'nullable|string|max:500',
-            'content'          => 'required|string',
-            'cover_image'      => 'nullable|string|max:500',
+            'title' => 'required|string|max:255',
+            'slug' => 'required|string|max:255|unique:guides,slug,'.$guide->id,
+            'category' => 'nullable|string|max:100',
+            'market' => 'nullable|in:TR,MY',
+            'custom_category' => 'nullable|string|max:100',
+            'excerpt' => 'nullable|string|max:500',
+            'content' => 'required|string',
+            'cover_image' => 'nullable|string|max:500',
             'cover_image_file' => 'nullable|image|max:10240',
             'reading_time_min' => 'nullable|integer|min:1|max:60',
-            'author_name'      => 'nullable|string|max:100',
-            'seo_title'        => 'nullable|string|max:255',
-            'seo_description'  => 'nullable|string|max:300',
-            'seo_keywords'     => 'nullable|string|max:300',
-            'is_featured'      => 'nullable|boolean',
-            'is_published'     => 'nullable|boolean',
-            'faq_questions'    => 'nullable|array',
-            'faq_answers'      => 'nullable|array',
+            'author_name' => 'nullable|string|max:100',
+            'seo_title' => 'nullable|string|max:255',
+            'seo_description' => 'nullable|string|max:300',
+            'seo_keywords' => 'nullable|string|max:300',
+            'is_featured' => 'nullable|boolean',
+            'is_published' => 'nullable|boolean',
+            'faq_questions' => 'nullable|array',
+            'faq_answers' => 'nullable|array',
         ]);
 
         $validated['slug'] = Str::slug($validated['slug']);
 
         // Custom Category or selected category
-        if (!empty($request->custom_category)) {
+        if (! empty($request->custom_category)) {
             $validated['category'] = trim($request->custom_category);
         } else {
-            $validated['category'] = !empty($validated['category']) ? $validated['category'] : 'uncategorised';
+            $validated['category'] = ! empty($validated['category']) ? $validated['category'] : 'uncategorised';
         }
 
         // Handle direct file upload for featured image -> WebP -> Cloudinary
@@ -203,13 +208,13 @@ class GuideController extends Controller
 
         // Format FAQs
         $faqs = [];
-        if (!empty($request->faq_questions) && is_array($request->faq_questions)) {
+        if (! empty($request->faq_questions) && is_array($request->faq_questions)) {
             foreach ($request->faq_questions as $index => $question) {
                 $ans = $request->faq_answers[$index] ?? '';
-                if (!empty(trim($question)) && !empty(trim($ans))) {
+                if (! empty(trim($question)) && ! empty(trim($ans))) {
                     $faqs[] = [
                         'question' => trim($question),
-                        'answer'   => trim($ans),
+                        'answer' => trim($ans),
                     ];
                 }
             }
@@ -224,15 +229,17 @@ class GuideController extends Controller
     public function destroy(Guide $guide): RedirectResponse
     {
         $guide->delete();
+
         return redirect()->route('admin.guides.index')->with('success', 'গাইড মুছে ফেলা হয়েছে!');
     }
 
     public function togglePublished(Guide $guide): RedirectResponse
     {
-        $guide->is_published = !$guide->is_published;
+        $guide->is_published = ! $guide->is_published;
         $guide->save();
 
         $statusText = $guide->is_published ? 'প্রকাশিত' : 'ড্রাফট';
+
         return back()->with('success', "গাইডটির স্ট্যাটাস {$statusText} করা হয়েছে।");
     }
 
@@ -273,7 +280,7 @@ class GuideController extends Controller
         if ($url) {
             return response()->json([
                 'success' => true,
-                'url'     => $url,
+                'url' => $url,
             ]);
         }
 
@@ -288,18 +295,18 @@ class GuideController extends Controller
      */
     protected static function processCoverImage($file): ?string
     {
-        if (!$file || !$file->isValid()) {
+        if (! $file || ! $file->isValid()) {
             return null;
         }
 
         $uploadDir = public_path('uploads/guides');
-        if (!is_dir($uploadDir)) {
+        if (! is_dir($uploadDir)) {
             @mkdir($uploadDir, 0755, true);
         }
 
-        $filename = 'guide_' . date('Ymd_His') . '_' . Str::random(8) . '.webp';
-        $destPath = $uploadDir . DIRECTORY_SEPARATOR . $filename;
-        $relativeUrl = 'uploads/guides/' . $filename;
+        $filename = 'guide_'.date('Ymd_His').'_'.Str::random(8).'.webp';
+        $destPath = $uploadDir.DIRECTORY_SEPARATOR.$filename;
+        $relativeUrl = 'uploads/guides/'.$filename;
 
         $converted = WatermarkService::convertToWebp($file->getRealPath(), $destPath, false);
         if ($converted && file_exists($destPath)) {
@@ -307,8 +314,10 @@ class GuideController extends Controller
             $cloudUrl = CloudinaryService::upload($destPath, 'propertykoi_guides');
             if ($cloudUrl) {
                 @unlink($destPath);
+
                 return $cloudUrl;
             }
+
             return asset($relativeUrl);
         }
 
@@ -326,15 +335,15 @@ class GuideController extends Controller
         try {
             $class = match ($target) {
                 'all', 'database' => 'Database\\Seeders\\DatabaseSeeder',
-                default           => 'Database\\Seeders\\GuideSeeder',
+                default => 'Database\\Seeders\\GuideSeeder',
             };
 
-            \Illuminate\Support\Facades\Artisan::call('db:seed', [
+            Artisan::call('db:seed', [
                 '--class' => $class,
                 '--force' => true,
             ]);
 
-            \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+            Artisan::call('optimize:clear');
 
             $label = $target === 'all'
                 ? 'সম্পূর্ণ ডেটাবেজ ও নলেজ হাব'
@@ -343,10 +352,10 @@ class GuideController extends Controller
             return redirect()->route('admin.guides.index')
                 ->with('success', "অভিনন্দন! ১-ক্লিকে {$label} সফলভাবে ডেটাবেজে সিড ও হালনাগাদ সম্পন্ন হয়েছে।");
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('Seeder execution failed from Admin UI: ' . $e->getMessage());
+            Log::error('Seeder execution failed from Admin UI: '.$e->getMessage());
 
             return redirect()->route('admin.guides.index')
-                ->with('error', 'সিড সম্পন্ন করা সম্ভব হয়নি: ' . $e->getMessage());
+                ->with('error', 'সিড সম্পন্ন করা সম্ভব হয়নি: '.$e->getMessage());
         }
     }
 
@@ -357,8 +366,8 @@ class GuideController extends Controller
     {
         $validated = $request->validate([
             'action' => 'required|string|in:publish_live,delete,publish,draft,export_pdf',
-            'ids'    => 'required|array|min:1',
-            'ids.*'  => 'integer|exists:guides,id',
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|exists:guides,id',
         ]);
 
         $action = $validated['action'];
@@ -372,7 +381,7 @@ class GuideController extends Controller
         switch ($action) {
             case 'publish_live':
                 $report = GuidePublisherService::publish([
-                    'scope'        => 'specific',
+                    'scope' => 'specific',
                     'specific_ids' => $ids,
                 ]);
                 $msg = $report['message'];
@@ -387,6 +396,9 @@ class GuideController extends Controller
 
             case 'publish':
                 Guide::whereIn('id', $ids)->update(['is_published' => true]);
+                if (class_exists(NewsletterDispatcher::class)) {
+                    defer(fn () => app(NewsletterDispatcher::class)->tick())->always();
+                }
                 $msg = "নির্বাচিত {$count}টি গাইডের স্ট্যাটাস 'প্রকাশিত' করা হয়েছে।";
                 $success = true;
                 break;
@@ -405,8 +417,8 @@ class GuideController extends Controller
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'success' => $success,
-                'count'   => $count,
-                'action'  => $action,
+                'count' => $count,
+                'action' => $action,
                 'message' => $msg,
             ], $success ? 200 : 422);
         }
@@ -466,7 +478,8 @@ class GuideController extends Controller
             return back()->with('success', "গাইড '{$guide->title}' সফলভাবে লাইভ সাইটে পাবলিশ করা হয়েছে!");
         }
 
-        $errorMsg = !empty($report['failed'][0]['error']) ? $report['failed'][0]['error'] : ($report['message'] ?? 'পাবলিশ ব্যর্থ হয়েছে');
+        $errorMsg = ! empty($report['failed'][0]['error']) ? $report['failed'][0]['error'] : ($report['message'] ?? 'পাবলিশ ব্যর্থ হয়েছে');
+
         return back()->with('error', "লাইভ সাইটে পাবলিশ করা সম্ভব হয়নি: {$errorMsg}");
     }
 
@@ -476,18 +489,18 @@ class GuideController extends Controller
     public function savePublishSettings(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'live_site_url'  => 'required|url|max:255',
-            'api_key'        => 'nullable|string|max:255',
-            'publish_scope'  => 'required|in:latest_unpublished,all,specific',
-            'specific_ids'   => 'nullable|array',
+            'live_site_url' => 'required|url|max:255',
+            'api_key' => 'nullable|string|max:255',
+            'publish_scope' => 'required|in:latest_unpublished,all,specific',
+            'specific_ids' => 'nullable|array',
             'default_status' => 'required|in:published,draft',
         ]);
 
         GuidePublisherService::saveSettings([
-            'live_site_url'  => $validated['live_site_url'],
-            'api_key'        => $validated['api_key'] ?? '',
-            'publish_scope'  => $validated['publish_scope'],
-            'specific_ids'   => $validated['specific_ids'] ?? [],
+            'live_site_url' => $validated['live_site_url'],
+            'api_key' => $validated['api_key'] ?? '',
+            'publish_scope' => $validated['publish_scope'],
+            'specific_ids' => $validated['specific_ids'] ?? [],
             'default_status' => $validated['default_status'],
         ]);
 

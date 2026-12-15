@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\NewsletterContact;
+use App\Models\NewsletterForm;
+use App\Models\NewsletterOpen;
+use App\Models\NewsletterRecipient;
+use App\Models\Setting;
+use App\Services\Newsletter\NewsletterDispatcher;
+use App\Services\Newsletter\SubscriptionService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\View\View;
+
+class NewsletterController extends Controller
+{
+    public function iframeForm(string $key): View|Response
+    {
+        $form = NewsletterForm::where('public_key', $key)
+            ->where('status', 'published')
+            ->first();
+
+        if (! $form) {
+            return response('', 404);
+        }
+
+        return view('pages.newsletter.iframe-form', compact('form'));
+    }
+
+    public function submit(Request $request, string $key, SubscriptionService $service): JsonResponse
+    {
+        $form = NewsletterForm::with('list')
+            ->where('public_key', $key)
+            ->where('status', 'published')
+            ->first();
+
+        if (! $form) {
+            return response()->json([
+                'success' => false,
+                'message' => 'ফর্মটি পাওয়া যায়নি।',
+            ], 404);
+        }
+
+        $result = $service->subscribe($form, $request->all(), $request->ip());
+
+        return response()->json([
+            'success' => true,
+            'status' => $result['status'],
+            'message' => $result['message'],
+        ]);
+    }
+
+    public function confirm(string $token, SubscriptionService $service): View|RedirectResponse
+    {
+        $result = $service->confirm($token);
+
+        if ($result['ok'] && ! empty($result['redirect'])) {
+            return redirect()->away($result['redirect']);
+        }
+
+        return view('pages.newsletter.confirmed', $result);
+    }
+
+    public function unsubscribePage(string $token): View
+    {
+        $contact = NewsletterContact::where('unsubscribe_token', $token)->first();
+
+        return view('pages.newsletter.unsubscribe', [
+            'token' => $token,
+            'valid' => (bool) $contact,
+            'email' => $contact?->email,
+            'done' => false,
+        ]);
+    }
+
+    public function unsubscribeSubmit(string $token, SubscriptionService $service): View
+    {
+        $ok = $service->unsubscribe($token);
+
+        return view('pages.newsletter.unsubscribe', [
+            'token' => $token,
+            'valid' => $ok,
+            'email' => null,
+            'done' => $ok,
+        ]);
+    }
+
+    public function oneClickUnsubscribe(string $token, SubscriptionService $service): Response
+    {
+        $ok = $service->unsubscribe($token);
+
+        return response($ok ? 'Unsubscribed' : 'Not found', $ok ? 200 : 404);
+    }
+
+    public function openPixel(string $token): Response
+    {
+        $recipient = NewsletterRecipient::where('track_token', $token)->first();
+        if ($recipient) {
+            $now = now();
+            $recipient->increment('open_count');
+            if (! $recipient->first_opened_at) {
+                $recipient->update(['first_opened_at' => $now]);
+            }
+            NewsletterOpen::create([
+                'recipient_id' => $recipient->id,
+                'opened_at' => $now,
+            ]);
+        }
+
+        // 1x1 transparent GIF
+        $gif = base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
+
+        return response($gif, 200, [
+            'Content-Type' => 'image/gif',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+        ]);
+    }
+
+    public function cronTick(Request $request, NewsletterDispatcher $dispatcher): JsonResponse
+    {
+        $expected = (string) Setting::get('adm_cron_secret_key', '');
+        $provided = (string) $request->query('key', '');
+
+        if ($expected === '' || ! hash_equals($expected, $provided)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $summary = $dispatcher->tick();
+
+        return response()->json([
+            'success' => true,
+            'summary' => $summary,
+        ]);
+    }
+}

@@ -33,7 +33,7 @@ window.admSettingsConfig = {
 };
 
 function admSettingsRoot() {
-    var validTabs = ['general', 'media', 'sheets', 'notifications', 'access', 'messages', 'seo', 'facebook', 'penalty', 'wpimport'];
+    var validTabs = ['general', 'media', 'sheets', 'notifications', 'access', 'messages', 'seo', 'facebook', 'penalty', 'wpimport', 'newsletter'];
     var hashTab = window.location.hash ? window.location.hash.replace('#', '') : '';
     var urlTab = new URLSearchParams(window.location.search).get('tab');
     var defaultTab = '{{ $currentTab }}' || 'general';
@@ -70,7 +70,7 @@ function admSettingsRoot() {
         </div>
         <div class="flex items-center gap-3 shrink-0">
             <button type="submit" form="adm-settings-form"
-                    x-show="activeTab !== 'penalty' && activeTab !== 'wpimport'"
+                    x-show="activeTab !== 'penalty' && activeTab !== 'wpimport' && activeTab !== 'newsletter'"
                     class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg transition flex items-center gap-2 cursor-pointer">
                 <span>💾</span>
                 <span>সেটিংস সেভ করুন</span>
@@ -171,6 +171,13 @@ function admSettingsRoot() {
                 class="adm-tab-pill px-4 py-2.5 rounded-xl font-bold text-xs whitespace-nowrap flex items-center gap-2 cursor-pointer">
             <span>📥</span>
             <span>Live WP Import</span>
+        </button>
+        <button type="button"
+                @click="setTab('newsletter')"
+                :class="activeTab === 'newsletter' ? 'bg-teal-600 text-white shadow-xs' : 'bg-white hover:bg-slate-100 text-teal-700 border border-teal-200'"
+                class="adm-tab-pill px-4 py-2.5 rounded-xl font-bold text-xs whitespace-nowrap flex items-center gap-2 cursor-pointer">
+            <span>📨</span>
+            <span>নিউজলেটার</span>
         </button>
     </div>
 
@@ -2670,7 +2677,7 @@ function admSettingsRoot() {
             </div><!-- /activeTab === 'facebook' -->
 
             <!-- Submit Button for Tabs 1-8 -->
-            <div x-show="activeTab !== 'penalty' && activeTab !== 'wpimport'" class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-200">
+            <div x-show="activeTab !== 'penalty' && activeTab !== 'wpimport' && activeTab !== 'newsletter'" class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-200">
                 <div class="text-xs text-slate-500 font-medium flex items-center gap-2">
                     <span>💡</span>
                     <span>যেকোনো ট্যাবে সেটিংস পরিবর্তন করে <strong>"সেটিংস সেভ করুন"</strong> বাটনে ক্লিক করলেই সমস্ত ডাটা ডাটাবেজে স্থায়ীভাবে সংরক্ষিত হবে।</span>
@@ -3175,10 +3182,12 @@ function admSettingsRoot() {
 
         </div><!-- /activeTab === 'wpimport' -->
 
+        @include('admin.settings.newsletter')
+
     </div>
 
     <!-- Sticky Floating Action Bar for Quick 1-Click Saving Anywhere On Page -->
-    <div x-show="activeTab !== 'penalty' && activeTab !== 'wpimport'"
+    <div x-show="activeTab !== 'penalty' && activeTab !== 'wpimport' && activeTab !== 'newsletter'"
          x-cloak
          class="sticky bottom-4 z-40 mt-6 p-3.5 sm:p-4 bg-slate-900/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-slate-700/80 flex flex-col sm:flex-row items-center justify-between gap-3 transition-all">
         <div class="flex items-center gap-3">
@@ -3198,7 +3207,8 @@ function admSettingsRoot() {
                     'seo': '🔍 SEO ও AEO (AI সার্চ)',
                     'facebook': '📱 Facebook অটো-পোস্ট (Facebook Graph API)',
                     'penalty': '🛡️ এজেন্ট পেনাল্টি (Agent Penalty)',
-                    'wpimport': '📥 লাইভ WP ইমপোর্ট (Live WP Import)'
+                    'wpimport': '📥 লাইভ WP ইমপোর্ট (Live WP Import)',
+                    'newsletter': '📨 নিউজলেটার (Newsletter)'
                 }[activeTab] || activeTab"></span>
             </div>
         </div>

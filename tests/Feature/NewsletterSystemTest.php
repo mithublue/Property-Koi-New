@@ -374,4 +374,41 @@ class NewsletterSystemTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
     }
+
+    public function test_guide_email_includes_permalink_dynamic_category_cta_and_supports_custom_ai_cta(): void
+    {
+        $list = NewsletterList::create(['name' => 'CTA Test List']);
+        $contact = NewsletterContact::create(['email' => 'cta-reader@example.com', 'name' => 'পাঠক']);
+        $list->contacts()->attach($contact->id, ['status' => 'active']);
+
+        Setting::set('adm_newsletter_blog_lists', json_encode([$list->id]));
+        Setting::set('adm_newsletter_blog_content', 'full');
+
+        $guide = Guide::create([
+            'title' => 'রাজউক বিল্ডিং প্ল্যান এপ্রুভাল গাইড ২০২৬',
+            'slug' => 'rajuk-plan-approval-guide-2026',
+            'category' => 'rajuk_dap',
+            'content' => '<p>রাজউক প্ল্যান পাসের নিয়মাবলী।</p>',
+            'is_published' => true,
+        ]);
+
+        $svc = app(GuideNewsletterService::class);
+
+        // 1. Default dynamic category CTA includes permalink + Development & RAJUK Approval services
+        $defaultHtml = $svc->buildGuideEmailHtml($guide, 'full');
+        $this->assertStringContainsString('/guides/rajuk-plan-approval-guide-2026', $defaultHtml);
+        $this->assertStringContainsString('রাজউক এপ্রুভাল', $defaultHtml);
+        $this->assertStringContainsString('প্রপার্টি ডেভেলপমেন্ট', $defaultHtml);
+
+        // 2. Custom AI CTA overrides default category CTA & sanitizes scripts
+        $customCta = '<div style="padding:16px;"><h3>আপনার প্লটের রাজউক প্ল্যান পাস করাতে চান?</h3><script>evil()</script></div>';
+        $res = $svc->dispatchGuideWithCustomCta($guide, $customCta, 'কাস্টম সাবজেক্ট', true);
+        $this->assertTrue($res['dispatched']);
+
+        $campaign = NewsletterCampaign::find($res['campaign_id']);
+        $this->assertSame('কাস্টম সাবজেক্ট', $campaign->subject);
+        $this->assertStringContainsString('আপনার প্লটের রাজউক প্ল্যান পাস করাতে চান?', $campaign->body_html);
+        $this->assertStringNotContainsString('<script>', $campaign->body_html);
+        $this->assertStringContainsString('/guides/rajuk-plan-approval-guide-2026', $campaign->body_html);
+    }
 }

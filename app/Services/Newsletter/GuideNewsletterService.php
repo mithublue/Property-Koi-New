@@ -157,6 +157,60 @@ class GuideNewsletterService
     }
 
     /**
+     * Dispatch a specific guide with an optional AI-generated custom CTA HTML.
+     */
+    public function dispatchGuideWithCustomCta(
+        Guide $guide,
+        ?string $customCtaHtml = null,
+        ?string $customSubject = null,
+        bool $force = false
+    ): array {
+        if (!$guide->is_published) {
+            return ['dispatched' => false, 'message' => 'গাইডটি এখনো প্রকাশিত নয়।'];
+        }
+
+        $alreadyDispatched = NewsletterGuideDispatch::where('guide_id', $guide->id)
+            ->orWhere('slug', $guide->slug)
+            ->where('result', 'sent')
+            ->exists();
+
+        if ($alreadyDispatched && !$force) {
+            return ['dispatched' => false, 'message' => 'এই গাইডের নিউজলেটার ইতিমধ্যে পাঠানো হয়েছে।'];
+        }
+
+        $viewSettings = $this->settings->forView();
+        $listIds = array_values(array_filter(array_map('intval', $viewSettings['blog_lists'] ?? [])));
+        if (empty($listIds)) {
+            return ['dispatched' => false, 'message' => 'কোনো টার্গেট কন্টাক্ট লিস্ট নির্বাচন করা হয়নি।'];
+        }
+
+        $contentMode = $viewSettings['blog_content'] ?? 'full';
+        $prefix = (string) ($viewSettings['blog_subject_prefix'] ?? '');
+        $sender = $this->settings->senderConfig();
+
+        $campaign = $this->createCampaignForGuide(
+            $guide,
+            $listIds,
+            $sender,
+            $contentMode,
+            $prefix,
+            false,
+            $customCtaHtml ? 'ai_custom_cta_dispatch' : 'manual_guide_dispatch',
+            $customCtaHtml,
+            $customSubject
+        );
+
+        return [
+            'dispatched' => true,
+            'campaign_id' => $campaign->id,
+            'guide_id' => $guide->id,
+            'guide_title' => $guide->title,
+            'recipients' => $campaign->recipients()->count(),
+            'message' => "'{$guide->title}' গাইডটি কাস্টম CTA সহ নিউজলেটার ক্যাম্পেইন হিসেবে কিউতে যুক্ত হয়েছে।",
+        ];
+    }
+
+    /**
      * Mark all currently published guides as skipped so enabling auto-blog doesn't flood subscribers.
      */
     public function markExistingPublishedAsSkipped(): int
@@ -200,12 +254,14 @@ class GuideNewsletterService
         string $contentMode,
         string $subjectPrefix,
         bool $holdAsDraft,
-        string $reason
+        string $reason,
+        ?string $customCtaHtml = null,
+        ?string $customSubject = null
     ): NewsletterCampaign {
-        $bodyHtml = $this->buildGuideEmailHtml($guide, $contentMode);
-        $subject = trim($subjectPrefix) !== ''
-            ? trim($subjectPrefix) . ' ' . $guide->title
-            : $guide->title;
+        $bodyHtml = $this->buildGuideEmailHtml($guide, $contentMode, $customCtaHtml);
+        $subject = trim((string) $customSubject) !== ''
+            ? trim((string) $customSubject)
+            : (trim($subjectPrefix) !== '' ? trim($subjectPrefix) . ' ' . $guide->title : $guide->title);
 
         $campaign = NewsletterCampaign::create([
             'type' => 'blog',
@@ -236,7 +292,7 @@ class GuideNewsletterService
         return $campaign;
     }
 
-    public function buildGuideEmailHtml(Guide $guide, string $mode = 'full'): string
+    public function buildGuideEmailHtml(Guide $guide, string $mode = 'full', ?string $customCtaHtml = null): string
     {
         $baseUrl = rtrim((string) config('app.url'), '/');
         $guideUrl = $baseUrl . '/guides/' . $guide->slug;
@@ -283,6 +339,16 @@ class GuideNewsletterService
             }
         }
 
+        $permalinkBlock = '<div style="margin-top:28px;padding:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;text-align:center;">'
+            . '<div style="font-size:13px;color:#475569;margin-bottom:10px;">ওয়েবসাইটে গাইডটি সংরক্ষণ বা শেয়ার করতে নিচের লিংকে যান:</div>'
+            . '<a href="' . e($guideUrl) . '" style="display:inline-block;padding:12px 24px;background:#0f172a;color:#ffffff;text-decoration:none;font-weight:bold;border-radius:10px;font-size:14px;">ওয়েবসাইটে গাইডটি পড়ুন &rarr;</a>'
+            . '<div style="margin-top:8px;font-size:11px;word-break:break-all;"><a href="' . e($guideUrl) . '" style="color:#059669;text-decoration:underline;">' . e($guideUrl) . '</a></div>'
+            . '</div>';
+
+        $ctaBlock = trim((string) $customCtaHtml) !== ''
+            ? $this->campaignService->sanitizeBodyHtml((string) $customCtaHtml)
+            : $this->buildCategoryCtaHtml($guide);
+
         return '<style>'
             . '.nl-guide-body h2{font-size:20px;color:#0f172a;margin:24px 0 10px 0;line-height:1.4;}'
             . '.nl-guide-body h3{font-size:17px;color:#0f172a;margin:20px 0 8px 0;line-height:1.4;}'
@@ -305,10 +371,47 @@ class GuideNewsletterService
             . '<h1 style="font-size:24px;line-height:1.35;margin:0 0 16px 0;color:#0f172a;">' . e($guide->title) . '</h1>'
             . $bodyContent
             . $faqHtml
-            . '<div style="margin-top:28px;text-align:center;">'
-            . '<a href="' . e($guideUrl) . '" style="display:inline-block;padding:13px 26px;background:#059669;color:#ffffff;text-decoration:none;font-weight:bold;border-radius:10px;font-size:14px;">ওয়েবসাইটে গাইডটি দেখুন &rarr;</a>'
-            . '</div>'
+            . $permalinkBlock
+            . $ctaBlock
             . '</div>';
+    }
+
+    public function buildCategoryCtaHtml(Guide $guide): string
+    {
+        $baseUrl = rtrim((string) config('app.url'), '/');
+        $waRaw = preg_replace('/[^0-9]/', '', (string) \App\Models\Setting::get('adm_admin_whatsapp_number', ''));
+        $ctaUrl = $waRaw !== ''
+            ? 'https://wa.me/' . $waRaw . '?text=' . rawurlencode('হ্যালো PropertyKoi, "' . $guide->title . '" গাইডটি পড়ে আপনাদের সার্ভিস সম্পর্কে জানতে চাচ্ছি।')
+            : $baseUrl;
+
+        $cat = (string) ($guide->category ?? '');
+
+        if (in_array($cat, ['legal_docs', 'registration_tax', 'land_survey', 'inheritance'], true)) {
+            $headline = 'দলিল যাচাই, নামজারি বা লিগ্যাল সাপোর্ট লাগবে?';
+            $lead = 'প্রপার্টি কেনা বা রেজিস্ট্রেশনের আগে ভুল দলিল বড় ক্ষতির কারণ হতে পারে। PropertyKoi-এর এক্সপার্ট টিম আপনাকে দিচ্ছে নিরাপদ লিগ্যাল ও পূর্ণাঙ্গ রিয়েল এস্টেট সাপোর্ট:';
+        } elseif (in_array($cat, ['construction', 'rajuk_dap'], true)) {
+            $headline = 'বিল্ডিং কনস্ট্রাকশন, ডেভেলপমেন্ট বা রাজউক এপ্রুভাল নিয়ে ভাবছেন?';
+            $lead = 'প্ল্যান পাস থেকে শুরু করে মানসম্মত কনস্ট্রাকশন ও প্রজেক্ট ডেভেলপমেন্ট — PropertyKoi-এর সাথে ঝামেলামুক্ত সমাধান নিন:';
+        } elseif ($cat === 'interior_design') {
+            $headline = 'বাজেট-ফ্রেন্ডলি ও আধুনিক ইন্টেরিয়র ডিজাইন করতে চান?';
+            $lead = 'ফ্ল্যাট বা অফিসের সম্পূর্ণ ইন্টেরিয়র ডিজাইন, ক্যাবিনেট ও ফিনিশিংয়ের পাশাপাশি PropertyKoi দিচ্ছে সব ধরনের রিয়েল এস্টেট সাপোর্ট:';
+        } else {
+            $headline = 'নিরাপদে প্রপার্টি কিনতে বা ডেভেলপ করতে চান? এক্সপার্ট সাপোর্ট নিন';
+            $lead = 'ফ্ল্যাট/প্লট ক্রয় কনসালটেন্সি থেকে শুরু করে লিগ্যাল, ডেভেলপমেন্ট ও ইন্টেরিয়র — এক ছাদের নিচে PropertyKoi-এর সব সার্ভিস:';
+        }
+
+        return '<table width="100%" cellpadding="20" style="margin-top:22px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;"><tr><td>'
+            . '<div style="font-size:11px;font-weight:bold;color:#047857;letter-spacing:0.5px;margin-bottom:6px;">PROPERTYKOI FULL-SERVICE REAL ESTATE SUPPORT</div>'
+            . '<h3 style="margin:0 0 8px 0;font-size:18px;color:#064e3b;line-height:1.4;">' . e($headline) . '</h3>'
+            . '<p style="margin:0 0 12px 0;font-size:14px;color:#065f46;line-height:1.7;">' . e($lead) . '</p>'
+            . '<ul style="margin:0 0 16px 0;padding-left:18px;font-size:13px;color:#064e3b;line-height:1.8;">'
+            . '<li><strong>প্রপার্টি ক্রয় কনসালটেন্সি:</strong> ভেরিফাইড ফ্ল্যাট, প্লট ও কমার্শিয়াল প্রপার্টি সোর্সিং</li>'
+            . '<li><strong>লিগ্যাল ও দলিল সাপোর্ট:</strong> দলিল যাচাই, খতিয়ান, নামজারি ও রেজিস্ট্রেশন সাপোর্ট</li>'
+            . '<li><strong>প্রপার্টি ডেভেলপমেন্ট ও রাজউক এপ্রুভাল:</strong> প্ল্যান পাস, রাজউক অনুমোদন ও প্রজেক্ট ডেভেলপমেন্ট</li>'
+            . '<li><strong>কনস্ট্রাকশন ও ইন্টেরিয়র ডিজাইন:</strong> আধুনিক বিল্ডিং কনস্ট্রাকশন ও ইন্টেরিয়র সলিউশন</li>'
+            . '</ul>'
+            . '<a href="' . e($ctaUrl) . '" style="display:inline-block;padding:12px 24px;background:#059669;color:#ffffff;text-decoration:none;font-weight:bold;border-radius:10px;font-size:14px;">ফ্রি কনসালটেশন নিন / যোগাযোগ করুন &rarr;</a>'
+            . '</td></tr></table>';
     }
 
     protected function isMarketLive(Guide $guide): bool

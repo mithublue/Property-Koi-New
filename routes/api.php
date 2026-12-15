@@ -61,6 +61,9 @@ Route::prefix('v1')->group(function () {
 
         // 5. System Settings
         Route::get('/settings/watermark', [PropertyApiController::class, 'watermarkSettings'])->name('api.v1.settings.watermark');
+
+        // 6. AI Guide Newsletter Dispatch (with optional custom context-matched CTA)
+        Route::post('/newsletter/dispatch-guide', [NewsletterController::class, 'apiDispatchGuide'])->name('api.v1.newsletter.dispatch-guide');
     });
 
 });

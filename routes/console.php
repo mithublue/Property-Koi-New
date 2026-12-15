@@ -45,6 +45,25 @@ Artisan::command('newsletter:daily-guide {--force}', function () {
     $this->info('Daily guide automation: '.json_encode($res, JSON_UNESCAPED_UNICODE));
 })->purpose('Run daily property guide newsletter automation for today\'s latest guide');
 
+Artisan::command('newsletter:dispatch-guide {guide} {--cta-html=} {--subject=} {--force}', function () {
+    $arg = (string) $this->argument('guide');
+    $guide = is_numeric($arg) ? \App\Models\Guide::find((int) $arg) : \App\Models\Guide::where('slug', $arg)->first();
+    if (!$guide) {
+        $this->error('Guide not found.');
+        return;
+    }
+    $res = app(\App\Services\Newsletter\GuideNewsletterService::class)->dispatchGuideWithCustomCta(
+        $guide,
+        $this->option('cta-html') ?: null,
+        $this->option('subject') ?: null,
+        (bool) $this->option('force')
+    );
+    if (!empty($res['dispatched'])) {
+        app(NewsletterDispatcher::class)->tick(false);
+    }
+    $this->info(json_encode($res, JSON_UNESCAPED_UNICODE));
+})->purpose('Dispatch a specific guide as a newsletter with optional AI custom CTA HTML');
+
 // PropertyKoi background schedulers
 Schedule::command('newsletter:tick')->everyMinute();
 Schedule::command('newsletter:daily-guide')->everyMinute();

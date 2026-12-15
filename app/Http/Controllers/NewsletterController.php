@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Guide;
 use App\Models\NewsletterContact;
 use App\Models\NewsletterForm;
 use App\Models\NewsletterOpen;
 use App\Models\NewsletterRecipient;
 use App\Models\Setting;
+use App\Services\Newsletter\GuideNewsletterService;
 use App\Services\Newsletter\NewsletterDispatcher;
 use App\Services\Newsletter\SubscriptionService;
 use Illuminate\Http\JsonResponse;
@@ -134,5 +136,37 @@ class NewsletterController extends Controller
             'success' => true,
             'summary' => $summary,
         ]);
+    }
+
+    public function apiDispatchGuide(Request $request, GuideNewsletterService $guideService, NewsletterDispatcher $dispatcher): JsonResponse
+    {
+        $validated = $request->validate([
+            'guide_id' => ['nullable', 'integer', 'exists:guides,id'],
+            'slug' => ['nullable', 'string', 'max:255'],
+            'cta_html' => ['nullable', 'string', 'max:20000'],
+            'subject' => ['nullable', 'string', 'max:255'],
+            'force' => ['nullable', 'boolean'],
+        ]);
+
+        $guide = !empty($validated['guide_id'])
+            ? Guide::find($validated['guide_id'])
+            : (!empty($validated['slug']) ? Guide::where('slug', $validated['slug'])->first() : Guide::where('is_published', true)->orderByDesc('id')->first());
+
+        if (!$guide) {
+            return response()->json(['success' => false, 'message' => 'গাইড পাওয়া যায়নি।'], 404);
+        }
+
+        $result = $guideService->dispatchGuideWithCustomCta(
+            $guide,
+            $validated['cta_html'] ?? null,
+            $validated['subject'] ?? null,
+            (bool) ($validated['force'] ?? false)
+        );
+
+        if (!empty($result['dispatched'])) {
+            defer(fn () => $dispatcher->tick(false))->always();
+        }
+
+        return response()->json(array_merge(['success' => !empty($result['dispatched'])], $result), !empty($result['dispatched']) ? 200 : 422);
     }
 }

@@ -177,6 +177,7 @@ class NewsletterController extends Controller
         $validated = $request->validate([
             'guide_id' => ['nullable', 'integer', 'exists:guides,id'],
             'slug' => ['nullable', 'string', 'max:255'],
+            'summary_html' => ['nullable', 'string', 'max:10000'],
             'cta_html' => ['nullable', 'string', 'max:20000'],
             'subject' => ['nullable', 'string', 'max:255'],
             'force' => ['nullable', 'boolean'],
@@ -194,7 +195,8 @@ class NewsletterController extends Controller
             $guide,
             $validated['cta_html'] ?? null,
             $validated['subject'] ?? null,
-            (bool) ($validated['force'] ?? false)
+            (bool) ($validated['force'] ?? false),
+            $validated['summary_html'] ?? null
         );
 
         if (!empty($result['dispatched'])) {

@@ -394,19 +394,22 @@ class NewsletterSystemTest extends TestCase
 
         $svc = app(GuideNewsletterService::class);
 
-        // 1. Default dynamic category CTA includes permalink + Development & RAJUK Approval services
+        // 1. Default dynamic category CTA includes Quick Summary box + permalink + Development & RAJUK Approval services
         $defaultHtml = $svc->buildGuideEmailHtml($guide, 'full');
+        $this->assertStringContainsString('এক নজরে সারসংক্ষেপ (Quick Summary)', $defaultHtml);
         $this->assertStringContainsString('/guides/rajuk-plan-approval-guide-2026', $defaultHtml);
         $this->assertStringContainsString('রাজউক এপ্রুভাল', $defaultHtml);
         $this->assertStringContainsString('প্রপার্টি ডেভেলপমেন্ট', $defaultHtml);
 
-        // 2. Custom AI CTA overrides default category CTA & sanitizes scripts
+        // 2. Custom AI Summary + Custom AI CTA override defaults & sanitize scripts
+        $customSummary = '<ul><li>মূল পয়েন্ট ১</li><li>মূল পয়েন্ট ২</li></ul>';
         $customCta = '<div style="padding:16px;"><h3>আপনার প্লটের রাজউক প্ল্যান পাস করাতে চান?</h3><script>evil()</script></div>';
-        $res = $svc->dispatchGuideWithCustomCta($guide, $customCta, 'কাস্টম সাবজেক্ট', true);
+        $res = $svc->dispatchGuideWithCustomCta($guide, $customCta, 'কাস্টম সাবজেক্ট', true, $customSummary);
         $this->assertTrue($res['dispatched']);
 
         $campaign = NewsletterCampaign::find($res['campaign_id']);
         $this->assertSame('কাস্টম সাবজেক্ট', $campaign->subject);
+        $this->assertStringContainsString('মূল পয়েন্ট ১', $campaign->body_html);
         $this->assertStringContainsString('আপনার প্লটের রাজউক প্ল্যান পাস করাতে চান?', $campaign->body_html);
         $this->assertStringNotContainsString('<script>', $campaign->body_html);
         $this->assertStringContainsString('/guides/rajuk-plan-approval-guide-2026', $campaign->body_html);

@@ -45,7 +45,7 @@ Artisan::command('newsletter:daily-guide {--force}', function () {
     $this->info('Daily guide automation: '.json_encode($res, JSON_UNESCAPED_UNICODE));
 })->purpose('Run daily property guide newsletter automation for today\'s latest guide');
 
-Artisan::command('newsletter:dispatch-guide {guide} {--cta-html=} {--subject=} {--force}', function () {
+Artisan::command('newsletter:dispatch-guide {guide} {--summary-html=} {--cta-html=} {--subject=} {--force}', function () {
     $arg = (string) $this->argument('guide');
     $guide = is_numeric($arg) ? \App\Models\Guide::find((int) $arg) : \App\Models\Guide::where('slug', $arg)->first();
     if (!$guide) {
@@ -56,7 +56,8 @@ Artisan::command('newsletter:dispatch-guide {guide} {--cta-html=} {--subject=} {
         $guide,
         $this->option('cta-html') ?: null,
         $this->option('subject') ?: null,
-        (bool) $this->option('force')
+        (bool) $this->option('force'),
+        $this->option('summary-html') ?: null
     );
     if (!empty($res['dispatched'])) {
         app(NewsletterDispatcher::class)->tick(false);

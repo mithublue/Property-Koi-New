@@ -157,13 +157,14 @@ class GuideNewsletterService
     }
 
     /**
-     * Dispatch a specific guide with an optional AI-generated custom CTA HTML.
+     * Dispatch a specific guide with optional AI-generated summary HTML and custom CTA HTML.
      */
     public function dispatchGuideWithCustomCta(
         Guide $guide,
         ?string $customCtaHtml = null,
         ?string $customSubject = null,
-        bool $force = false
+        bool $force = false,
+        ?string $customSummaryHtml = null
     ): array {
         if (!$guide->is_published) {
             return ['dispatched' => false, 'message' => 'গাইডটি এখনো প্রকাশিত নয়।'];
@@ -199,7 +200,8 @@ class GuideNewsletterService
             false,
             $customCtaHtml ? 'ai_custom_cta_dispatch' : 'manual_guide_dispatch',
             $customCtaHtml,
-            $customSubject
+            $customSubject,
+            $customSummaryHtml
         );
 
         return [
@@ -258,9 +260,10 @@ class GuideNewsletterService
         bool $holdAsDraft,
         string $reason,
         ?string $customCtaHtml = null,
-        ?string $customSubject = null
+        ?string $customSubject = null,
+        ?string $customSummaryHtml = null
     ): NewsletterCampaign {
-        $bodyHtml = $this->buildGuideEmailHtml($guide, $contentMode, $customCtaHtml);
+        $bodyHtml = $this->buildGuideEmailHtml($guide, $contentMode, $customCtaHtml, $customSummaryHtml);
         $subject = trim((string) $customSubject) !== ''
             ? trim((string) $customSubject)
             : (trim($subjectPrefix) !== '' ? trim($subjectPrefix) . ' ' . $guide->title : $guide->title);
@@ -294,8 +297,12 @@ class GuideNewsletterService
         return $campaign;
     }
 
-    public function buildGuideEmailHtml(Guide $guide, string $mode = 'full', ?string $customCtaHtml = null): string
-    {
+    public function buildGuideEmailHtml(
+        Guide $guide,
+        string $mode = 'full',
+        ?string $customCtaHtml = null,
+        ?string $customSummaryHtml = null
+    ): string {
         $baseUrl = rtrim((string) config('app.url'), '/');
         $guideUrl = $baseUrl . '/guides/' . $guide->slug;
         $categoryLabels = Guide::getCategoryShortLabels();
@@ -309,6 +316,20 @@ class GuideNewsletterService
             $coverHtml = '<div style="margin:0 0 20px 0;"><img src="' . e($coverUrl) . '" alt="' . e($guide->title) . '" style="width:100%;max-width:640px;height:auto;border-radius:12px;display:block;" /></div>';
         }
 
+        $summaryBlock = '';
+        if ($mode === 'full') {
+            $summaryInner = trim((string) $customSummaryHtml) !== ''
+                ? $this->campaignService->sanitizeBodyHtml((string) $customSummaryHtml)
+                : '<p style="margin:0;font-size:14.5px;line-height:1.75;color:#1e293b;">'
+                    . e($guide->excerpt ?: Str::limit(strip_tags(NewsletterForm::stripShortcodes((string) $guide->content)), 340))
+                    . '</p>';
+
+            $summaryBlock = '<table width="100%" cellpadding="18" style="margin:0 0 24px 0;background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #059669;border-radius:12px;"><tr><td>'
+                . '<div style="font-size:12px;font-weight:bold;color:#047857;letter-spacing:0.4px;margin-bottom:8px;">এক নজরে সারসংক্ষেপ (Quick Summary)</div>'
+                . $summaryInner
+                . '</td></tr></table>';
+        }
+
         if ($mode === 'excerpt') {
             $bodyContent = '<p style="font-size:16px;line-height:1.8;color:#334155;margin:0 0 18px 0;">'
                 . e($guide->excerpt ?: Str::limit(strip_tags(NewsletterForm::stripShortcodes((string) $guide->content)), 300))
@@ -317,7 +338,7 @@ class GuideNewsletterService
             $cleanFull = NewsletterForm::stripShortcodes((string) $guide->content);
             // Convert root-relative src/href to absolute config('app.url') URLs for email clients
             $cleanFull = preg_replace('/(src|href)=["\']\/(?!\/)([^"\']*)["\']/i', '$1="' . e($baseUrl) . '/$2"', $cleanFull) ?? $cleanFull;
-            $bodyContent = '<div class="nl-guide-body" style="font-size:15px;line-height:1.85;color:#1e293b;">' . $cleanFull . '</div>';
+            $bodyContent = $summaryBlock . '<div class="nl-guide-body" style="font-size:15px;line-height:1.85;color:#1e293b;">' . $cleanFull . '</div>';
         }
 
         $faqHtml = '';

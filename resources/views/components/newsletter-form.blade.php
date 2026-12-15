@@ -63,7 +63,7 @@
         @endforeach
 
         <button type="submit" :disabled="submitting"
-                class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl transition cursor-pointer disabled:opacity-50 shrink-0">
+                class="{{ $form->type === 'inline' ? 'px-6 py-3' : 'w-full px-6 py-3.5 text-base shadow-lg shadow-emerald-600/20' }} bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-xl transition cursor-pointer disabled:opacity-50 shrink-0">
             <span x-text="submitting ? 'অপেক্ষা করুন...' : '{{ $form->button_text ?: 'সাবস্ক্রাইব করুন' }}'"></span>
         </button>
     </form>

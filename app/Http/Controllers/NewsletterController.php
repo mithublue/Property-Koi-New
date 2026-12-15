@@ -84,7 +84,7 @@ class NewsletterController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'সাবস্ক্রিপশন প্রসেস করতে সমস্যা হয়েছে: '.$e->getMessage(),
+                'message' => 'সাবস্ক্রিপশন প্রসেস করতে সাময়িক সমস্যা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।',
             ], 500);
         }
     }

@@ -16,7 +16,7 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <!-- Left: Value Proposition -->
-                <div class="lg:col-span-7 space-y-6">
+                <div class="lg:col-span-6 space-y-6">
                     <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                         PropertyKoi ফ্রি ডেইলি প্রপার্টি নিউজলেটার
                     </span>
@@ -57,17 +57,17 @@
                     </div>
                 </div>
 
-                <!-- Right: High-Visibility Elevated Form Card -->
-                <div class="lg:col-span-5">
-                    <div class="bg-white text-slate-900 rounded-3xl shadow-2xl ring-4 ring-emerald-400/25 p-6 sm:p-8 space-y-4">
-                        <div class="space-y-1">
-                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
+                <!-- Right: High-Visibility Large Form Card -->
+                <div class="lg:col-span-6">
+                    <div class="bg-white text-slate-900 rounded-3xl shadow-2xl ring-4 ring-emerald-400/30 p-8 sm:p-10 lg:p-12 space-y-6">
+                        <div class="space-y-2">
+                            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
                                 এখনই যুক্ত হোন
                             </span>
-                            <h2 class="text-xl sm:text-2xl font-black text-slate-900 m-0">
+                            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 m-0">
                                 ফ্রি নিউজলেটার সাবস্ক্রাইব করুন
                             </h2>
-                            <p class="text-xs text-slate-500 m-0">
+                            <p class="text-sm text-slate-500 m-0">
                                 মাত্র ১০ সেকেন্ডে সাবস্ক্রাইব করুন এবং প্রতিদিন নতুন গাইড পান।
                             </p>
                         </div>
@@ -77,12 +77,12 @@
                                 <x-newsletter-form :key="$form->public_key" />
                             </div>
                         @else
-                            <div class="p-5 bg-amber-50 border border-amber-200 rounded-2xl text-center text-sm font-semibold text-amber-800">
+                            <div class="p-6 bg-amber-50 border border-amber-200 rounded-2xl text-center text-base font-semibold text-amber-800">
                                 নিউজলেটার সাবস্ক্রিপশন ফর্ম শীঘ্রই চালু হচ্ছে।
                             </div>
                         @endif
 
-                        <p class="text-[11px] text-slate-400 text-center m-0 pt-1">
+                        <p class="text-xs text-slate-400 text-center m-0 pt-2">
                             আপনার ইমেইল সম্পূর্ণ নিরাপদ থাকবে এবং কখনোই তৃতীয় পক্ষের সাথে শেয়ার করা হবে না।
                         </p>
                     </div>

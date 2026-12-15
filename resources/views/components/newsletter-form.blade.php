@@ -45,12 +45,12 @@
      }">
 
     <form @submit.prevent="submitForm()"
-          class="{{ $form->type === 'inline' ? 'flex flex-wrap items-end gap-3' : 'space-y-3' }}">
+          class="{{ $form->type === 'inline' ? 'flex flex-wrap items-end gap-4' : 'space-y-4' }}">
         <input type="text" x-model="hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;" aria-hidden="true">
 
         @foreach (($form->fields ?? []) as $field)
-            <div class="{{ $form->type === 'inline' ? 'flex-1 min-w-[180px]' : '' }}">
-                <label class="block text-xs font-bold text-slate-700 mb-1">
+            <div class="{{ $form->type === 'inline' ? 'flex-1 min-w-[200px]' : '' }}">
+                <label class="block text-sm font-bold text-slate-700 mb-1.5">
                     {{ $field['label'] ?? $field['key'] }}
                     @if (!empty($field['required'])) <span class="text-rose-500">*</span> @endif
                 </label>
@@ -58,17 +58,17 @@
                        x-model="values['{{ $field['key'] }}']"
                        @if (!empty($field['required'])) required @endif
                        placeholder="{{ $field['placeholder'] ?? '' }}"
-                       class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-emerald-500">
+                       class="w-full rounded-2xl border-2 border-slate-200 px-4 py-3.5 text-base bg-white focus:outline-none focus:border-emerald-500 transition">
             </div>
         @endforeach
 
         <button type="submit" :disabled="submitting"
-                class="{{ $form->type === 'inline' ? 'px-6 py-3' : 'w-full px-6 py-3.5 text-base shadow-lg shadow-emerald-600/20' }} bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-xl transition cursor-pointer disabled:opacity-50 shrink-0">
+                class="w-full px-7 py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base sm:text-lg rounded-2xl shadow-lg shadow-emerald-600/25 transition cursor-pointer disabled:opacity-50 shrink-0">
             <span x-text="submitting ? 'অপেক্ষা করুন...' : '{{ $form->button_text ?: 'সাবস্ক্রাইব করুন' }}'"></span>
         </button>
     </form>
 
-    <div x-show="msg" x-cloak class="mt-3 p-3 rounded-xl text-xs font-bold"
+    <div x-show="msg" x-cloak class="mt-4 p-4 rounded-2xl text-sm font-bold"
          :class="ok ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
          x-text="msg"></div>
 </div>

@@ -65,10 +65,47 @@ Artisan::command('newsletter:dispatch-guide {guide} {--summary-html=} {--cta-htm
     $this->info(json_encode($res, JSON_UNESCAPED_UNICODE));
 })->purpose('Dispatch a specific guide as a newsletter with optional AI custom CTA HTML');
 
-Artisan::command('telegram:admin-alert {message}', function () {
-    $res = \App\Services\TelegramService::sendAdminAlert((string) $this->argument('message'));
-    $this->info(json_encode($res, JSON_UNESCAPED_UNICODE));
-})->purpose('Send a status alert message to the configured PropertyKoi admin Telegram chat');
+Artisan::command('telegram:admin-alert {message} {--file=}', function () {
+    $msg = (string) $this->argument('message');
+    $results = [];
+    if (trim($msg) !== '') {
+        $results[] = \App\Services\TelegramService::sendAdminAlert($msg);
+    }
+
+    $file = $this->option('file');
+    if (!empty($file) && is_file($file)) {
+        $raw = trim((string) file_get_contents($file));
+        $escaped = htmlspecialchars($raw, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $maxLen = 3600;
+        $chunks = [];
+        $current = '';
+
+        foreach (preg_split('/\R/', $escaped) as $line) {
+            if (mb_strlen($current) + mb_strlen($line) + 1 > $maxLen) {
+                if ($current !== '') {
+                    $chunks[] = $current;
+                    $current = '';
+                }
+                while (mb_strlen($line) > $maxLen) {
+                    $chunks[] = mb_substr($line, 0, $maxLen);
+                    $line = mb_substr($line, $maxLen);
+                }
+            }
+            $current = $current === '' ? $line : ($current . "\n" . $line);
+        }
+        if ($current !== '') {
+            $chunks[] = $current;
+        }
+
+        $total = count($chunks);
+        foreach ($chunks as $idx => $chunk) {
+            $prefix = $total > 1 ? "🎬 <b>স্ক্রিপ্ট (" . ($idx + 1) . "/{$total})</b>\n\n" : "🎬 <b>ফেসলেস ভিডিও স্ক্রিপ্ট</b>\n\n";
+            $results[] = \App\Services\TelegramService::sendAdminAlert($prefix . $chunk);
+        }
+    }
+
+    $this->info(json_encode($results, JSON_UNESCAPED_UNICODE));
+})->purpose('Send a status alert (and optional full script file in chunks) to the PropertyKoi admin Telegram chat');
 
 // PropertyKoi background schedulers
 Schedule::command('newsletter:tick')->everyMinute();

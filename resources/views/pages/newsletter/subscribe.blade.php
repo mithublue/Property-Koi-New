@@ -18,38 +18,38 @@
                 <!-- Left: Value Proposition -->
                 <div class="lg:col-span-6 space-y-6">
                     <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                        PropertyKoi ফ্রি ডেইলি প্রপার্টি নিউজলেটার
+                        PropertyKoi রিয়েল এস্টেট নিউজলেটার
                     </span>
 
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight m-0">
-                        বাংলাদেশের সেরা প্রপার্টি গাইড ও বাজারদর সরাসরি আপনার <span class="text-emerald-400">ইনবক্সে পান</span>
+                        রিয়েল এস্টেটের সবকিছু — সরাসরি আপনার <span class="text-emerald-400">ইনবক্সে</span>
                     </h1>
 
                     <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl m-0">
-                        ফ্ল্যাট বা জমি কেনার আগে প্রতারণা এড়ানো, দলিল-খতিয়ান যাচাই, রাজউক প্ল্যান এপ্রুভাল, কনস্ট্রাকশন ও ইন্টেরিয়র খরচের আসল হিসাব — প্রতিদিন সহজ বাংলায় পড়ুন।
+                        ফ্ল্যাট-জমি কেনাবেচা, ভাড়া, বিনিয়োগ, হোম লোন, কনস্ট্রাকশন, ইন্টেরিয়র, ডেভেলপমেন্ট ও আইনি বিষয় — রিয়েল এস্টেট নিয়ে যা জানা দরকার, সবই সহজ বাংলায়।
                     </p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-sm text-slate-200">
                         <div class="flex items-center gap-2.5">
                             <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
-                            <span>সম্পূর্ণ প্রপার্টি গাইড ও চেকলিস্ট</span>
+                            <span>কেনাবেচা, ভাড়া ও বিনিয়োগ গাইড</span>
                         </div>
                         <div class="flex items-center gap-2.5">
                             <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
-                            <span>লিগ্যাল, দলিল ও নামজারি টিপস</span>
+                            <span>এরিয়া রিভিউ, বাজারদর ও হোম লোন</span>
                         </div>
                         <div class="flex items-center gap-2.5">
                             <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
-                            <span>রাজউক এপ্রুভাল ও কনস্ট্রাকশন গাইড</span>
+                            <span>ডেভেলপমেন্ট, কনস্ট্রাকশন ও ইন্টেরিয়র</span>
                         </div>
                         <div class="flex items-center gap-2.5">
                             <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
-                            <span>ইন্টেরিয়র ও ঢাকা মার্কেট আপডেট</span>
+                            <span>লিগ্যাল, রাজউক ও প্রপার্টি ম্যানেজমেন্ট</span>
                         </div>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-4 pt-2 text-xs text-slate-400">
-                        <span>১০০% ফ্রি সাবস্ক্রিপশন</span>
+                        <span>১০০% ফ্রি</span>
                         <span>•</span>
                         <span>কোনো স্প্যাম নয়</span>
                         <span>•</span>
@@ -68,7 +68,7 @@
                                 ফ্রি নিউজলেটার সাবস্ক্রাইব করুন
                             </h2>
                             <p class="text-sm text-slate-500 m-0">
-                                মাত্র ১০ সেকেন্ডে সাবস্ক্রাইব করুন এবং প্রতিদিন নতুন গাইড পান।
+                                মাত্র ১০ সেকেন্ডে যুক্ত হোন — রিয়েল এস্টেটের সব দরকারি আপডেট এক জায়গায় পান।
                             </p>
                         </div>
 

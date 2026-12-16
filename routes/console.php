@@ -65,6 +65,11 @@ Artisan::command('newsletter:dispatch-guide {guide} {--summary-html=} {--cta-htm
     $this->info(json_encode($res, JSON_UNESCAPED_UNICODE));
 })->purpose('Dispatch a specific guide as a newsletter with optional AI custom CTA HTML');
 
+Artisan::command('telegram:admin-alert {message}', function () {
+    $res = \App\Services\TelegramService::sendAdminAlert((string) $this->argument('message'));
+    $this->info(json_encode($res, JSON_UNESCAPED_UNICODE));
+})->purpose('Send a status alert message to the configured PropertyKoi admin Telegram chat');
+
 // PropertyKoi background schedulers
 Schedule::command('newsletter:tick')->everyMinute();
 Schedule::command('newsletter:daily-guide')->everyMinute();

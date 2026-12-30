@@ -371,7 +371,8 @@ class PropertyController extends Controller
         if ($request->input('destination') === 'directory' || $request->input('save_mode') === 'directory') {
             $request->merge(['status' => 'draft']);
         } elseif (!$request->filled('status')) {
-            $request->merge(['status' => 'live']);
+            $autoApprove = \App\Models\Setting::get('adm_auto_approve_properties', 'no') === 'yes';
+            $request->merge(['status' => $autoApprove ? 'live' : 'pending_verification']);
         }
 
         $validated = $request->validate([

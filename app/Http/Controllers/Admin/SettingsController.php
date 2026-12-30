@@ -46,6 +46,7 @@ class SettingsController extends Controller
         $dev_mode = Setting::get('adm_developer_mode', '1') === '1';
         $admin_wa = Setting::get('adm_admin_whatsapp_number', Setting::get('admin_whatsapp_number', ''));
         $enable_wa_auth = Setting::get('adm_enable_whatsapp_auth', 'yes') === 'yes';
+        $auto_approve_properties = Setting::get('adm_auto_approve_properties', 'no') === 'yes';
         $auto_approve_visits = Setting::get('adm_auto_approve_visits', 'no') === 'yes';
         $show_owner_identity = Setting::get('adm_show_owner_identity', 'no') === 'yes';
         $max_demands_per_user = (int) Setting::get('adm_max_demands_per_user', 3);
@@ -295,6 +296,7 @@ class SettingsController extends Controller
             'dev_mode',
             'admin_wa',
             'enable_wa_auth',
+            'auto_approve_properties',
             'auto_approve_visits',
             'show_owner_identity',
             'watermark_enabled',
@@ -558,6 +560,7 @@ class SettingsController extends Controller
             'general' => [
                 'adm_developer_mode' => '0',
                 'adm_enable_whatsapp_auth' => 'no',
+                'adm_auto_approve_properties' => 'no',
                 'adm_auto_approve_visits' => 'no',
                 'adm_show_owner_identity' => 'no',
             ],

@@ -584,7 +584,8 @@ class PropertyController extends Controller
 
         $isAdmin = auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'admin');
         $isVault = ($request->input('destination') === 'vault' || $request->input('destination') === 'directory') && $isAdmin;
-        $propertyStatus = $isVault ? 'draft' : 'live';
+        $autoApprove = Setting::get('adm_auto_approve_properties', 'no') === 'yes';
+        $propertyStatus = $isVault ? 'draft' : ($autoApprove ? 'live' : 'pending_verification');
 
         $assignedAgent = $this->resolveAgentForProperty($request, $isAdmin);
         $creatorId = $assignedAgent ? $assignedAgent->id : auth()->id();
@@ -850,17 +851,8 @@ class PropertyController extends Controller
             ]);
         }
 
-        // Push notification & Telegram alert for new property
-        \App\Services\FcmService::notifyEvent(
-            'adm_fcm_notify_property_submit',
-            '🏡 নতুন প্রপার্টি লিস্টিং সাবমিট হয়েছে!',
-            "{$property->title} (#{$property->property_code}) নতুন সাবমিট হয়েছে, অনুমোদনের জন্য অপেক্ষা করছে।",
-            route('admin.properties.index', ['search' => $property->property_code]),
-            $property
-        );
-        \App\Services\TelegramService::sendAdminAlert("🏡 <b>নতুন প্রপার্টি লিস্টিং সাবমিট!</b>\nশিরোনাম: {$property->title}\nকোড: #{$property->property_code}\nএলাকা: {$property->area}, ব্লক: {$property->block}");
-
         // Link back to Voice Submission if Admin converted from Voice Inbox
+        $voiceSub = null;
         if ($request->filled('from_voice_id')) {
             $voiceSub = SellerVoiceSubmission::find($request->input('from_voice_id'));
             if ($voiceSub) {
@@ -871,25 +863,50 @@ class PropertyController extends Controller
             }
         }
 
+        // Push notification & Telegram alert for new property
+        \App\Services\FcmService::notifyEvent(
+            'adm_fcm_notify_property_submit',
+            '🏡 নতুন প্রপার্টি লিস্টিং সাবমিট হয়েছে!',
+            "{$property->title} (#{$property->property_code}) নতুন সাবমিট হয়েছে" . ($property->status === 'pending_verification' ? ', অনুমোদনের জন্য অপেক্ষা করছে।' : '।'),
+            route('admin.properties.index', ['search' => $property->property_code]),
+            $property
+        );
+
+        if ($property->status === 'pending_verification') {
+            \App\Services\TelegramService::sendPropertyPendingApprovalAlert($property, $voiceSub, 'Web Form');
+        } elseif ($property->status === 'live') {
+            \App\Services\TelegramService::sendPropertyPublishedAlert($property, $voiceSub, 'Web Form');
+        } else {
+            \App\Services\TelegramService::sendAdminAlert("🏡 <b>নতুন প্রপার্টি ভল্টে (Draft) সেভ হয়েছে!</b>\nশিরোনাম: {$property->title}\nকোড: #{$property->property_code}\nএলাকা: {$property->area}, ব্লক: {$property->block}");
+        }
+
         // Auto ping IndexNow for instant search engine indexing if live
         if ($property->status === 'live') {
             SeoService::pingIndexNow($property);
         }
 
+        $isPendingApproval = $property->status === 'pending_verification';
+
         if ($request->expectsJson() || $request->ajax()) {
             $msg = $isVault
                 ? "প্রপার্টি #{$property->property_code} সফলভাবে প্রপার্টি ভল্টে (অফলাইন) সংরক্ষিত হয়েছে!"
-                : 'আপনার প্রপার্টি বিজ্ঞাপনটি সফলভাবে জমা হয়েছে!';
-            $redirectUrl = $isVault ? route('admin.properties.directory') : route('property.show', $property->slug);
+                : ($isPendingApproval
+                    ? "প্রপার্টি #{$property->property_code} সফলভাবে জমা হয়েছে এবং অ্যাডমিন অনুমোদনের জন্য অপেক্ষা করছে (Pending Approval)।"
+                    : 'আপনার প্রপার্টি বিজ্ঞাপনটি সফলভাবে জমা হয়েছে!');
+            $redirectUrl = $isVault
+                ? route('admin.properties.directory')
+                : ($isPendingApproval && !$isAdmin ? route('buyer.dashboard') : route('property.show', $property->slug));
             $portalUrl   = $isVault ? route('admin.properties.directory') : (auth()->check() ? route('buyer.dashboard') : route('properties.land'));
 
             return response()->json([
                 'success'  => true,
                 'is_vault' => $isVault,
+                'status'   => $property->status,
                 'message'  => $msg,
                 'data'     => [
                     'message'      => $msg,
                     'property_id'  => $property->id,
+                    'status'       => $property->status,
                     'redirect_url' => $redirectUrl,
                     'portal_url'   => $portalUrl,
                 ],
@@ -901,8 +918,15 @@ class PropertyController extends Controller
                 ->with('success', "প্রপার্টি #{$property->property_code} সফলভাবে প্রপার্টি ভল্টে (অফলাইন) সংরক্ষিত হয়েছে!");
         }
 
+        if ($isPendingApproval && !$isAdmin) {
+            return redirect()->route('buyer.dashboard')
+                ->with('success', "প্রপার্টি #{$property->property_code} সফলভাবে জমা হয়েছে এবং অ্যাডমিন অনুমোদনের জন্য অপেক্ষা করছে।");
+        }
+
         return redirect()->route('property.show', $property->slug)
-            ->with('success', 'আপনার প্রপার্টি বিজ্ঞাপনটি সফলভাবে জমা হয়েছে!');
+            ->with('success', $isPendingApproval
+                ? "প্রপার্টি #{$property->property_code} পেন্ডিং অ্যাপ্রুভাল হিসেবে সেভ হয়েছে। অ্যাডমিন প্যানেল থেকে অ্যাপ্রুভ করুন।"
+                : 'আপনার প্রপার্টি বিজ্ঞাপনটি সফলভাবে জমা হয়েছে!');
     }
 
     public function edit(Property $property, Request $request): View

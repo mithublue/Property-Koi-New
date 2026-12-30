@@ -357,6 +357,49 @@ class TelegramService
         return self::sendAdminAlert($text, ['inline_keyboard' => $buttons]);
     }
 
+    /**
+     * Send a distinct Telegram notification when a new property awaits manual Admin approval.
+     */
+    public static function sendPropertyPendingApprovalAlert(Property $property, ?SellerVoiceSubmission $fromVoice = null, string $sourceLabel = 'Property Submission'): array
+    {
+        $adminReviewUrl = route('admin.properties.index', ['search' => $property->property_code]);
+        $adminEditUrl = route('admin.properties.edit', $property->id);
+        $title = e($property->title);
+        $area = e($property->area ?: 'ঢাকা');
+        $blockPart = $property->block ? (' • ব্লক ' . e($property->block)) : '';
+        $price = e($property->formatted_price ?: 'আলোচনা সাপেক্ষ');
+        $typeLabel = e($property->type_label);
+        $sourceEscaped = e($sourceLabel);
+
+        $text = "⏳🏡 <b><u>【 নতুন প্রপার্টি অ্যাপ্রুভাল পেন্ডিং 】</u></b> 🏡⏳\n";
+        $text .= "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n";
+        $text .= "🔖 <b>প্রপার্টি কোড:</b> <code>#{$property->property_code}</code>\n";
+        $text .= "📌 <b>শিরোনাম:</b> {$title}\n";
+        $text .= "🏷️ <b>ধরন:</b> {$typeLabel} | 📍 <b>এলাকা:</b> {$area}{$blockPart}\n";
+        $text .= "💰 <b>মূল্য:</b> {$price}\n";
+        $text .= "🟡 <b>স্ট্যাটাস:</b> অ্যাপ্রুভাল পেন্ডিং (Pending Verification)\n";
+        $text .= "⚙️ <b>উৎস:</b> {$sourceEscaped}\n";
+
+        if ($fromVoice) {
+            $voiceAdminUrl = route('admin.voice-submissions.show', $fromVoice->id);
+            $text .= "🎙️ <b>সেলার রিকোয়েস্ট:</b> <code>{$fromVoice->reference_code}</code> (<a href=\"{$voiceAdminUrl}\">রিকোয়েস্ট দেখুন</a>)\n";
+        }
+
+        $text .= "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n";
+        $text .= "✅ <b>রিভিউ ও অ্যাপ্রুভ লিংক:</b>\n";
+        $text .= "👉 <a href=\"{$adminReviewUrl}\">অ্যাডমিন প্যানেলে রিভিউ ও অ্যাপ্রুভ করুন ↗</a>\n";
+        $text .= "🛠️ <a href=\"{$adminEditUrl}\">প্রপার্টি এডিট করুন ↗</a>";
+
+        $buttons = [
+            [
+                ['text' => '✅ রিভিউ ও অ্যাপ্রুভ করুন', 'url' => $adminReviewUrl],
+                ['text' => '🛠️ এডিট করুন', 'url' => $adminEditUrl],
+            ],
+        ];
+
+        return self::sendAdminAlert($text, ['inline_keyboard' => $buttons]);
+    }
+
     public static function testConnection(?string $token = null, ?string $chatId = null): array
     {
         $token = $token ? trim($token) : self::getBotToken();

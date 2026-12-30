@@ -18,7 +18,7 @@ class DashboardController extends Controller
         $stats = [
             'total_properties'      => Property::count(),
             'live_properties'       => Property::where('status', 'live')->count(),
-            'pending_verifications' => Property::whereIn('status', ['pending', 'draft'])->count(),
+            'pending_verifications' => Property::whereIn('status', ['pending', 'pending_verification', 'draft'])->count(),
             'total_leads'           => Lead::count(),
             'total_demands'         => BuyerDemand::count(),
             'total_agents'          => User::where('role', 'agent')->count(),

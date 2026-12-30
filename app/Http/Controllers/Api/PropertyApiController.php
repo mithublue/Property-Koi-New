@@ -323,7 +323,7 @@ class PropertyApiController extends Controller
                 $agentUser = $this->findOrCreateAgent($ownerName, $ownerPhone, $messenger, $sourceType);
             }
 
-            // 7. Status Resolution
+            // 7. Status Resolution (respects adm_auto_approve_properties setting unless force_live is explicitly true)
             $rawStatus = strtolower(trim((string) ($payload['status'] ?? 'pending_verification')));
             $status = match ($rawStatus) {
                 'live', 'published' => 'live',
@@ -332,6 +332,11 @@ class PropertyApiController extends Controller
                 'sold' => 'sold',
                 default => 'pending_verification',
             };
+            $autoApprove = Setting::get('adm_auto_approve_properties', 'no') === 'yes';
+            $forceLive = $this->toBool($payload['force_live'] ?? false, false);
+            if ($status === 'live' && ! $autoApprove && ! $forceLive) {
+                $status = 'pending_verification';
+            }
 
             // 8. Address Visibility
             $rawVis = $payload['address_visibility'] ?? [];
@@ -620,9 +625,15 @@ class PropertyApiController extends Controller
             return [$property, $voiceSub];
         });
 
-        // Post-commit actions when published live via API / Automation
+        // Post-commit actions when published live or queued for manual approval via API / Automation
         if ($property->status === 'live') {
             $this->handleLivePublishSideEffects($property, $payload, $voiceSub);
+        } elseif ($property->status === 'pending_verification' && $this->toBool($payload['notify_telegram'] ?? true, true)) {
+            try {
+                $sourceLabel = $voiceSub ? 'Voice-to-Property Automation' : 'PropertyKoi API';
+                TelegramService::sendPropertyPendingApprovalAlert($property, $voiceSub, $sourceLabel);
+            } catch (\Throwable $e) {
+            }
         }
 
         return $property;

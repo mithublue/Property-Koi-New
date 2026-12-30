@@ -29,6 +29,7 @@ class SellerRequestApiAndTelegramTest extends TestCase
         Storage::fake('local');
         Setting::set('adm_telegram_bot_token', 'fake-bot-token');
         Setting::set('adm_telegram_admin_chat_id', '6891457989');
+        Setting::set('adm_auto_approve_properties', 'yes');
 
         Http::fake([
             'api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 101]], 200),
@@ -208,6 +209,7 @@ class SellerRequestApiAndTelegramTest extends TestCase
 
         Setting::set('adm_telegram_bot_token', 'fake-bot-token');
         Setting::set('adm_telegram_admin_chat_id', '6891457989');
+        Setting::set('adm_auto_approve_properties', 'yes');
 
         Http::fake([
             'api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 202]], 200),
@@ -270,5 +272,61 @@ class SellerRequestApiAndTelegramTest extends TestCase
                 && str_contains($text, $propCode)
                 && str_contains($text, 'PK-V-55555');
         });
+    }
+
+    public function test_property_submission_stays_pending_and_notifies_telegram_when_auto_approve_is_off(): void
+    {
+        Setting::set('adm_telegram_bot_token', 'fake-bot-token');
+        Setting::set('adm_telegram_admin_chat_id', '6891457989');
+        Setting::set('adm_auto_approve_properties', 'no');
+
+        Http::fake([
+            'api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 303]], 200),
+            '*'                  => Http::response('', 200),
+        ]);
+
+        // 1. API submission attempting status=live is held as pending_verification
+        $apiRes = $this->withHeaders(['X-API-KEY' => $this->apiKey])
+            ->postJson('/api/v1/properties', [
+                'property_type' => 'land',
+                'area'          => 'Aftabnagar',
+                'block'         => 'B',
+                'size'          => 4,
+                'asking_price'  => '5cr',
+                'status'        => 'live',
+            ]);
+
+        $apiRes->assertStatus(201);
+        $apiRes->assertJsonPath('data.status', 'pending_verification');
+        $apiCode = $apiRes->json('data.property_code');
+
+        Http::assertSent(function ($request) use ($apiCode) {
+            if (!str_contains($request->url(), 'api.telegram.org/botfake-bot-token/sendMessage')) {
+                return false;
+            }
+            $text = (string) ($request['text'] ?? '');
+            return str_contains($text, 'নতুন প্রপার্টি অ্যাপ্রুভাল পেন্ডিং')
+                && str_contains($text, $apiCode);
+        });
+
+        // 2. Web form submission (/sell-property) is also held as pending_verification
+        $admin = User::factory()->create(['role' => 'admin']);
+        $webRes = $this->actingAs($admin)->postJson(route('property.store'), [
+            'property_type' => 'land',
+            'title'         => 'আফতাবনগর এ ব্লকে ৩ কাঠা প্লট',
+            'area'          => 'Aftabnagar',
+            'block'         => 'A',
+            'size'          => 3,
+            'asking_price'  => 35000000,
+            'owner_name'    => 'মালিক সাহেব',
+            'owner_phone'   => '01711889900',
+        ]);
+
+        $webRes->assertStatus(200);
+        $webRes->assertJsonPath('status', 'pending_verification');
+        $this->assertDatabaseHas('properties', [
+            'title'  => 'আফতাবনগর এ ব্লকে ৩ কাঠা প্লট',
+            'status' => 'pending_verification',
+        ]);
     }
 }

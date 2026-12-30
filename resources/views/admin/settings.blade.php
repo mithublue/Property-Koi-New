@@ -453,6 +453,25 @@ function admSettingsRoot() {
                     </label>
                 </div>
 
+                <!-- Auto Approve Properties Card -->
+                <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="space-y-1 max-w-xl">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">🏡</span>
+                            <h2 class="text-base font-extrabold text-slate-900 m-0">প্রপার্টি লিস্টিং অটো-অনুমোদন (Auto Approve Properties)</h2>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed m-0">
+                            নিষ্ক্রিয় থাকলে (ডিফল্ট) যেকোনো নতুন প্রপার্টি সাবমিট হলে সরাসরি লাইভ না হয়ে <strong>অ্যাপ্রুভাল পেন্ডিং (Pending Verification)</strong> হিসেবে থাকবে এবং অ্যাডমিনের টেলিগ্রামে নোটিফিকেশন যাবে। অ্যাডমিন অ্যাপ্রুভ করলে তবেই লাইভ হবে। সক্রিয় করলে সাবমিটের সাথে সাথেই সরাসরি লাইভ হয়ে যাবে।
+                        </p>
+                    </div>
+
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0" x-data="{ autoApproveProps: {{ ($auto_approve_properties ?? false) ? 'true' : 'false' }} }">
+                        <input type="checkbox" name="adm_auto_approve_properties" value="yes" x-model="autoApproveProps" class="sr-only peer">
+                        <div class="w-14 h-7 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-emerald-600"></div>
+                        <span class="ml-3 text-xs font-bold text-slate-800" x-text="autoApproveProps ? 'সক্রিয় (Auto Approve)' : 'নিষ্ক্রিয় (Manual Approval)'"></span>
+                    </label>
+                </div>
+
                 <!-- Auto Approve Site Visits Card -->
                 <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div class="space-y-1 max-w-xl">
@@ -2231,15 +2250,15 @@ function admSettingsRoot() {
 
                     <div class="p-4 bg-white rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
                         <div class="font-mono text-xs text-slate-700 select-all truncate w-full sm:w-auto">
-                            {{ url('/property-sitemap.xml') }}
+                            {{ url('/sitemap.xml') }}
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <a href="{{ url('/property-sitemap.xml') }}" target="_blank"
+                            <a href="{{ url('/sitemap.xml') }}" target="_blank"
                                class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition">
                                 সাইটম্যাপ দেখুন ↗
                             </a>
                             <button type="button"
-                                    @click="navigator.clipboard.writeText('{{ url('/property-sitemap.xml') }}'); alert('সাইটম্যাপের লিংক কপি করা হয়েছে!')"
+                                    @click="navigator.clipboard.writeText('{{ url('/sitemap.xml') }}'); alert('সাইটম্যাপের লিংক কপি করা হয়েছে!')"
                                     class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold transition cursor-pointer">
                                 লিংক কপি করুন 📋
                             </button>
@@ -2251,7 +2270,7 @@ function admSettingsRoot() {
                         <ol class="list-decimal list-inside space-y-1 m-0 text-amber-950">
                             <li><a href="https://search.google.com/search-console" target="_blank" class="underline font-bold">Google Search Console</a>-এ লগইন করুন এবং আপনার ডোমেইন সিলেক্ট করুন।</li>
                             <li>বামপাশের মেনু থেকে <strong>Sitemaps</strong> অপশনে যান।</li>
-                            <li><strong>Add a new sitemap</strong> বক্সে লিখুন: <code class="bg-white px-1.5 py-0.5 rounded font-mono font-bold">property-sitemap.xml</code> এবং সাবমিট বাটনে চাপ দিন।</li>
+                            <li><strong>Add a new sitemap</strong> বক্সে লিখুন: <code class="bg-white px-1.5 py-0.5 rounded font-mono font-bold">sitemap.xml</code> এবং সাবমিট বাটনে চাপ দিন।</li>
                         </ol>
                     </div>
                 </div>
